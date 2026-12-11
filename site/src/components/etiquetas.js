@@ -5,7 +5,7 @@ import {fecha} from "./formato.js";
 export const ETIQUETAS = {
   propuesta_id: "Propuesta", codigo: "Moción", camara: "Cámara", camara_nombre: "Cámara", numero: "Número",
   fecha_presentacion: "Fecha de presentación", mes: "Mes", titulo: "Título", tipo: "Tipo", estado_spley: "Estado en SPLEY",
-  etapa: "Etapa", etapa_nombre: "Etapa", tipo_proponente: "Tipo de proponente", es_remitida: "Remitida por la otra cámara",
+  etapa: "Etapa", etapa_nombre: "Etapa", tipo_proponente: "Quién la presenta", es_remitida: "Remitida por la otra cámara",
   bancada_id: "Bancada (código)", bancada: "Bancada", autor_principal: "Autor principal", primer_firmante: "Primer firmante",
   n_autores: "Número de autores", es_reingreso: "Reingreso (ANTES PL)", url_expediente: "Expediente", url_portal: "Registro",
   tipo_portal: "Tipo en el portal", categoria: "Categoría", es_saludo: "Es saludo", estado_portal: "Estado en el portal",
@@ -13,7 +13,7 @@ export const ETIQUETAS = {
   dias_sin_movimiento: "Días sin movimiento", dias_desde_presentacion: "Días desde la presentación", sumilla: "Sumilla",
   presentadas: "Presentadas", superaron: "Superaron la comisión", tasa: "Tasa", propuestas: "Propuestas", porcentaje: "Porcentaje",
   total: "Total", mociones: "Mociones", saludos: "Saludos", proporcion_saludos: "Proporción de saludos", proporcion: "Proporción",
-  reingresos: "Reingresos", grupo_nombre: "Grupo", congresistas: "Congresistas", proporcion_acumulada: "Proporción acumulada",
+  reingresos: "Reingresos", grupo_nombre: "Grupo", congresistas: "Integrantes", diputados: "Diputados", senadores: "Senadores", proporcion_acumulada: "Proporción acumulada",
   resultado: "Resultado", votos_favor: "Votos a favor", votos_contra: "Votos en contra", abstenciones: "Abstenciones",
   concurrio: "Concurrió", fecha_concurrencia: "Fecha de concurrencia", en_agenda: "En agenda",
   mediana_dias_en_agenda: "Mediana de días en agenda", max_dias_en_agenda: "Máximo de días en agenda", aprobadas: "Aprobadas",
@@ -40,12 +40,12 @@ export const ETIQUETAS = {
   resultado_portal: "Resultado según el portal", coincide_portal: "La regla explica el resultado del portal", interpretacion: "Lectura del tablero",
   firmas_registradas: "Firmas registradas (incluye retiradas)", firmas_minimas: "Firmas mínimas para presentarla", n_retiros_firma: "Retiros de firma",
   caso: "Caso", momento: "Momento", norma: "Norma", requeridos_con_todos: "Con los 130 escaños hábiles", pagina_pdf: "Página del PDF", significado: "Voto", bancada_acta: "Bancada en el acta",
-  acta: "Acta", congresista: "Congresista", lectura: "Lectura", metodo: "Método", observacion: "Observación",
+  acta: "Acta", congresista: "Diputado", lectura: "Lectura", metodo: "Método", observacion: "Observación",
   documento: "Documento", ausencias: "Ausencias",
   // Comparativo 2021-2026 (Fase 4)
   dia: "Día del periodo", fecha_2021: "Fecha en 2021-2026", fecha_2026: "Fecha en 2026-2031",
   valor_2021: "2021-2026", valor_2026: "2026-2031", etiqueta: "Medida",
-  por_congresista_2021: "Por congresista 2021-2026", por_congresista_2026: "Por congresista 2026-2031",
+  por_congresista_2021: "Por escaño 2021-2026", por_congresista_2026: "Por escaño 2026-2031",
   desde: "Desde", hasta: "Hasta", periodo: "Periodo", pagina: "Página", valor_oficial: "Cifra oficial", valor_tablero: "Cifra del tablero",
   diferencia: "Diferencia", coincide: "Coincide", nota: "Explicación", url: "Documento oficial"
 };

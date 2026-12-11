@@ -12,7 +12,7 @@ Cada indicador del tablero tiene una definición exacta, una fuente y un enlace 
 | [A2](#a2) | Embudo de propuestas por etapa | propuestas | 1 |
 | [A3](#a3) | Tasa de propuestas que superaron la comisión | porcentaje | 1 |
 | [A4](#a4) | Proporción de reingresos del Congreso anterior | porcentaje | 1 |
-| [A5](#a5) | Concentración de la autoría | congresistas | 1 |
+| [A5](#a5) | Concentración de la autoría | diputados o senadores | 1 |
 | [A6](#a6) | Propuestas publicadas en El Peruano | propuestas | 1 |
 | [A7](#a7) | Tiempo mediano de trámite de las propuestas | días | 1 |
 | [B1](#b1) | Proporción de mociones de saludo | porcentaje | 1 |
@@ -85,12 +85,12 @@ Cada indicador del tablero tiene una definición exacta, una fuente y un enlace 
 
 **Concentración de la autoría**
 
-- **Definición:** Menor número de congresistas que, como autor principal, suman al menos el 50% de las propuestas presentadas por parlamentarios en la cámara.
-- **Unidad:** congresistas
+- **Definición:** Menor número de diputados (o de senadores) que, como autor principal, suman al menos el 50% de las propuestas presentadas por parlamentarios en su cámara.
+- **Unidad:** diputados o senadores
 - **Fuente:** Sistema de Proposiciones Legislativas (SPLEY), Congreso de la República: "Listado de proposiciones legislativas" consultado mediante el servicio público del portal (https://wb2server.congreso.gob.pe/spley-portal/)
 - **Desagregaciones:** cámara
 - **Notas:**
-  - El autor principal es el congresista que SPLEY registra con el rol "Autor principal" (filtro tipo de firmante = 1).
+  - El autor principal es el diputado o senador que SPLEY registra con el rol "Autor principal" (filtro tipo de firmante = 1).
   - La marca "(P)" de los reportes en Excel no identifica al autor principal; aquí no se usa.
   - Se muestra también el cálculo con el primer firmante de la lista de autores, para comparar.
   - No es un ranking: la cantidad de propuestas no mide su calidad ni su importancia.
@@ -200,7 +200,7 @@ Cada indicador del tablero tiene una definición exacta, una fuente y un enlace 
 
 **Votaciones del Pleno con acta nominal disponible**
 
-- **Definición:** Cada votación del Pleno cuya acta nominal (PDF con el voto de cada congresista) el portal de mociones adjunta a una moción: fecha y hora, asunto, y número de congresistas por opción (a favor, en contra, abstención, sin respuesta), ausentes y con licencia, en total y por bancada.
+- **Definición:** Cada votación del Pleno cuya acta nominal (PDF con el voto de cada diputado o senador) el portal de mociones adjunta a una moción: fecha y hora, asunto, y número de diputados o senadores por opción (a favor, en contra, abstención, sin respuesta), ausentes y con licencia, en total y por bancada.
 - **Unidad:** votaciones
 - **Fuente:** Actas de asistencia y votación del Pleno adjuntas a las mociones en el portal de mociones (SMOCIONES), Congreso de la República (https://wb2server.congreso.gob.pe/smociones-portal/)
 - **Desagregaciones:** cámara; bancada (según el acta); tipo de asunto
@@ -219,10 +219,10 @@ Cada indicador del tablero tiene una definición exacta, una fuente y un enlace 
 
 **Asistencia y participación en las actas disponibles**
 
-- **Definición:** Asistencia: pasadas de lista (actas de asistencia) en las que el congresista figura como presente / pasadas de lista disponibles. Participación: votaciones en las que votó a favor, en contra o se abstuvo / votaciones disponibles, sin contar aquellas en las que presidía la sesión. Las licencias se cuentan aparte, no como ausencias.
+- **Definición:** Asistencia: pasadas de lista (actas de asistencia) en las que el diputado o senador figura como presente / pasadas de lista disponibles. Participación: votaciones en las que votó a favor, en contra o se abstuvo / votaciones disponibles, sin contar aquellas en las que presidía la sesión. Las licencias se cuentan aparte, no como ausencias.
 - **Unidad:** porcentaje
 - **Fuente:** Actas de asistencia y votación del Pleno adjuntas a las mociones en el portal de mociones (SMOCIONES), Congreso de la República (https://wb2server.congreso.gob.pe/smociones-portal/)
-- **Desagregaciones:** congresista; bancada actual
+- **Desagregaciones:** diputado o senador; bancada actual
 - **Notas:**
   - Cubre solo las votaciones y pasadas de lista cuyas actas el portal de mociones adjunta a una moción; no es el total de votaciones del Pleno. El registro completo ("Asistencias y votaciones del Pleno") no fue accesible desde este proyecto (ver Metodología). Hasta el corte, solo hay actas de la Cámara de Diputados.
   - Por bancada, la tasa se calcula sobre el total de registros de sus integrantes (no es el promedio de las tasas individuales).
@@ -247,7 +247,7 @@ Cada indicador del tablero tiene una definición exacta, una fuente y un enlace 
 
 **Comparativo con el Congreso 2021-2026 al mismo día del periodo**
 
-- **Definición:** Valores acumulados desde la instalación de cada Congreso (27 de julio) hasta el mismo número de días transcurridos: 2026-2031 hasta la fecha de corte y 2021-2026 hasta la fecha equivalente (27/07/2021 más los mismos días). Se compara el "Congreso total" 2026-2031 (Diputados, Senado y sesión conjunta, sin contar dos veces las propuestas remitidas entre cámaras) con el Congreso unicameral 2021-2026. "Por congresista" divide entre los escaños legales: 130 en 2021-2026 y 190 (130 diputados y 60 senadores) en 2026-2031.
+- **Definición:** Valores acumulados desde la instalación de cada Congreso (27 de julio) hasta el mismo número de días transcurridos: 2026-2031 hasta la fecha de corte y 2021-2026 hasta la fecha equivalente (27/07/2021 más los mismos días). Se compara el "Congreso total" 2026-2031 (Diputados, Senado y sesión conjunta, sin contar dos veces las propuestas remitidas entre cámaras) con el Congreso unicameral 2021-2026. "Por escaño" divide entre los escaños legales: 130 congresistas en 2021-2026 y 190 (130 diputados y 60 senadores) en 2026-2031.
 - **Unidad:** varias (ver cada medida)
 - **Fuente:** Sistema de Proposiciones Legislativas (SPLEY), Congreso de la República: "Listado de proposiciones legislativas" consultado mediante el servicio público del portal; Portal de mociones (SMOCIONES), Congreso de la República: listado y detalle de cada moción; Archivo Digital de la Legislación del Perú (ADLP) (https://wb2server.congreso.gob.pe/spley-portal/)
 - **Desagregaciones:** día del periodo; medida

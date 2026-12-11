@@ -1,6 +1,6 @@
 # Tablero del desempeño del Congreso bicameral 2026-2031
 
-Tablero web estático e interactivo sobre la actividad del Congreso de la República del Perú 2026-2031: Cámara de Diputados, Senado y Congreso en sesión conjunta. Cada cifra se compara con el Congreso unicameral 2021-2026 en el mismo punto de su periodo. Es un proyecto independiente del Observatorio de la Función Congresal (OFC); no está afiliado al Congreso ni habla en su nombre.
+Tablero web estático e interactivo sobre la actividad del Congreso de la República del Perú 2026-2031: Cámara de Diputados, Senado y Congreso en sesión conjunta. Cada cifra se compara con el Congreso unicameral 2021-2026 en el mismo punto de su periodo. Es un proyecto independiente: no está afiliado al Congreso ni habla en su nombre.
 
 **Sitio:** https://rodasluis.github.io/seguimiento-congreso/ · **Código y datos:** https://github.com/Rodasluis/seguimiento-congreso
 
@@ -119,7 +119,7 @@ Si los servidores del Congreso rechazan la conexión desde GitHub, la acción lo
 
 ## Cómo citar
 
-> Observatorio de la Función Congresal (OFC). *Tablero del desempeño del Congreso bicameral 2026-2031.* Datos del Congreso de la República (SPLEY, SMOCIONES y Archivo Digital de la Legislación), corte del [fecha de corte de la cifra citada]. https://rodasluis.github.io/seguimiento-congreso/. Consultado el [fecha de consulta].
+> *Tablero del desempeño del Congreso bicameral 2026-2031.* Datos del Congreso de la República (SPLEY, SMOCIONES y Archivo Digital de la Legislación), corte del [fecha de corte de la cifra citada]. https://rodasluis.github.io/seguimiento-congreso/. Consultado el [fecha de consulta].
 
 Indica siempre la fecha de corte que aparece debajo de cada gráfico: las cifras cambian con cada actualización.
 

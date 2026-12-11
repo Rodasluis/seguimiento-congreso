@@ -430,8 +430,8 @@ def congresistas_ficha(p: pd.DataFrame, m: pd.DataFrame, fc: str) -> int:
             "mociones": _registros(m[m["mocion_id"].isin(f["mocion_id"])][["codigo", "fecha_presentacion", "categoria", "etapa", "url_portal"]]
                                    .sort_values("fecha_presentacion", ascending=False)),
         })
-    return _escribir("congresistas", {"fecha_corte": fc, "titulo": "Ficha por congresista",
-                                      "definicion": ("Propuestas en las que el congresista figura como autor principal (rol de SPLEY) o entre los autores, "
+    return _escribir("congresistas", {"fecha_corte": fc, "titulo": "Ficha de diputados y senadores",
+                                      "definicion": ("Propuestas en las que el diputado o senador figura como autor principal (rol de SPLEY) o entre los autores, "
                                                      "y mociones que firmó sin retirar su firma (SMOCIONES)."),
                                       "aviso": "No es un ranking: la cantidad de propuestas o mociones no mide su calidad ni su importancia.",
                                       "datos": filas})

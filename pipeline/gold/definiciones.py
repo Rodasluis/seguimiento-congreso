@@ -71,11 +71,11 @@ INDICADORES: dict[str, dict] = {
     },
     "A5": {
         "titulo": "Concentración de la autoría",
-        "definicion": ("Menor número de congresistas que, como autor principal, suman al menos el 50% de las propuestas "
-                       "presentadas por parlamentarios en la cámara."),
-        "unidad": "congresistas", "fuente": FUENTE_SPLEY, "url": URL_SPLEY,
+        "definicion": ("Menor número de diputados (o de senadores) que, como autor principal, suman al menos el 50% de las propuestas "
+                       "presentadas por parlamentarios en su cámara."),
+        "unidad": "diputados o senadores", "fuente": FUENTE_SPLEY, "url": URL_SPLEY,
         "desagregaciones": ["cámara"],
-        "notas": ["El autor principal es el congresista que SPLEY registra con el rol \"Autor principal\" (filtro tipo de firmante = 1).",
+        "notas": ["El autor principal es el diputado o senador que SPLEY registra con el rol \"Autor principal\" (filtro tipo de firmante = 1).",
                   "La marca \"(P)\" de los reportes en Excel no identifica al autor principal; aquí no se usa.",
                   "Se muestra también el cálculo con el primer firmante de la lista de autores, para comparar.",
                   "No es un ranking: la cantidad de propuestas no mide su calidad ni su importancia."],
@@ -165,8 +165,8 @@ INDICADORES: dict[str, dict] = {
     # --- C. Votaciones y representación (Fase 3) ---
     "C1": {
         "titulo": "Votaciones del Pleno con acta nominal disponible",
-        "definicion": ("Cada votación del Pleno cuya acta nominal (PDF con el voto de cada congresista) el portal de mociones "
-                       "adjunta a una moción: fecha y hora, asunto, y número de congresistas por opción (a favor, en contra, "
+        "definicion": ("Cada votación del Pleno cuya acta nominal (PDF con el voto de cada diputado o senador) el portal de mociones "
+                       "adjunta a una moción: fecha y hora, asunto, y número de diputados o senadores por opción (a favor, en contra, "
                        "abstención, sin respuesta), ausentes y con licencia, en total y por bancada."),
         "unidad": "votaciones", "fuente": FUENTE_ACTAS, "url": URL_SMOCIONES,
         "desagregaciones": ["cámara", "bancada (según el acta)", "tipo de asunto"],
@@ -195,11 +195,11 @@ INDICADORES: dict[str, dict] = {
     },
     "C2": {
         "titulo": "Asistencia y participación en las actas disponibles",
-        "definicion": ("Asistencia: pasadas de lista (actas de asistencia) en las que el congresista figura como presente / "
+        "definicion": ("Asistencia: pasadas de lista (actas de asistencia) en las que el diputado o senador figura como presente / "
                        "pasadas de lista disponibles. Participación: votaciones en las que votó a favor, en contra o se abstuvo / "
                        "votaciones disponibles, sin contar aquellas en las que presidía la sesión. Las licencias se cuentan aparte, no como ausencias."),
         "unidad": "porcentaje", "fuente": FUENTE_ACTAS, "url": URL_SMOCIONES,
-        "desagregaciones": ["congresista", "bancada actual"],
+        "desagregaciones": ["diputado o senador", "bancada actual"],
         "notas": [AVISO_MUESTRA_ACTAS,
                   "Por bancada, la tasa se calcula sobre el total de registros de sus integrantes (no es el promedio de las tasas individuales).",
                   "No es un ranking: una ausencia puede deberse a una comisión, una representación u otra tarea que el acta no registra como licencia."],
@@ -223,7 +223,7 @@ INDICADORES: dict[str, dict] = {
                        "transcurridos: 2026-2031 hasta la fecha de corte y 2021-2026 hasta la fecha equivalente (27/07/2021 más "
                        "los mismos días). Se compara el \"Congreso total\" 2026-2031 (Diputados, Senado y sesión conjunta, sin "
                        "contar dos veces las propuestas remitidas entre cámaras) con el Congreso unicameral 2021-2026. "
-                       "\"Por congresista\" divide entre los escaños legales: 130 en 2021-2026 y 190 (130 diputados y 60 senadores) en 2026-2031."),
+                       "\"Por escaño\" divide entre los escaños legales: 130 congresistas en 2021-2026 y 190 (130 diputados y 60 senadores) en 2026-2031."),
         "unidad": "varias (ver cada medida)", "fuente": FUENTE_SPLEY + "; " + FUENTE_SMOCIONES + "; Archivo Digital de la Legislación del Perú (ADLP)",
         "url": URL_SPLEY,
         "desagregaciones": ["día del periodo", "medida"],

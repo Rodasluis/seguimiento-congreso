@@ -25,6 +25,13 @@ Proyecto del Observatorio de la Función Congresal (OFC). El encargo completo es
 - Los votos y firmas requeridos salen de `pipeline/catalogos/umbrales.csv` (Constitución arts. 131-132 con la Ley 31988; Reglamento de la Cámara de Diputados arts. 64, 100, 154, 157 y 161). El usuario indicó que nadie del OFC revisará esa parte: toda cifra debe citar artículo y página. Cuando la norma no precisa la base (el "45 % de votos" del art. 161 a, que se calcula sobre los 130 miembros), la columna `interpretacion` lo dice, y cada regla se contrasta con el resultado del portal en las votaciones reales.
 - Las bases en Excel (`pipeline/exportar/`, con xlsxwriter) se generan en cada corte y se publican en la página Descargas. Las bases del OFC en `tests/fixtures/referencia/` son exportaciones públicas y pueden publicarse.
 
+## Decisiones adoptadas (11/12/2026, rediseño del sitio)
+
+- El nombre "Observatorio de la Función Congresal" no aparece en el sitio, en las bases en Excel, en las imágenes exportadas ni en el `User-Agent`: el tablero se presenta como proyecto independiente.
+- En 2026-2031 el texto visible dice "diputados" y "senadores" (o "diputados y senadores"); "congresistas" solo para el Congreso unicameral 2021-2026. Las cifras divididas entre los integrantes se llaman "por escaño".
+- Redacción sencilla: títulos en forma de pregunta, una frase con el hallazgo, un recuadro "Cómo leer este gráfico" en cada gráfico y la definición exacta plegada en "Definición exacta y notas".
+- Maqueta: menú superior sin barra lateral, cifras principales en tarjetas azul marino de contraste, tarjetas en rejillas de dos o tres columnas. Los gráficos siguen la guía de visualización (paleta categórica fija, tooltip y tabla en cada uno) y se revisan también a 390 px de ancho.
+
 ## Reglas del proyecto
 
 1. Idioma: todo en español (interfaz, README, documentación, nombres de columnas visibles). Código y nombres de archivo en inglés o español, pero consistentes.

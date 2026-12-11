@@ -43,3 +43,27 @@ export function ordinal(n, oscuro) {
   if (n <= 1) return [AZUL[oscuro ? 400 : 500]];
   return Array.from({length: n}, (_, i) => AZUL[pasos[Math.round((i * (pasos.length - 1)) / (n - 1))]]);
 }
+
+// Paleta categórica de la guía (orden fijo, nunca rotado). Se usa para identidades
+// fijas: cámaras (Diputados, Senado, sesión conjunta) y tipos de proponente.
+export function categorica(oscuro) {
+  return oscuro
+    ? ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]
+    : ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
+}
+// Texto legible sobre cada color categórico (blanco o casi negro).
+export const TEXTO_SOBRE = {"#257de0": "#ffffff", "#338ced": "#0b0b0b", "#f47230": "#191919", "#e76624": "#0b0b0b",
+  "#00b894": "#191919", "#00a888": "#0b0b0b", "#f2a600": "#191919", "#d28e05": "#0b0b0b"};
+export const COLOR_CAMARA = (oscuro) => {
+  const c = categorica(oscuro);
+  return {D: c[0], S: c[1], C: c[2]};
+};
+
+// Blanco o casi negro según la luminancia del fondo (para texto impreso sobre una barra).
+export function textoSobre(hex) {
+  const c = hex.replace("#", "");
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return L > 0.3 ? "#191919" : "#ffffff";
+}

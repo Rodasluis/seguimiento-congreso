@@ -30,7 +30,7 @@ PORTAL_SPLEY = "https://wb2server.congreso.gob.pe/spley-portal"
 # --- Cortesía con los servidores del Congreso (regla 6) ---
 USER_AGENT = os.environ.get(
     "OFC_USER_AGENT",
-    "OFC-tablero-congreso/0.1 (Observatorio de la Funcion Congresal; proyecto independiente; uso no comercial)",
+    "OFC-tablero-congreso/0.1 (proyecto independiente; uso no comercial; +https://github.com/Rodasluis/seguimiento-congreso)",
 )
 MAX_CONEXIONES = 4          # máximo de solicitudes simultáneas
 PAUSA_ENTRE_SOLICITUDES = 0.25  # segundos que cada hilo espera tras cada solicitud

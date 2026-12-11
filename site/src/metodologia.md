@@ -5,12 +5,15 @@ toc: true
 
 <div class="metodologia">
 
-# Metodología, fuentes y limitaciones
-
 ```js
-import {fechaHora} from "./components/formato.js";
+import {fechaHora, fechaHoraCorta} from "./components/formato.js";
 const base = FileAttachment("data/indicadores.json").json();
 ```
+
+<div class="cabecera">
+  <h1>Metodología, fuentes y limitaciones</h1>
+  <p>De dónde sale cada cifra, cómo se calcula y qué no muestra el tablero.</p>
+</div>
 
 ```js
 const {resumen, definiciones: D, indicadores: I} = base;
@@ -18,9 +21,9 @@ const {resumen, definiciones: D, indicadores: I} = base;
 
 ## Qué es este tablero
 
-Un tablero independiente que describe la actividad registrada del Congreso bicameral del Perú en el periodo 2026-2031 (Cámara de Diputados, Senado y Congreso en sesión conjunta). Lo elabora el Observatorio de la Función Congresal (OFC). No está afiliado al Congreso de la República ni habla en su nombre.
+Un tablero independiente que describe la actividad registrada del Congreso bicameral del Perú en el periodo 2026-2031 (Cámara de Diputados, Senado y Congreso en sesión conjunta). No está afiliado al Congreso de la República ni habla en su nombre.
 
-El tablero describe y no opina: ningún indicador califica a congresistas o bancadas, y la cantidad de propuestas o mociones no mide su calidad ni su importancia.
+El tablero describe y no opina: ningún indicador califica a diputados, senadores o bancadas, y la cantidad de propuestas o mociones no mide su calidad ni su importancia.
 
 ## Fuentes y fechas de corte
 
@@ -43,7 +46,8 @@ La fecha de corte es el momento de la descarga. Los portales del Congreso se act
 - **Propuestas legislativas.** Proyectos de ley, de resolución legislativa y la Cuenta General de la República registrados en SPLEY. En las fuentes oficiales el listado se llama "Listado de proposiciones legislativas".
 - **Congreso total.** Diputados, Senado y Congreso en sesión conjunta, sin contar dos veces las propuestas que una cámara remite a la otra.
 - **Bancada.** La que el portal asigna a cada propuesta o moción. En las mociones puede diferir de la del primer firmante.
-- **Por congresista.** Cuando un indicador se divide entre congresistas, se usa el número legal de escaños: 130 en el Congreso 2021-2026 y 190 (130 diputados y 60 senadores) en el actual.
+- **Por escaño.** Cuando un indicador se divide entre los integrantes del Congreso, se usa el número legal de escaños: 130 congresistas en el Congreso 2021-2026 y 190 (130 diputados y 60 senadores) en el actual.
+- **Diputados, senadores y congresistas.** En el periodo 2026-2031 se habla de diputados (Cámara de Diputados) y senadores (Senado). "Congresistas" se usa solo para el Congreso unicameral 2021-2026.
 
 ## Definición de cada indicador
 
@@ -63,9 +67,9 @@ display(html`${Object.entries(D).map(([id, d]) => html`<section id=${id} class="
 ```
 
 <section id="fichas" class="tarjeta">
-<h3>Fichas por congresista</h3>
+<h3>Fichas de diputados y senadores</h3>
 
-Para cada congresista se cuentan: las propuestas en las que SPLEY lo registra con el rol "Autor principal"; cuántas de ellas están hoy en las etapas 3, 4 o 5; las propuestas en las que figura entre los autores con cualquier rol; y las mociones que firmó sin retirar su firma, separando las que no son de saludo. La lista de congresistas es la que publica el portal de mociones para cada cámara. Las fichas no ordenan a nadie: la tabla general se muestra en orden alfabético.
+Para cada diputado y senador se cuentan: las propuestas en las que SPLEY lo registra con el rol "Autor principal"; cuántas de ellas están hoy en las etapas 3, 4 o 5; las propuestas en las que figura entre los autores con cualquier rol; y las mociones que firmó sin retirar su firma, separando las que no son de saludo. La lista de diputados y senadores es la que publica el portal de mociones para cada cámara. Las fichas no ordenan a nadie: la tabla general se muestra en orden alfabético.
 
 </section>
 
@@ -104,7 +108,7 @@ if (U) display(html`<section id="umbrales" class="tarjeta">
 2. **Propuestas que pasan de una cámara a otra.** SPLEY no enlaza el registro de Diputados con el que abre el Senado al recibir lo aprobado. En "Congreso total" esas propuestas quedan en la etapa 4 según su registro de origen; su avance en el Senado se ve en "Senado: remitidas por Diputados". Las publicadas del Congreso total se cuentan sumando los tres listados.
 3. **Textos libres.** El resultado de las votaciones de mociones y los votos se leen del texto de cada movimiento, que no sigue un formato fijo. Cuando no se pueden leer, quedan vacíos.
 4. **Estados con nombres distintos.** Las cámaras usan nombres distintos para estados equivalentes, y algunos movimientos no traen estado. La equivalencia está en catálogos versionados (`pipeline/catalogos/`), sin editar el dato descargado.
-5. **Comparación con 2021-2026.** El Congreso anterior era unicameral y tenía 130 congresistas. Las cifras por cámara no son directamente comparables; la comparación usa "Congreso total", el mismo día del periodo y, cuando corresponde, valores por congresista. Como no hay historial de estados, la tasa que superó la comisión se reconstruye con las fechas de dictámenes, autógrafas y leyes, igual en ambos periodos. Las leyes del comparativo excluyen las resoluciones legislativas, que el ADLP aún no registra para 2026-2031.
+5. **Comparación con 2021-2026.** El Congreso anterior era unicameral y tenía 130 congresistas. Las cifras por cámara no son directamente comparables; la comparación usa "Congreso total", el mismo día del periodo y, cuando corresponde, valores por escaño. Como no hay historial de estados, la tasa que superó la comisión se reconstruye con las fechas de dictámenes, autógrafas y leyes, igual en ambos periodos. Las leyes del comparativo excluyen las resoluciones legislativas, que el ADLP aún no registra para 2026-2031.
 6. **Reingresos.** Se identifican por la marca "ANTES PL" en el título. No se intenta detectar propuestas de texto parecido a otras anteriores.
 7. **Bancadas pequeñas.** Con pocas propuestas o mociones, un porcentaje puede cambiar mucho con un solo caso. Por eso cada porcentaje muestra también el número de casos.
 8. **Votaciones: solo las actas adjuntas.** El registro completo de asistencias y votaciones del Pleno no fue accesible de forma automatizada (su servidor rechazó la consulta). Por eso el bloque de votaciones cubre solo las actas que el portal de mociones adjunta a las mociones votadas, todas de la Cámara de Diputados hasta el corte. Las actas escaneadas se leen con OCR; cada una se valida contra los cuadros de totales que imprime y una muestra de registros se revisó a mano.
@@ -113,7 +117,7 @@ if (U) display(html`<section id="umbrales" class="tarjeta">
 
 ## Cómo citar
 
-> Observatorio de la Función Congresal (OFC). *Tablero del desempeño del Congreso bicameral 2026-2031.* Datos del Congreso de la República (SPLEY, SMOCIONES y Archivo Digital de la Legislación), corte del [fecha que figura en la cifra citada]. https://rodasluis.github.io/seguimiento-congreso/. Consultado el [fecha de consulta].
+> *Tablero del desempeño del Congreso bicameral 2026-2031.* Datos del Congreso de la República (SPLEY, SMOCIONES y Archivo Digital de la Legislación), corte del [fecha que figura en la cifra citada]. https://rodasluis.github.io/seguimiento-congreso/. Consultado el [fecha de consulta].
 
 Al citar una cifra, indica también su fecha de corte, que aparece debajo de cada gráfico.
 

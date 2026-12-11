@@ -23,7 +23,7 @@ import xlsxwriter
 from xlsxwriter.utility import xl_col_to_name, xl_rowcol_to_cell
 
 LIMITE_TEXTO = 32_000  # Excel admite 32,767 caracteres por celda
-AUTOR = "Observatorio de la Función Congresal (OFC)"
+AUTOR = "Tablero del Congreso 2026-2031"
 
 ANCHOS = {"texto": 24, "largo": 70, "entero": 11, "decimal": 11, "pct": 10, "fecha": 12, "fechahora": 17,
           "sino": 10, "url": 16, "lista": 30, "codigo": 21}

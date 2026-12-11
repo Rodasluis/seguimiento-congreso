@@ -21,6 +21,13 @@ export function fechaHora(iso) {
   const base = `${+m[3]} de ${MESES[+m[2] - 1]} de ${m[1]}`;
   return m[4] ? `${base}, ${m[4]}:${m[5]} (hora de Lima)` : base;
 }
+// "2026-12-11T11:06:00-05:00" -> "11/12/2026, 11:06"
+export function fechaHoraCorta(iso) {
+  if (!iso) return "—";
+  const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+  if (!m) return String(iso);
+  return `${m[3]}/${m[2]}/${m[1]}${m[4] ? `, ${m[4]}:${m[5]}` : ""}`;
+}
 export function fecha(iso) {
   if (!iso) return "—";
   if (iso instanceof Date) iso = new Date(+iso - 5 * 3600e3).toISOString(); // hora de Lima

@@ -2,16 +2,21 @@
 title: Buscar en textos
 ---
 
-# Buscar en los textos de mociones y leyes
-
-<p class="entrada">Busca palabras en el texto completo de las mociones que no son de saludo y de las leyes publicadas en el periodo. Los textos se extraen de los PDF oficiales; cuando el PDF es una imagen escaneada se usa reconocimiento óptico de caracteres (OCR), que puede tener errores.</p>
-
 ```js
-import {tablaDatos} from "./components/tarjeta.js";
-import {entero, pct, fecha, fechaHora} from "./components/formato.js";
+import {tablaDatos, pieFuente, comoLeer} from "./components/tarjeta.js";
+import {segmentada} from "./components/graficos.js";
+import {serie, categorica, textoSobre} from "./components/paleta.js";
+import {entero, pct, fecha, fechaHora, fechaHoraCorta} from "./components/formato.js";
 import {descargarCSV} from "./components/exportar.js";
 const T = FileAttachment("data/textos.json").json();
+const oscuro = Generators.dark();
 ```
+
+<div class="cabecera">
+  <h1>Buscar en los textos</h1>
+  <p>Busca cualquier palabra dentro del texto completo de las mociones (salvo los saludos) y de las leyes publicadas en el periodo. Los textos salen de los PDF oficiales.</p>
+  <div class="chips"><span class="chip">${entero(T.documentos.length)} textos</span><span class="chip">Datos al ${fechaHoraCorta(T.fecha_corte)}</span></div>
+</div>
 
 ```js
 // Pagefind se genera al construir el sitio; en la vista previa local puede no existir.
@@ -68,7 +73,7 @@ function fragmento(htmlTexto) {
 display(!pagefind
   ? html`<div class="aviso">El buscador se activa en el sitio publicado (el índice se genera al construirlo).</div>`
   : !busqueda
-  ? html`<p class="corte">Escribe una palabra o elige un filtro. Hay ${entero(T.documentos.length)} textos: ${entero(T.documentos.filter((d) => d.tipo === "mocion").length)} mociones y ${entero(T.documentos.filter((d) => d.tipo === "ley").length)} leyes.</p>`
+  ? html`<p class="corte">Escribe una palabra o elige un filtro. Hay ${entero(T.documentos.length)} textos: ${entero(T.documentos.filter((d) => d.tipo === "mocion").length)} mociones y ${entero(T.documentos.filter((d) => d.tipo === "ley").length)} leyes. Si el PDF era una imagen escaneada, el texto se obtuvo con reconocimiento óptico de caracteres (OCR) y puede tener errores: esos resultados llevan la marca OCR.</p>`
   : html`<section class="tarjeta">
       <h3>${entero(busqueda.results.length)} textos encontrados${busqueda.results.length > 30 ? " (se muestran los 30 más relevantes)" : ""}</h3>
       ${resultados.map((r) => html`<div class="caso">
@@ -116,19 +121,26 @@ display(html`<section class="tarjeta">
 </section>`);
 ```
 
-<h2 id="calidad">Calidad de la extracción</h2>
+<h2 id="calidad">¿Qué tan bien se leyeron los PDF?</h2>
 
 ```js
+const NOMBRE_METODO = {texto: "Texto del PDF", ocr: "OCR", mixto: "Texto y OCR"};
+const CAT = categorica(oscuro);
+const partesMetodo = T.calidad.map((d, i) => ({nombre: NOMBRE_METODO[d.metodo] ?? d.metodo, valor: d.documentos, color: CAT[i % 8], texto: textoSobre(CAT[i % 8])}));
 display(html`<section class="tarjeta">
-  <h3>Calidad por método de extracción</h3>
-  <p class="definicion">${T.definicion}</p>
+  <h3>¿Cómo se obtuvo cada texto?</h3>
+  <p class="mensaje">${(() => { const total = d3.sum(T.calidad, (d) => d.documentos); const t = T.calidad.find((d) => d.metodo === "texto")?.documentos ?? 0;
+    return html`<strong>${pct(total ? t / total : 0)}</strong> de los textos se copió directamente del PDF; el resto se leyó de una imagen con OCR.`; })()}</p>
+  ${comoLeer("La barra reparte todos los textos según cómo se extrajeron. La tabla de abajo muestra, para cada método, qué parte de las palabras quedaron bien formadas y se reconocen en un diccionario: cuanto más cerca de 100 %, mejor la lectura.")}
+  ${segmentada(partesMetodo, {unidad: "textos", ariaLabel: "Textos por método de extracción"})}
+  <details class="mas"><summary>Definición exacta</summary><p>${T.definicion}</p></details>
   ${Inputs.table(T.calidad, {
     columns: ["metodo", "documentos", "paginas", "paginas_ocr", "mediana_caracteres_por_pagina", "mediana_bien_formadas", "mediana_en_lexico"],
     header: {metodo: "Método", documentos: "Documentos", paginas: "Páginas", paginas_ocr: "Páginas con OCR", mediana_caracteres_por_pagina: "Caracteres por página (mediana)", mediana_bien_formadas: "Palabras bien formadas (mediana)", mediana_en_lexico: "Palabras en el léxico (mediana)"},
     format: {mediana_bien_formadas: pct, mediana_en_lexico: pct, metodo: (m) => (m === "texto" ? "Texto del PDF" : m === "ocr" ? "OCR" : m === "mixto" ? "Texto y OCR" : m)},
     layout: "auto", select: false
   })}
-  <div class="pie"><p>Fuente: ${T.fuente}. Corte: ${fechaHora(T.fecha_corte)}.</p></div>
+  <div class="pie">${pieFuente({fuente: T.fuente, corte: T.fecha_corte, ancla: null, extra: html` · <a href="./metodologia">Metodología</a>`})}</div>
 </section>`);
 ```
 

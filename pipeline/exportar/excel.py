@@ -33,9 +33,9 @@ ARCHIVOS = {
     "comparacion": "comparacion-2021-2026.xlsx",
 }
 CAMARA = {"D": "Cámara de Diputados", "S": "Senado de la República", "C": "Congreso de la República (sesión conjunta)"}
-SITIO = "Tablero del desempeño del Congreso bicameral 2026-2031 (OFC)"
-LICENCIA = ("Datos derivados bajo licencia CC BY 4.0: se pueden usar y compartir citando al Observatorio de la Función "
-            "Congresal (OFC) y a la fuente oficial. Los registros originales pertenecen al Congreso de la República.")
+SITIO = "Tablero del desempeño del Congreso bicameral 2026-2031"
+LICENCIA = ("Datos derivados bajo licencia CC BY 4.0: se pueden usar y compartir citando el tablero "
+            "y la fuente oficial. Los registros originales pertenecen al Congreso de la República.")
 AUDITAR = ("Las hojas Resumen, Por bancada y Por congresista usan fórmulas CONTAR.SI.CONJUNTO (COUNTIFS) sobre las hojas de "
            "datos: se puede filtrar la hoja de datos con los mismos criterios y comparar. El archivo guarda también el valor "
            "calculado de cada fórmula. Ninguna hoja ordena a congresistas o bancadas por volumen: van en orden alfabético.")
@@ -94,7 +94,7 @@ def _comun(corte: str, fuentes: list[tuple], hojas: list[tuple], advertencias: l
         ("Cómo se elaboró", [("", "Generado automáticamente por el pipeline del tablero (comando: uv run python -m pipeline bases), "
                                   f"versión del código {_version_codigo()}. Los datos descargados no se modifican: las columnas calculadas "
                                   "se definen en la hoja Diccionario y en la página Metodología del tablero.")]),
-        ("Cómo citar", [("", f"Observatorio de la Función Congresal (OFC). {SITIO}. Datos al {_corte_legible(corte)}.")]),
+        ("Cómo citar", [("", f"{SITIO}. Datos al {_corte_legible(corte)}. https://rodasluis.github.io/seguimiento-congreso/")]),
         ("Licencia", [("", LICENCIA)]),
     ]
 

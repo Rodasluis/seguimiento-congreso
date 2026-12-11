@@ -72,7 +72,7 @@ export async function descargarPNG(svg, {titulo, subtitulo = "", fuente, corte, 
   ctx.font = fuenteTexto(400, 14);
   const lineasSub = subtitulo ? partirTexto(ctx, subtitulo, ancho - 2 * margen) : [];
   ctx.font = fuenteTexto(400, 12);
-  const pie = `Fuente: ${fuente}. Corte: ${corte}. Tablero del Congreso 2026-2031, Observatorio de la Función Congresal.`;
+  const pie = `Fuente: ${fuente}. Corte: ${corte}. Tablero del Congreso 2026-2031 (rodasluis.github.io/seguimiento-congreso).`;
   const lineasPie = partirTexto(ctx, pie, ancho - 2 * margen);
   // Leyenda en filas.
   const filasLeyenda = [];
