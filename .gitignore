@@ -1,0 +1,22 @@
+# Entorno
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Datos crudos y tablas silver: viven en la rama `datos` (ver docs/decisiones/0001)
+data/raw/
+data/silver/
+.cache/
+
+# PDF: nunca en el repositorio (regla 8)
+*.pdf
+
+# Logs de corrida (los conteos de filas sí se versionan)
+data/logs/*.log
+data/logs/*.out
+
+# Sitio
+site/node_modules/
+site/dist/
+site/src/.observablehq/cache/

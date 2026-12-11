@@ -1,0 +1,14 @@
+camara,proponente_portal,tipo_proponente,nota
+D,CÁMARA DE DIPUTADOS,Parlamentario,
+D,CÁMARA DE DIPUTADOS - ACTUALIZACIÓN,Parlamentario,Actualización de un proyecto del periodo anterior por acuerdo de la Junta de Portavoces
+D,SENADO DE LA REPÚBLICA,Remitida por el Senado,
+D,PODER EJECUTIVO,Poder Ejecutivo,
+D,*,Otras instituciones,Cualquier otro proponente (colegios profesionales; Poder Judicial; Defensoría; gobiernos locales; iniciativas ciudadanas; etc.)
+S,SENADO DE LA REPÚBLICA,Parlamentario,
+S,CÁMARA DE DIPUTADOS,Remitida por Diputados,
+S,PODER EJECUTIVO,Poder Ejecutivo,
+S,*,Otras instituciones,
+C,CONGRESO DE LA REPÚBLICA,Parlamentario,
+C,CONGRESO-ACTUALIZACIÓN,Parlamentario,Periodo 2021-2026: actualización de proyectos del periodo anterior
+C,PODER EJECUTIVO,Poder Ejecutivo,
+C,*,Otras instituciones,

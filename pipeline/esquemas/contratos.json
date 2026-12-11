@@ -1,0 +1,16 @@
+{
+  "smociones.lista": ["mocionNum", "mocion", "sumilla", "desTipoMocion", "desEstadoMocion", "fecPresentacion", "desGpar", "autores"],
+  "smociones.detalle": ["mocionId", "mocionNum", "mocion", "desPerParAbrev", "desLegis", "fecPresentacion", "desTipoMocion", "sumilla", "observacion", "desEstadoMocion", "desGpar", "firmantes", "firmantesRetiroFirma", "seguimientos", "agrupados", "documentacionesAnexas", "documentosDespacho"],
+  "smociones.firmante": ["firmanteId", "tipoFirmanteId", "congresistaId", "nombre", "sexo", "desGpar"],
+  "smociones.seguimiento": ["seguimientoId", "desEstadoMocion", "fecSeguimiento", "detalle", "adjuntos"],
+  "smociones.adjunto": ["seguimientoAdjuntoId", "seguimientoId", "descripcion", "nombreArchivo", "uuid", "activo"],
+  "smociones.congresista": ["congresistaId", "nombre", "sexo", "grupoParlamentarioId", "activo"],
+  "smociones.grupo": ["grupoParlamentarioId", "desGpar", "desAbrGpar", "multipartidario"],
+  "smociones.tipo": ["tipoMocionId", "desTipoMocion", "codTipoParl"],
+  "smociones.estado": ["estadoMocionId", "desEstadoMocion", "codTipoParl"],
+  "spley.lista": ["perParId", "pleyNum", "proyectoLey", "desEstado", "fecPresentacion", "titulo", "desProponente", "autores", "codTipoParl", "codTipoParlActual", "proposiciones"],
+  "spley.filtros": ["estados", "autores", "gruposParlamentarios", "proponentes", "comisiones"],
+  "spley.dictamen": ["dictamenId", "fecha", "desTipoDictamen", "desEstado", "desComisiones", "proyectosLey", "proposiciones"],
+  "spley.autografa": ["autografaId", "fecha", "desEstado", "descripcion", "fechaAprobacion", "proyectosLey", "proposiciones"],
+  "spley.periodo": ["perParId", "desPerParAbrev", "fecIni", "fecFin", "periodosLegislativos"]
+}

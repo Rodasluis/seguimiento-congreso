@@ -1,0 +1,152 @@
+"""Registro único de indicadores: definición exacta, fuente y notas.
+
+Este archivo es la fuente de verdad: el tablero muestra estas definiciones en
+"¿Cómo se calcula?" y `docs/indicadores.md` se genera desde aquí. Cambiar una
+definición ya publicada requiere consultarlo antes (regla 9) y subir `version`.
+"""
+from __future__ import annotations
+
+FUENTE_SPLEY = ("Sistema de Proposiciones Legislativas (SPLEY), Congreso de la República: "
+                "\"Listado de proposiciones legislativas\" consultado mediante el servicio público del portal")
+URL_SPLEY = "https://wb2server.congreso.gob.pe/spley-portal/"
+FUENTE_SMOCIONES = "Portal de mociones (SMOCIONES), Congreso de la República: listado y detalle de cada moción"
+URL_SMOCIONES = "https://wb2server.congreso.gob.pe/smociones-portal/"
+
+AVISO_BICAMERAL = ("El Congreso 2021-2026 era unicameral y el actual es bicameral: las cifras por cámara no son "
+                   "directamente comparables con el periodo anterior. El comparativo usa \"Congreso total\".")
+
+INDICADORES: dict[str, dict] = {
+    "A1": {
+        "titulo": "Propuestas legislativas presentadas",
+        "definicion": ("Número de registros del listado de SPLEY del periodo 2026-2031 con fecha de presentación hasta el corte. "
+                       "\"Congreso total\" suma Diputados, Senado y Congreso en sesión conjunta, sin contar dos veces las "
+                       "propuestas que una cámara remite a la otra (proponente \"Cámara de Diputados\" en el Senado, o "
+                       "\"Senado de la República\" en Diputados)."),
+        "unidad": "propuestas", "fuente": FUENTE_SPLEY, "url": URL_SPLEY,
+        "desagregaciones": ["cámara", "mes", "tipo de proponente", "bancada"],
+        "notas": ["El tipo de proponente sale del campo Proponente del listado (consultado con el filtro de proponente del portal).",
+                  "La bancada es la que el portal asigna a la propuesta (filtro de grupo parlamentario); vacía para propuestas que no son de parlamentarios."],
+        "version": 1,
+    },
+    "A2": {
+        "titulo": "Embudo de propuestas por etapa",
+        "definicion": ("Distribución de las propuestas según la etapa en que está hoy su estado en SPLEY: 1 Presentado; "
+                       "2 En comisión; 3 Con dictamen o en Pleno (con dictamen, en agenda del Pleno, en debate, en reconsideración); "
+                       "4 Aprobado por la cámara (aprobado o remitido a la otra cámara); 5 Publicada en El Peruano; "
+                       "6 Archivado o retirado."),
+        "unidad": "propuestas", "fuente": FUENTE_SPLEY, "url": URL_SPLEY,
+        "desagregaciones": ["cámara", "bancada", "tipo", "origen en el Senado (propias o remitidas)"],
+        "notas": ["Es una fotografía del estado al corte, no un historial: una propuesta archivada después de tener dictamen figura solo como archivada.",
+                  "La equivalencia completa entre estados y etapas está en pipeline/catalogos/estados_propuesta.csv."],
+        "version": 1,
+    },
+    "A3": {
+        "titulo": "Tasa de propuestas que superaron la comisión",
+        "definicion": "(Propuestas en las etapas 3, 4 y 5) / propuestas presentadas.",
+        "unidad": "porcentaje", "fuente": FUENTE_SPLEY, "url": URL_SPLEY,
+        "desagregaciones": ["cámara", "bancada (solo propuestas de parlamentarios)", "Senado: propias y remitidas por Diputados"],
+        "notas": ["Incluye propuestas exoneradas de dictamen que llegaron al Pleno.",
+                  "No incluye propuestas archivadas o retiradas, aunque hayan tenido dictamen antes.",
+                  "En el Senado se separan las propuestas propias de las remitidas por Diputados, que ya pasaron un trámite completo."],
+        "version": 1,
+    },
+    "A4": {
+        "titulo": "Proporción de reingresos del Congreso anterior",
+        "definicion": ("Propuestas cuyo título indica \"ANTES PL …\" (proyectos del Congreso 2021-2026 actualizados por acuerdo "
+                       "de la Junta de Portavoces) / propuestas presentadas."),
+        "unidad": "porcentaje", "fuente": FUENTE_SPLEY, "url": URL_SPLEY,
+        "desagregaciones": ["cámara", "bancada"],
+        "notas": ["Se informa aparte el proponente oficial \"Cámara de Diputados - Actualización\", que marca un grupo más pequeño de propuestas: son conceptos distintos.",
+                  "No se intenta detectar propuestas de texto parecido a otras anteriores."],
+        "version": 1,
+    },
+    "A5": {
+        "titulo": "Concentración de la autoría",
+        "definicion": ("Menor número de congresistas que, como autor principal, suman al menos el 50% de las propuestas "
+                       "presentadas por parlamentarios en la cámara."),
+        "unidad": "congresistas", "fuente": FUENTE_SPLEY, "url": URL_SPLEY,
+        "desagregaciones": ["cámara"],
+        "notas": ["El autor principal es el congresista que SPLEY registra con el rol \"Autor principal\" (filtro tipo de firmante = 1).",
+                  "La marca \"(P)\" de los reportes en Excel no identifica al autor principal; aquí no se usa.",
+                  "Se muestra también el cálculo con el primer firmante de la lista de autores, para comparar.",
+                  "No es un ranking: la cantidad de propuestas no mide su calidad ni su importancia."],
+        "version": 1,
+    },
+    "A6": {
+        "titulo": "Propuestas publicadas en El Peruano",
+        "definicion": ("Propuestas cuyo estado en SPLEY es \"Publicada en el Diario Oficial El Peruano\" (etapa 5), con su tipo, "
+                       "su origen y la fecha de aprobación de la autógrafa cuando SPLEY la registra."),
+        "unidad": "propuestas", "fuente": FUENTE_SPLEY, "url": URL_SPLEY,
+        "desagregaciones": ["tipo (ley, resolución legislativa, Cuenta General)", "origen", "cámara"],
+        "notas": ["El número de ley y la fecha de publicación deben verificarse en El Peruano; SPLEY solo registra el estado.",
+                  "Una propuesta aprobada por Diputados y remitida al Senado figura en ambos listados con números distintos (-CD y -S): se cuenta una vez."],
+        "version": 1,
+    },
+    "A7": {
+        "titulo": "Tiempo mediano de trámite de las propuestas",
+        "definicion": ("Mediana de días entre la presentación y el primer dictamen, y entre el primer dictamen y la aprobación "
+                       "en el Pleno (fecha de aprobación de la autógrafa), entre las propuestas que alcanzaron cada hito."),
+        "unidad": "días", "fuente": FUENTE_SPLEY + " (listados de dictámenes y autógrafas)", "url": URL_SPLEY,
+        "desagregaciones": ["cámara"],
+        "notas": ["Solo cuenta propuestas que ya alcanzaron el hito: las más lentas aún no entran en la mediana.",
+                  "Un dictamen puede agrupar varias propuestas (acumuladas): cada una toma la fecha de ese dictamen."],
+        "version": 1,
+    },
+    "B1": {
+        "titulo": "Proporción de mociones de saludo",
+        "definicion": "Mociones de la categoría Saludo / mociones presentadas.",
+        "unidad": "porcentaje", "fuente": FUENTE_SMOCIONES, "url": URL_SMOCIONES,
+        "desagregaciones": ["cámara", "bancada asignada por el portal", "mes"],
+        "notas": ["La categoría agrupa los tipos de moción de ambas cámaras (pipeline/catalogos/tipos_mocion.csv).",
+                  "La bancada es la que el portal asigna a la moción y difiere de la del primer firmante en algunos casos."],
+        "version": 1,
+    },
+    "B2": {
+        "titulo": "Embudo de mociones por etapa",
+        "definicion": ("Mociones según la etapa de su estado actual: Presentada, Leída, En agenda, Tramitada, Aprobada, "
+                       "Archivada y Retirada, por categoría."),
+        "unidad": "mociones", "fuente": FUENTE_SMOCIONES, "url": URL_SMOCIONES,
+        "desagregaciones": ["cámara", "categoría", "bancada"],
+        "notas": ["El portal guarda el estado, no el resultado de la votación; el resultado está en el texto del seguimiento.",
+                  "Los saludos terminan al ser leídos o tramitados y no pasan por la agenda del Pleno.",
+                  "La equivalencia completa está en pipeline/catalogos/estados_mocion.csv."],
+        "version": 1,
+    },
+    "B3": {
+        "titulo": "Espera en la Junta de Portavoces",
+        "definicion": ("Mociones con alguna acción: mediana de días entre la presentación y la primera acción (primer movimiento "
+                       "posterior a la presentación con un estado distinto de \"Para ser vista por la Junta de Portavoces\"). "
+                       "Mociones pendientes (aún en etapa Presentada): cantidad, mediana y percentil 90 de los días desde la "
+                       "presentación hasta el corte."),
+        "unidad": "días", "fuente": FUENTE_SMOCIONES, "url": URL_SMOCIONES,
+        "desagregaciones": ["cámara", "saludo o resto"],
+        "notas": ["Los estados son una fotografía del momento de la descarga; el Pleno puede cambiarlos el mismo día."],
+        "version": 1,
+    },
+    "B4": {
+        "titulo": "Interpelaciones y censuras",
+        "definicion": ("Cada moción de interpelación o censura con su recorrido (fecha y estado de cada movimiento), su resultado "
+                       "y los votos cuando el texto del movimiento los trae."),
+        "unidad": "casos", "fuente": FUENTE_SMOCIONES, "url": URL_SMOCIONES,
+        "desagregaciones": ["cámara", "tipo"],
+        "notas": ["El resultado y los votos se leen del texto libre del movimiento, que no sigue un formato fijo; cuando no se pueden leer quedan vacíos."],
+        "version": 1,
+    },
+    "B5": {
+        "titulo": "Comisiones de investigación y especiales: días en agenda",
+        "definicion": ("Para las mociones de comisión de investigación o especial que hoy están en la etapa En agenda: días desde "
+                       "su primer movimiento en esa etapa hasta el corte."),
+        "unidad": "días", "fuente": FUENTE_SMOCIONES, "url": URL_SMOCIONES,
+        "desagregaciones": ["cámara", "categoría"],
+        "notas": [],
+        "version": 1,
+    },
+    "B6": {
+        "titulo": "Invitaciones a ministros",
+        "definicion": ("Mociones de invitación a ministros y si el ministro concurrió (estado \"Concurre …\" en algún movimiento)."),
+        "unidad": "mociones", "fuente": FUENTE_SMOCIONES, "url": URL_SMOCIONES,
+        "desagregaciones": ["cámara"],
+        "notas": ["\"Concurrió\" se basa en el estado registrado en el portal, no en el acta de la sesión."],
+        "version": 1,
+    },
+}

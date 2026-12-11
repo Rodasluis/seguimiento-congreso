@@ -1,0 +1,26 @@
+[project]
+name = "seguimiento-congreso"
+version = "0.1.0"
+description = "Tablero del desempeño del Congreso de la República del Perú 2026-2031 (Observatorio de la Función Congresal)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "duckdb>=1.1",
+    "pandas>=2.2",
+    "pyarrow>=17",
+    "httpx>=0.27",
+    "openpyxl>=3.1",
+    "pymupdf>=1.24",
+    "pymupdf4llm>=0.0.17",
+    "pyyaml>=6",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

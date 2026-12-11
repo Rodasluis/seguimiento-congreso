@@ -1,0 +1,37 @@
+# Tablero del desempeño del Congreso bicameral 2026-2031
+
+Proyecto del Observatorio de la Función Congresal (OFC). El encargo completo está en `docs/encargo-original.md` y la propuesta aprobada en `docs/00-propuesta-inicial.md`.
+
+## Forma de trabajo
+
+- Desde el 11/12/2026 el usuario autorizó ejecutar las fases 0 a 5 seguidas, sin esperar visto bueno entre fases. Al final de cada fase se deja un resumen en `docs/fases.md` (qué se hizo, qué no se pudo y por qué) y se continúa con la siguiente.
+- La regla 9 sigue vigente: borrar datos, la primera publicación en GitHub Pages y cambiar la definición de un indicador ya publicado se consultan antes.
+- Comandos: `uv run python -m pipeline all` (descarga, silver, gold) y `uv run python -m pipeline test`; el `Makefile` es solo una envoltura para Linux y la CI.
+
+## Decisiones adoptadas (11/12/2026)
+
+- "Congreso total" de propuestas = Diputados + Senado sin las "Remitida por Diputados" + Congreso en sesión conjunta (1,125 únicas en el corte de referencia; 1,144 registros).
+- Etapa 4 se llama "Aprobado por la cámara". En el Senado, las propuestas propias y las remitidas se muestran por separado.
+- Embudo de mociones por categoría, con el catálogo `pipeline/catalogos/estados.csv`.
+- Primera acción de una moción = primer seguimiento posterior a la presentación con un estado distinto de "Para ser vista por la Junta de Portavoces".
+- "Por congresista" divide por escaños legales (130 en 2021; 130 + 60 en 2026).
+- Los datos crudos se guardan comprimidos en la rama `datos`, no en `main`.
+
+## Reglas del proyecto
+
+1. Idioma: todo en español (interfaz, README, documentación, nombres de columnas visibles). Código y nombres de archivo en inglés o español, pero consistentes.
+2. Terminología: usa "propuestas legislativas" en el texto visible. El nombre oficial "Listado de proposiciones legislativas" solo aparece en las líneas de fuente.
+3. Cada cifra visible tiene tres cosas: definición exacta, fuente con fecha de corte y enlace al registro oficial. Nada de cifras sin trazabilidad.
+4. Neutralidad: el tablero describe y no opina. Ningún indicador es un "ranking de mejores y peores congresistas" basado solo en volumen. Los ordenamientos muestran la definición al lado.
+5. Datos crudos inmutables: nunca modifiques lo descargado; las transformaciones se hacen en capas posteriores y son reproducibles con un solo comando.
+6. Cortesía con los servidores del Congreso: máximo 4 conexiones simultáneas, reintentos con espera creciente, `User-Agent` identificable, caché local y descarga incremental (solo lo nuevo o lo que cambió de estado). Nunca eludas un bloqueo del servidor: si un host devuelve 403, regístralo y sigue con otra fuente.
+7. Antes de dar algo por terminado, verifica: totales contra los reportes oficiales, 0 errores de fórmula o de carga, y un conteo de filas por tabla en el log.
+8. No subas PDFs al repositorio (pesan GB). Sube solo los Markdown derivados, los Parquet/JSON agregados y el código.
+9. Pregúntame antes de: borrar datos, publicar en GitHub Pages por primera vez, o cambiar la definición de un indicador ya publicado.
+
+## Notas técnicas verificadas
+
+- 11/12/2026: `GET /mocion/{D|S}/2026/{n}` devuelve `seguimientos[]` del más reciente al más antiguo. Ordena siempre por `fecSeguimiento` ascendente. El texto de la moción es el primer adjunto del seguimiento más antiguo (en D/2026/86 es el adjunto 33807, no el 34720).
+- 11/12/2026: cada firmante del JSON trae `congresistaId`, `nombre`, `sexo` y `desGpar` (bancada del firmante); la moción trae `mocionId`, `desLegis` y `observacion` (números de registro único).
+- Los nombres de estado varían entre cámaras ("TRAMITADA POR ACUERDO DE JUNTA DE PORTAVOCES" en el Senado, "... DE LA JUNTA ..." en Diputados) y algunos seguimientos no traen estado: normaliza con un catálogo versionado, nunca editando el dato crudo.
+- Entorno local: Windows 10, Node 26, Git, `uv` en `%USERPROFILE%\.local\bin` con Python 3.12 (el Python 3.14 del sistema no se usa). No hay `make` ni `gh`. Los comandos del pipeline deben poder correr sin `make`.

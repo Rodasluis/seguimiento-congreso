@@ -1,0 +1,17 @@
+camara,tipo_portal,categoria,control_politico,nota
+D,Mociones de Saludo,Saludo,false,
+D,Pedidos de Declaración de necesidad pública o interes nacional,Declaración de interés nacional o necesidad pública,false,
+D,Pedidos para que el pleno se pronuncie sobre interes nacional,Declaración de interés nacional o necesidad pública,false,
+D,Conformación de Comisiones Especiales,Comisión especial,false,
+D,Conformación de Comisiones de Investigación,Comisión de investigación,true,
+D,Comisiones ordinarias con facultades de Investigación,Comisión de investigación,true,Otorga facultades de investigación a una comisión ordinaria
+D,Pedidos de Invitación a Consejo de Ministros o Ministros para informar ante pleno o comisiones,Invitación a ministros,true,
+D,Pedidos de Interpelación al Consejo de Ministros o Ministros,Interpelación o censura,true,
+D,Censura al Consejo de Ministros o a Ministros,Interpelación o censura,true,
+D,Censura a la Mesa Directiva,Censura a la Mesa Directiva,true,Categoría añadida: no figuraba en la base de referencia
+D,Pedido de Vacancia Presidencial,Vacancia presidencial,true,Categoría añadida: no figuraba en la base de referencia
+D,Pedidos de Invitación a Gobernadores regionales para exponer ante el pleno o comisiones,Invitación a gobernadores regionales,true,Categoría añadida: no figuraba en la base de referencia
+S,MOCIÓN DE SALUDO,Saludo,false,
+S,DE INTERÉS NACIONAL,Declaración de interés nacional o necesidad pública,false,
+S,PEDIDO DE CONFORMACIÓN DE COMISIÓN ESPECIAL,Comisión especial,false,
+S,Pedido de invitación al Consejo de Ministros o a los ministros en forma individual para informar,Invitación a ministros,true,

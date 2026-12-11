@@ -1,0 +1,41 @@
+estado_portal,etapa_orden,etapa,nota
+PRESENTADO,1,Presentada,
+PARA SER VISTA POR LA JUNTA DE PORTAVOCES,1,Presentada,Estado con el que se registra la moción; no es una acción
+LEÍDA EN SESIÓN,2,Leída,
+LEÍDA EN EL PLENO DEL SENADO,2,Leída,
+LEÍDA EN EL PLENO DEL CONGRESO,2,Leída,
+DADO CUENTA EN EL PLENO,2,Leída,
+PARA SER VISTA POR EL PLENO,3,En agenda,
+ACUERDO DE LA JUNTA DE PORTAVOCES,3,En agenda,
+EN AGENDA DEL PLENO,3,En agenda,
+EN AGENDA DEL PLENO DEL SENADO,3,En agenda,
+EN AGENDA DE LA COMISIÓN PERMANENTE,3,En agenda,
+ORDEN DEL DÍA,3,En agenda,
+EN DEBATE,3,En agenda,
+EN CUARTO INTERMEDIO,3,En agenda,
+FUNDAMENTADA LA MOCIÓN,3,En agenda,
+RECONSIDERACIÓN,3,En agenda,
+ADMITIDA A DEBATE,3,En agenda,Interpelación o censura admitida: sigue el trámite en el Pleno
+ADMITIDA LA MOCIÓN,3,En agenda,Interpelación o censura admitida: sigue el trámite en el Pleno
+EN COMISIÓN,3,En agenda,Derivada a una comisión para su trámite
+CON ACUERDO DE COMISIÓN,3,En agenda,
+TRAMITADA POR ACUERDO DE LA JUNTA DE PORTAVOCES,4,Tramitada,
+TRAMITADA POR ACUERDO DE JUNTA DE PORTAVOCES,4,Tramitada,Grafía del Senado
+TRAMITADA CON ACUERDO DE LA JUNTA DE PORTAVOCES,4,Tramitada,
+TRAMITADA CON CONOCIMIENTO DE LA JUNTA DE PORTAVOCES,4,Tramitada,
+APROBADA,5,Aprobada,
+APROBADA LA CONFORMACIÓN DE LA COMISIÓN,5,Aprobada,
+CONCURRE MINISTRO,5,Aprobada,Invitación o interpelación cumplida: el ministro concurre
+CONCURRE EL MINISTRO PARA INFORMAR,5,Aprobada,Invitación cumplida: el ministro concurre
+CONCURRE EL MINISTRO PARA RESPONDER PLIEGO INTERPELATORIO,5,Aprobada,Interpelación cumplida: el ministro concurre
+CONCURRE GOBERNADOR REGIONAL,5,Aprobada,
+CONCURRE GOBERNADOR REGIONAL PARA INFORMAR,5,Aprobada,
+AL ARCHIVO,6,Archivada,
+NO APROBADA,6,Archivada,
+NO ADMITIDA,6,Archivada,
+NO ADMITIDA A DEBATE,6,Archivada,
+RECHAZADA,6,Archivada,
+RECHAZADA LA ADMISIÓN A DEBATE,6,Archivada,
+NO CUMPLE REQUISITOS PARA CONTINUAR SU TRÁMITE,6,Archivada,
+RETIRADA POR SU AUTOR,7,Retirada,
+RETIRADA LA MOCIÓN,7,Retirada,

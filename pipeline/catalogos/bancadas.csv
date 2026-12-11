@@ -1,0 +1,10 @@
+bancada_id,nombre_canonico,abreviatura,grupo_parlamentario_id,es_bancada,orden,color_claro,color_oscuro,variantes
+fp,Fuerza Popular,FP,5,true,1,#257de0,#338ced,Fuerza Popular
+jp,Juntos por el Perú,JP,26,true,2,#f47230,#e76624,Juntos por el Perú|Juntos Por El Perú
+pbg,Partido del Buen Gobierno,PBG,47,true,3,#00b894,#00a888,Partido del Buen Gobierno|Partido Del Buen Gobierno
+rp,Renovación Popular,RP,28,true,4,#f2a600,#d28e05,Renovación Popular
+pco,Partido Cívico Obras,PCO,48,true,5,#ee7fac,#e24d8b,Partido Cívico Obras
+an,Ahora Nación,AN,49,true,6,#008a17,#0aac23,Ahora Nación
+gm,Grupo Mixto,GM,50,true,7,#6a4ce2,#9887ef,Grupo Mixto
+multi,Multipartidario,MULTI,7,false,8,#8c8c8c,#8c8c8c,Multipartidario
+sin,Sin bancada,SB,,false,9,#bdbdbd,#5c5c5c,Sin bancada en el portal|Sin bancada|
