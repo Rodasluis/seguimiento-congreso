@@ -41,7 +41,7 @@ def _registrar_bloqueo(url: str, codigo: int, cuerpo: str) -> None:
         "respuesta": cuerpo[:300],
     }
     with _lock_log:
-        with open(config.LOGS / "bloqueos.jsonl", "a", encoding="utf-8") as f:
+        with open(config.LOGS / "bloqueos.jsonl", "a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(linea, ensure_ascii=False) + "\n")
     log.warning("Bloqueo registrado (%s) en %s", codigo, url)
 

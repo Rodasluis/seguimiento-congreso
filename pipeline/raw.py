@@ -59,7 +59,7 @@ def guardar_bytes(ruta_rel: str, datos: bytes, *, corte: str, fuente: str, url: 
         "fecha_hora": config.ahora().isoformat(timespec="seconds"),
     }
     with _lock:
-        with open(MANIFIESTO, "a", encoding="utf-8") as f:
+        with open(MANIFIESTO, "a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(registro, ensure_ascii=False) + "\n")
     return ruta
 
