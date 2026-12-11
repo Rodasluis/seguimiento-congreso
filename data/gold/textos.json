@@ -1,5 +1,5 @@
 {
- "fecha_corte": "2026-12-11T15:38-05:00",
+ "fecha_corte": "2026-12-11T18:26-05:00",
  "definicion": "Calidad de la extracción por método. Bien formadas: proporción de palabras con vocal y sin letras triplicadas. En el léxico: proporción de palabras que aparecen al menos dos veces en los documentos con capa de texto. Son indicadores aproximados del ruido del OCR, no una medida de exactitud.",
  "fuente": "PDF de SMOCIONES y del Archivo Digital de la Legislación; extracción propia con PyMuPDF y Tesseract",
  "datos": [
