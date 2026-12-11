@@ -113,7 +113,7 @@ if (U) display(html`<section id="umbrales" class="tarjeta">
 
 ## Cómo citar
 
-> Observatorio de la Función Congresal (OFC). *Tablero del desempeño del Congreso bicameral 2026-2031.* Datos del Congreso de la República (SPLEY, SMOCIONES y Archivo Digital de la Legislación), corte del [fecha que figura en la cifra citada]. Consultado el [fecha de consulta].
+> Observatorio de la Función Congresal (OFC). *Tablero del desempeño del Congreso bicameral 2026-2031.* Datos del Congreso de la República (SPLEY, SMOCIONES y Archivo Digital de la Legislación), corte del [fecha que figura en la cifra citada]. https://rodasluis.github.io/seguimiento-congreso/. Consultado el [fecha de consulta].
 
 Al citar una cifra, indica también su fecha de corte, que aparece debajo de cada gráfico.
 

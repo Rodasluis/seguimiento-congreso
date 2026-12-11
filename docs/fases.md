@@ -229,4 +229,4 @@ Pedido del usuario: las bases en Excel son exportaciones públicas de los sistem
 
 - **Validación contra el reporte oficial:** en una corrida semanal sin reporte Excel del mes, la prueba que compara el total de mociones con ese reporte se omite (tres de cada cuatro semanas). Las demás pruebas corren siempre.
 - **Umbrales del Senado:** no se cargaron, porque al corte no hay actas de votación del Senado.
-- **Primera publicación:** sigue pendiente de la cuenta y el repositorio de GitHub y de la aprobación del usuario (regla 9).
+- **Primera publicación** (aprobada por el usuario el 11/12/2026): repositorio público https://github.com/Rodasluis/seguimiento-congreso, con `main` y la rama `datos` subidas desde este equipo; GitHub Pages con origen "GitHub Actions" y sitio en https://rodasluis.github.io/seguimiento-congreso/. Antes de subir se reemplazaron en todo el historial las rutas de carpetas locales que aparecían en CLAUDE.md y en el anexo de fuentes.

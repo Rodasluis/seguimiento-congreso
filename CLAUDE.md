@@ -16,6 +16,7 @@ Proyecto del Observatorio de la Función Congresal (OFC). El encargo completo es
 - Primera acción de una moción = primer seguimiento posterior a la presentación con un estado distinto de "Para ser vista por la Junta de Portavoces".
 - "Por congresista" divide por escaños legales (130 en 2021; 130 + 60 en 2026).
 - Los datos crudos se guardan comprimidos en la rama `datos`, no en `main`.
+- Publicación (aprobada el 11/12/2026): repositorio público https://github.com/Rodasluis/seguimiento-congreso, sitio en https://rodasluis.github.io/seguimiento-congreso/ desplegado por la acción `actualizar.yml`.
 
 ## Decisiones adoptadas (11/12/2026, después de la Fase 5)
 
@@ -41,4 +42,4 @@ Proyecto del Observatorio de la Función Congresal (OFC). El encargo completo es
 - 11/12/2026: `GET /mocion/{D|S}/2026/{n}` devuelve `seguimientos[]` del más reciente al más antiguo. Ordena siempre por `fecSeguimiento` ascendente. El texto de la moción es el primer adjunto del seguimiento más antiguo (en D/2026/86 es el adjunto 33807, no el 34720).
 - 11/12/2026: cada firmante del JSON trae `congresistaId`, `nombre`, `sexo` y `desGpar` (bancada del firmante); la moción trae `mocionId`, `desLegis` y `observacion` (números de registro único).
 - Los nombres de estado varían entre cámaras ("TRAMITADA POR ACUERDO DE JUNTA DE PORTAVOCES" en el Senado, "... DE LA JUNTA ..." en Diputados) y algunos seguimientos no traen estado: normaliza con un catálogo versionado, nunca editando el dato crudo.
-- Entorno local: Windows 10, Node 26, Git, `uv` en `%USERPROFILE%\.local\bin` con Python 3.12 (el Python 3.14 del sistema no se usa). No hay `make` ni `gh`. Los comandos del pipeline deben poder correr sin `make`.
+- Entorno local: Windows 10, Node 26, Git, `uv` en `%USERPROFILE%\.local\bin` con Python 3.12 (el Python 3.14 del sistema no se usa). No hay `make`; `gh` está instalado. Los comandos del pipeline deben poder correr sin `make`.
