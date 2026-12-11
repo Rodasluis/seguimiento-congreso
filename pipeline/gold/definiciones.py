@@ -37,6 +37,7 @@ INDICADORES: dict[str, dict] = {
         "unidad": "propuestas", "fuente": FUENTE_SPLEY, "url": URL_SPLEY,
         "desagregaciones": ["cámara", "bancada", "tipo", "origen en el Senado (propias o remitidas)"],
         "notas": ["Es una fotografía del estado al corte, no un historial: una propuesta archivada después de tener dictamen figura solo como archivada.",
+                  "En \"Congreso total\", las propuestas que Diputados aprobó y remitió al Senado quedan en la etapa 4 según su registro de origen: SPLEY no enlaza ese registro con el que abre el Senado. Su avance posterior se ve en \"Senado: remitidas por Diputados\". Por eso la etapa 5 del embudo total puede ser menor que el total de publicadas (A6).",
                   "La equivalencia completa entre estados y etapas está en pipeline/catalogos/estados_propuesta.csv."],
         "version": 1,
     },
@@ -55,8 +56,9 @@ INDICADORES: dict[str, dict] = {
         "definicion": ("Propuestas cuyo título indica \"ANTES PL …\" (proyectos del Congreso 2021-2026 actualizados por acuerdo "
                        "de la Junta de Portavoces) / propuestas presentadas."),
         "unidad": "porcentaje", "fuente": FUENTE_SPLEY, "url": URL_SPLEY,
-        "desagregaciones": ["cámara", "bancada"],
-        "notas": ["Se informa aparte el proponente oficial \"Cámara de Diputados - Actualización\", que marca un grupo más pequeño de propuestas: son conceptos distintos.",
+        "desagregaciones": ["cámara", "tipo de proponente", "bancada"],
+        "notas": ["La mayoría de reingresos los presentan el Poder Ejecutivo y otras instituciones, que no tienen bancada; por eso el tablero los desagrega por tipo de proponente.",
+                  "Se informa aparte el proponente oficial \"Cámara de Diputados - Actualización\", que marca un grupo más pequeño de propuestas: son conceptos distintos.",
                   "No se intenta detectar propuestas de texto parecido a otras anteriores."],
         "version": 1,
     },
@@ -79,7 +81,7 @@ INDICADORES: dict[str, dict] = {
         "unidad": "propuestas", "fuente": FUENTE_SPLEY, "url": URL_SPLEY,
         "desagregaciones": ["tipo (ley, resolución legislativa, Cuenta General)", "origen", "cámara"],
         "notas": ["El número de ley y la fecha de publicación deben verificarse en El Peruano; SPLEY solo registra el estado.",
-                  "Una propuesta aprobada por Diputados y remitida al Senado figura en ambos listados con números distintos (-CD y -S): se cuenta una vez."],
+                  "Una propuesta aprobada por Diputados y remitida al Senado figura en ambos listados con números distintos (-CD y -S). El registro de Diputados se queda en \"remitida\" aunque el Senado publique la ley, así que en \"Congreso total\" se suman las publicadas de los tres listados (Diputados, Senado con las remitidas, y sesión conjunta) sin contar dos veces."],
         "version": 1,
     },
     "A7": {

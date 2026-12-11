@@ -1,0 +1,114 @@
+@import url("observablehq:default.css");
+@import url("observablehq:theme-air.css") (prefers-color-scheme: light);
+@import url("observablehq:theme-near-midnight.css") (prefers-color-scheme: dark);
+@import url("observablehq:theme-wide.css");
+
+/* Superficies y tintas del tablero (mismos valores que usan los gráficos). */
+:root {
+  --superficie: #ffffff;
+  --plano: #f9f9f9;
+  --tinta: #191919;
+  --tinta-2: #666666;
+  --rejilla: #e7e7e7;
+  --eje: #c2c2c2;
+  --borde: rgba(11, 11, 11, 0.10);
+  --acento: #1b64be;
+  --theme-foreground: var(--tinta);
+  --theme-foreground-muted: var(--tinta-2);
+  --theme-foreground-focus: var(--acento);
+  --theme-background-a: var(--plano);
+  --theme-background-b: var(--superficie);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --superficie: #191919;
+    --plano: #0b0b0b;
+    --tinta: #efefef;
+    --tinta-2: #9c9c9c;
+    --rejilla: #303030;
+    --eje: #474747;
+    --borde: rgba(255, 255, 255, 0.10);
+    --acento: #6aabf1;
+    --theme-background-a: var(--superficie);
+    --theme-background-b: var(--plano);
+    --theme-background: var(--plano);
+    --theme-background-alt: var(--superficie);
+  }
+}
+
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#observablehq-main { max-width: 1240px; }
+a { color: var(--acento); }
+
+.encabezado { display: flex; gap: 1rem; align-items: baseline; flex-wrap: wrap; }
+.encabezado a { font-weight: 700; color: var(--tinta); text-decoration: none; }
+.encabezado span { color: var(--tinta-2); font-size: 0.85rem; }
+
+.entrada { font-size: 1.05rem; color: var(--tinta-2); max-width: 760px; }
+.aviso {
+  border-left: 3px solid var(--tinta-2); padding: 0.5rem 0.9rem; margin: 1rem 0;
+  background: var(--superficie); color: var(--tinta); font-size: 0.92rem; max-width: 900px;
+}
+.corte { color: var(--tinta-2); font-size: 0.9rem; }
+
+/* Filtros: una sola fila sobre los gráficos. */
+.filtros { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; margin: 0.5rem 0 1rem; }
+.filtros > div, .filtros > form { flex: 0 1 auto; margin: 0; min-width: 0; }
+.filtros form { width: auto !important; max-width: none !important; margin: 0; flex-wrap: nowrap; }
+.filtros form > label { width: auto !important; flex-shrink: 0; margin-right: 0.5rem; }
+.filtros form select, .filtros form input[type="date"], .filtros form input[type="text"] { width: auto; max-width: 260px; }
+.filtros form input[type="text"] { min-width: 220px; }
+
+/* Tarjeta de indicador (cifra o gráfico) con su trazabilidad. */
+.tarjeta {
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px;
+  padding: 1rem 1.1rem 0.8rem; margin: 0 0 1.25rem; display: flex; flex-direction: column; gap: 0.45rem;
+  min-width: 0;
+}
+.tarjeta h3 { margin: 0; font-size: 1.02rem; font-weight: 650; color: var(--tinta); }
+.tarjeta .definicion { margin: 0; color: var(--tinta-2); font-size: 0.88rem; max-width: none; }
+.tarjeta .grafico { overflow-x: auto; }
+.tarjeta .pie {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1rem;
+  border-top: 1px solid var(--rejilla); padding-top: 0.5rem; margin-top: 0.2rem;
+  font-size: 0.8rem; color: var(--tinta-2);
+}
+.tarjeta .pie p { margin: 0; max-width: 760px; }
+.tarjeta .acciones { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.tarjeta button, .boton {
+  font: inherit; font-size: 0.8rem; color: var(--tinta); background: transparent;
+  border: 1px solid var(--eje); border-radius: 6px; padding: 0.2rem 0.6rem; cursor: pointer;
+}
+.tarjeta button:hover, .boton:hover { border-color: var(--tinta-2); }
+.tarjeta button:focus-visible, .boton:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.tarjeta details > summary { cursor: pointer; font-size: 0.85rem; color: var(--tinta-2); }
+
+/* Cifras de la portada. */
+.cifras { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
+.cifras .tarjeta { margin: 0; }
+.cifra-etiqueta { font-size: 0.92rem; color: var(--tinta); font-weight: 600; margin: 0; }
+.cifra-valor { font-size: 2.6rem; line-height: 1.1; font-weight: 700; color: var(--tinta); margin: 0.15rem 0 0; }
+.cifra-detalle { font-size: 0.9rem; color: var(--tinta); margin: 0; }
+.cifra-comparacion { font-size: 0.88rem; color: var(--tinta-2); margin: 0; }
+
+/* Leyenda: muestra de color + nombre en tinta de texto. */
+.leyenda { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; font-size: 0.82rem; color: var(--tinta); margin: 0.1rem 0; }
+.leyenda span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.leyenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+
+.fila-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1.25rem; }
+@media (max-width: 640px) { .fila-dos { grid-template-columns: 1fr; } }
+
+.ficha h2 { margin-bottom: 0.2rem; }
+.ficha .meta { color: var(--tinta-2); margin-top: 0; }
+.caso { border-top: 1px solid var(--rejilla); padding: 0.6rem 0; }
+.caso ol { margin: 0.3rem 0 0; padding-left: 1.2rem; font-size: 0.88rem; }
+.caso li { margin: 0.15rem 0; }
+.etiqueta-metodo { font-size: 0.75rem; border: 1px solid var(--eje); border-radius: 4px; padding: 0 0.35rem; color: var(--tinta-2); }
+.marca-ocr { font-size: 0.75rem; border: 1px solid var(--tinta-2); border-radius: 4px; padding: 0 0.35rem; color: var(--tinta); }
+
+table { font-variant-numeric: tabular-nums; }
+.metodologia h2 { scroll-margin-top: 4rem; }
+.metodologia dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; max-width: 900px; }
+.metodologia dt { color: var(--tinta-2); }
+.metodologia dd { margin: 0; }

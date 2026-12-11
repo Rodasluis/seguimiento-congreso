@@ -1,5 +1,5 @@
 {
-  "fecha_hora": "2026-12-11T11:14:21-05:00",
+  "fecha_hora": "2026-12-11T11:39:35-05:00",
   "registros": {
     "A1": 4,
     "A2": 36,
@@ -17,6 +17,7 @@
     "listas": 1731,
     "actividad": 159,
     "congresistas": 190,
-    "resumen": 1
+    "resumen": 1,
+    "docs_indicadores": 13
   }
 }

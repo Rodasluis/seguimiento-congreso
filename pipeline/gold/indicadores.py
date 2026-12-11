@@ -5,6 +5,8 @@ datos. El sitio solo lee data/gold.
 """
 from __future__ import annotations
 
+import re
+
 import json
 import logging
 import math
@@ -150,7 +152,12 @@ def a4(p: pd.DataFrame, fc: str) -> int:
     por_b = (p[p["tipo_proponente"] == "Parlamentario"].groupby(["camara", "bancada_id"], dropna=False)
              .agg(presentadas=("propuesta_id", "count"), reingresos=("es_reingreso", "sum")).reset_index())
     por_b["proporcion"] = por_b["reingresos"] / por_b["presentadas"]
-    return _escribir("A4_reingresos", _meta("A4", fc, datos=filas, por_bancada=_registros(por_b)))
+    # La mayoría de reingresos los presenta el Poder Ejecutivo u otras instituciones: se desagrega por proponente.
+    por_t = (p[~p.es_remitida].groupby(["camara", "tipo_proponente"])
+             .agg(presentadas=("propuesta_id", "count"), reingresos=("es_reingreso", "sum")).reset_index())
+    por_t["proporcion"] = por_t["reingresos"] / por_t["presentadas"]
+    return _escribir("A4_reingresos", _meta("A4", fc, datos=filas, por_bancada=_registros(por_b),
+                                             por_proponente=_registros(por_t)))
 
 
 def _concentracion(conteos: pd.Series) -> tuple[int, int, list[dict]]:
@@ -182,6 +189,13 @@ def a5(p: pd.DataFrame, fc: str) -> int:
 
 def a6(p: pd.DataFrame, fc: str) -> int:
     pub = p[p["etapa"] == 5].copy()
+    # Control de doble conteo: una ley que termina en el Senado no debe figurar
+    # también como publicada en el listado de Diputados.
+    clave = pub["titulo"].map(lambda t: re.sub(r"^.*?(PROYECTO|PROPOSICI[OÓ]N)\s+(DE\s+)?(LEY|RESOLUCI[OÓ]N LEGISLATIVA)\s*", "",
+                                                 nz.norm(t or "")))
+    duplicadas = pub[clave.duplicated(keep=False) & (clave != "")]
+    if len(duplicadas):
+        log.warning("A6: posibles publicadas duplicadas entre cámaras: %s", duplicadas["propuesta_id"].tolist())
     pub["origen"] = pub["tipo_proponente"]
     cols = ["propuesta_id", "camara", "fecha_presentacion", "titulo", "tipo", "origen", "proponente",
             "bancada_id", "fecha_aprobacion_autografa", "url_expediente"]
@@ -414,7 +428,9 @@ def resumen_inicio(p: pd.DataFrame, m: pd.DataFrame, fc_p: str, fc_m: str) -> in
             "propuestas_presentadas": len(pp),
             "propuestas_superaron_comision": int(pp["supero_comision"].sum()),
             "tasa_superaron_comision": pp["supero_comision"].mean() if len(pp) else None,
-            "propuestas_publicadas": int((pp["etapa"] == 5).sum()),
+            # Publicadas: en Congreso total se suman los tres listados, remitidas incluidas
+            # (el registro de origen en Diputados no pasa a "Publicada"; ver A6).
+            "propuestas_publicadas": int(((p if camara == "T" else p[p.camara == camara])["etapa"] == 5).sum()),
             "reingresos": int(pp["es_reingreso"].sum()),
             "mociones_presentadas": len(mm) if camara != "C" else None,
             "proporcion_saludos": mm["es_saludo"].mean() if len(mm) else None,
@@ -442,6 +458,8 @@ def todo() -> dict[str, int]:
     }
     with open(config.GOLD / "indicadores.json", "w", encoding="utf-8") as f:
         json.dump({k: {**v, "id": k} for k, v in INDICADORES.items()}, f, ensure_ascii=False, indent=1)
+    from . import documentar
+    n["docs_indicadores"] = documentar.escribir()
     from . import extra  # indicadores de fases posteriores (votaciones, comparativo) si hay datos
     n.update(extra.todo())
     with open(config.LOGS / "conteo_gold.json", "w", encoding="utf-8") as f:

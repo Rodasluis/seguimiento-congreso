@@ -1,0 +1,89 @@
+---
+title: Metodología
+toc: true
+---
+
+<div class="metodologia">
+
+# Metodología, fuentes y limitaciones
+
+```js
+import {fechaHora} from "./components/formato.js";
+const base = FileAttachment("data/indicadores.json").json();
+```
+
+```js
+const {resumen, definiciones: D, indicadores: I} = base;
+```
+
+## Qué es este tablero
+
+Un tablero independiente que describe la actividad registrada del Congreso bicameral del Perú en el periodo 2026-2031 (Cámara de Diputados, Senado y Congreso en sesión conjunta). Lo elabora el Observatorio de la Función Congresal (OFC). No está afiliado al Congreso de la República ni habla en su nombre.
+
+El tablero describe y no opina: ningún indicador califica a congresistas o bancadas, y la cantidad de propuestas o mociones no mide su calidad ni su importancia.
+
+## Fuentes y fechas de corte
+
+```js
+html`<dl>
+  <dt>Propuestas legislativas</dt><dd>${I.A1.fuente}. <a href=${I.A1.url} target="_blank" rel="noopener">${I.A1.url}</a>. Corte: ${fechaHora(resumen.fecha_corte_propuestas)}.</dd>
+  <dt>Mociones</dt><dd>${I.B1.fuente}. <a href=${I.B1.url} target="_blank" rel="noopener">${I.B1.url}</a>. Corte: ${fechaHora(resumen.fecha_corte_mociones)}.</dd>
+</dl>`
+```
+
+Los datos se consultan de forma automatizada en los servicios públicos que usan esos portales, con un máximo de 4 conexiones simultáneas, pausas entre consultas y descarga incremental. Lo descargado se guarda sin modificar; todas las transformaciones se hacen en capas posteriores y se pueden reproducir con un solo comando (`uv run python -m pipeline all`). El código y la lista completa de fuentes consultadas están en el repositorio del proyecto (`docs/fuentes.md`).
+
+La fecha de corte es el momento de la descarga. Los portales del Congreso se actualizan durante el día, así que una cifra puede diferir de la que se vea en el portal unas horas después.
+
+## Términos
+
+- **Propuestas legislativas.** Proyectos de ley, de resolución legislativa y la Cuenta General de la República registrados en SPLEY. En las fuentes oficiales el listado se llama "Listado de proposiciones legislativas".
+- **Congreso total.** Diputados, Senado y Congreso en sesión conjunta, sin contar dos veces las propuestas que una cámara remite a la otra.
+- **Bancada.** La que el portal asigna a cada propuesta o moción. En las mociones puede diferir de la del primer firmante.
+- **Por congresista.** Cuando un indicador se divide entre congresistas, se usa el número legal de escaños: 130 en el Congreso 2021-2026 y 190 (130 diputados y 60 senadores) en el actual.
+
+## Definición de cada indicador
+
+```js
+display(html`${Object.entries(D).map(([id, d]) => html`<section id=${id} class="tarjeta">
+  <h3>${id}. ${d.titulo}</h3>
+  <dl>
+    <dt>Definición</dt><dd>${d.definicion}</dd>
+    <dt>Unidad</dt><dd>${d.unidad}</dd>
+    <dt>Fuente</dt><dd>${d.fuente}. <a href=${d.url} target="_blank" rel="noopener">${d.url}</a></dd>
+    <dt>Desagregaciones</dt><dd>${d.desagregaciones.join("; ")}</dd>
+    ${d.notas.length ? html`<dt>Notas</dt><dd><ul>${d.notas.map((n) => html`<li>${n}</li>`)}</ul></dd>` : ""}
+    <dt>Versión</dt><dd>${d.version}</dd>
+  </dl>
+</section>`)}`);
+```
+
+<section id="fichas" class="tarjeta">
+<h3>Fichas por congresista</h3>
+
+Para cada congresista se cuentan: las propuestas en las que SPLEY lo registra con el rol "Autor principal"; cuántas de ellas están hoy en las etapas 3, 4 o 5; las propuestas en las que figura entre los autores con cualquier rol; y las mociones que firmó sin retirar su firma, separando las que no son de saludo. La lista de congresistas es la que publica el portal de mociones para cada cámara. Las fichas no ordenan a nadie: la tabla general se muestra en orden alfabético.
+
+</section>
+
+## Limitaciones
+
+1. **Fotografía del estado actual.** Las etapas de propuestas y mociones son las del estado registrado al corte, no un historial. Una propuesta archivada después de tener dictamen figura solo como archivada.
+2. **Propuestas que pasan de una cámara a otra.** SPLEY no enlaza el registro de Diputados con el que abre el Senado al recibir lo aprobado. En "Congreso total" esas propuestas quedan en la etapa 4 según su registro de origen; su avance en el Senado se ve en "Senado: remitidas por Diputados". Las publicadas del Congreso total se cuentan sumando los tres listados.
+3. **Textos libres.** El resultado de las votaciones de mociones y los votos se leen del texto de cada movimiento, que no sigue un formato fijo. Cuando no se pueden leer, quedan vacíos.
+4. **Estados con nombres distintos.** Las cámaras usan nombres distintos para estados equivalentes, y algunos movimientos no traen estado. La equivalencia está en catálogos versionados (`pipeline/catalogos/`), sin editar el dato descargado.
+5. **Comparación con 2021-2026.** El Congreso anterior era unicameral y tenía 130 congresistas. Las cifras por cámara no son directamente comparables; la comparación usa "Congreso total", el mismo día del periodo y, cuando corresponde, valores por congresista.
+6. **Reingresos.** Se identifican por la marca "ANTES PL" en el título. No se intenta detectar propuestas de texto parecido a otras anteriores.
+7. **Bancadas pequeñas.** Con pocas propuestas o mociones, un porcentaje puede cambiar mucho con un solo caso. Por eso cada porcentaje muestra también el número de casos.
+8. **Fuentes no usadas.** Algunos servicios del Congreso piden verificación anti-robots, credenciales o rechazan las consultas automatizadas. El tablero no los usa ni intenta eludir esos controles.
+
+## Cómo citar
+
+> Observatorio de la Función Congresal (OFC). *Tablero del desempeño del Congreso bicameral 2026-2031.* Datos del Congreso de la República (SPLEY y SMOCIONES), corte del [fecha que figura en la cifra citada]. Consultado el [fecha de consulta].
+
+Al citar una cifra, indica también su fecha de corte, que aparece debajo de cada gráfico.
+
+## Licencias
+
+El código del tablero se publica bajo licencia MIT. Los datos derivados (tablas y archivos que produce el tablero) se publican bajo la licencia Creative Commons Atribución 4.0 Internacional (CC BY 4.0). Los datos de origen pertenecen al Congreso de la República.
+
+</div>

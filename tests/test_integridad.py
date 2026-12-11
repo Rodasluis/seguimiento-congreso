@@ -98,3 +98,42 @@ def test_gold_con_trazabilidad():
         d = json.loads(ruta.read_text(encoding="utf-8"))
         for campo in ("definicion", "fuente", "url", "fecha_corte", "datos"):
             assert d.get(campo) not in (None, ""), f"{ruta.name} sin {campo}"
+
+
+# --- Resultados de control político y publicadas (revisados a mano el 11/12/2026) ---
+
+def _gold(nombre):
+    import json
+    from pipeline import config
+    ruta = config.GOLD / nombre
+    if not ruta.exists():
+        pytest.skip(f"falta {nombre}")
+    return json.loads(ruta.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("codigo,esperado", [
+    ("00086-2026-2031-CD", "No admitida a debate (archivada por votación)"),
+    ("00256-2026-2031-CD", "Admitida; el ministro concurrió"),
+    ("00424-2026-2031-CD", "Archivada por retiro de firmas"),
+])
+def test_resultado_control_politico(codigo, esperado):
+    casos = {d["codigo"]: d for d in _gold("B4_interpelaciones_censuras.json")["datos"]}
+    assert codigo in casos
+    assert casos[codigo]["resultado"] == esperado
+
+
+def test_votos_86_enteros():
+    caso = next(d for d in _gold("B4_interpelaciones_censuras.json")["datos"] if d["codigo"] == "00086-2026-2031-CD")
+    assert (caso["votos_favor"], caso["votos_contra"], caso["abstenciones"]) == (31, 62, 17)
+    assert all(isinstance(v, int) for v in (caso["votos_favor"], caso["votos_contra"], caso["abstenciones"]))
+
+
+def test_publicadas_total_suma_tres_listados():
+    """En Congreso total, las publicadas suman D + S (con remitidas) + C, porque el registro
+    de origen en Diputados no pasa a 'Publicada' cuando el Senado termina el trámite."""
+    r = _gold("resumen.json")["camaras"]
+    a6 = _gold("A6_publicadas.json")["datos"]
+    assert r["T"]["propuestas_publicadas"] == len(a6)
+    assert r["D"]["propuestas_publicadas"] + r["S"]["propuestas_publicadas"] <= len(a6)
+    ids = [d["propuesta_id"] for d in a6]
+    assert len(ids) == len(set(ids))
