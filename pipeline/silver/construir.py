@@ -459,6 +459,6 @@ def todo() -> dict[str, int]:
         n.update(propuestas(config.PERIODO_ANTERIOR, sufijo="_2021"))
     n.update(leyes())
     n.update(cortes())
-    with open(config.LOGS / "conteo_silver.json", "w", encoding="utf-8") as f:
+    with open(config.LOGS / "conteo_silver.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump({"fecha_hora": config.ahora().isoformat(timespec="seconds"), "filas": n}, f, ensure_ascii=False, indent=2)
     return n

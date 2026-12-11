@@ -34,5 +34,5 @@ def escribir() -> int:
             lineas += [f"  - {n}" for n in d["notas"]]
         lineas.append(f"- **Versión:** {d['version']}")
     ruta = config.ROOT / "docs" / "indicadores.md"
-    ruta.write_text("\n".join(lineas) + "\n", encoding="utf-8")
+    ruta.write_text("\n".join(lineas) + "\n", encoding="utf-8", newline="\n")
     return len(INDICADORES)

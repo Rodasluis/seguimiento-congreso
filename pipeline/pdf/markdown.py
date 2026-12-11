@@ -219,7 +219,7 @@ def _escribir(doc: dict, cuerpo: str, info: dict, sha: str) -> None:
              "Consulta el PDF oficial antes de citarlo.\n\n" if info["metodo"] in ("ocr", "mixto") else "")
     doc["md"].parent.mkdir(parents=True, exist_ok=True)
     texto = "---\n" + yaml.safe_dump(enc, allow_unicode=True, sort_keys=False, width=1000) + "---\n\n" + aviso + cuerpo
-    doc["md"].write_text(texto, encoding="utf-8")
+    doc["md"].write_text(texto, encoding="utf-8", newline="\n")
 
 
 def procesar(doc: dict) -> dict:
@@ -273,8 +273,8 @@ def _indice_y_calidad(docs: list[dict]) -> dict[str, int]:
                        "con capa de texto. Son indicadores aproximados del ruido del OCR, no una medida de exactitud."),
         "fuente": "PDF de SMOCIONES y del Archivo Digital de la Legislación; extracción propia con PyMuPDF y Tesseract",
     }
-    (config.GOLD / "textos.json").write_text(json.dumps({**meta, "datos": registros}, ensure_ascii=False, indent=1), encoding="utf-8")
-    (config.GOLD / "calidad_extraccion.json").write_text(json.dumps({**meta, "datos": calidad}, ensure_ascii=False, indent=1), encoding="utf-8")
+    (config.GOLD / "textos.json").write_text(json.dumps({**meta, "datos": registros}, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+    (config.GOLD / "calidad_extraccion.json").write_text(json.dumps({**meta, "datos": calidad}, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     log.info("gold/textos.json: %s documentos; calidad: %s", len(registros), calidad)
     return {"textos": len(registros), "metodos": len(calidad)}
 

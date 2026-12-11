@@ -55,7 +55,7 @@ def _registros(df: pd.DataFrame) -> list[dict]:
 
 def _escribir(nombre: str, contenido: dict) -> int:
     ruta = config.GOLD / f"{nombre}.json"
-    with open(ruta, "w", encoding="utf-8") as f:
+    with open(ruta, "w", encoding="utf-8", newline="\n") as f:
         json.dump(_limpio(contenido), f, ensure_ascii=False, separators=(",", ":"))
     n = len(contenido.get("datos", [])) if isinstance(contenido.get("datos"), list) else 1
     log.info("gold/%s.json: %s registros", nombre, n)
@@ -467,12 +467,12 @@ def todo() -> dict[str, int]:
         "listas": listas(p, m, fc_p, fc_m), "actividad": actividad_mes_bancada(p, m, fc_m),
         "congresistas": congresistas_ficha(p, m, fc_m), "resumen": resumen_inicio(p, m, fc_p, fc_m),
     }
-    with open(config.GOLD / "indicadores.json", "w", encoding="utf-8") as f:
+    with open(config.GOLD / "indicadores.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump({k: {**v, "id": k} for k, v in INDICADORES.items()}, f, ensure_ascii=False, indent=1)
     from . import documentar
     n["docs_indicadores"] = documentar.escribir()
     from . import extra  # indicadores de fases posteriores (votaciones, comparativo) si hay datos
     n.update(extra.todo())
-    with open(config.LOGS / "conteo_gold.json", "w", encoding="utf-8") as f:
+    with open(config.LOGS / "conteo_gold.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump({"fecha_hora": config.ahora().isoformat(timespec="seconds"), "registros": n}, f, ensure_ascii=False, indent=2)
     return n
