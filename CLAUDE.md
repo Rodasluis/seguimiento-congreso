@@ -21,7 +21,7 @@ Proyecto del Observatorio de la Función Congresal (OFC). El encargo completo es
 
 - Actualización semanal (lunes 06:00 de Lima); el usuario aceptaría también mensual. El reporte Excel oficial de mociones se baja una vez al mes.
 - En la rama `datos`, un paquete `.tar.xz` por corte más el manifiesto, y solo las tablas silver de votaciones (decisión 0003). Silver en Parquet con Zstandard.
-- Los votos y firmas requeridos salen de `pipeline/catalogos/umbrales.csv` (Constitución arts. 131-132 con la Ley 31988; Reglamento de la Cámara de Diputados arts. 64, 100, 154, 157 y 161). El usuario indicó que nadie del OFC revisará esa parte: toda cifra debe citar artículo y página.
+- Los votos y firmas requeridos salen de `pipeline/catalogos/umbrales.csv` (Constitución arts. 131-132 con la Ley 31988; Reglamento de la Cámara de Diputados arts. 64, 100, 154, 157 y 161). El usuario indicó que nadie del OFC revisará esa parte: toda cifra debe citar artículo y página. Cuando la norma no precisa la base (el "45 % de votos" del art. 161 a, que se calcula sobre los 130 miembros), la columna `interpretacion` lo dice, y cada regla se contrasta con el resultado del portal en las votaciones reales.
 - Las bases en Excel (`pipeline/exportar/`, con xlsxwriter) se generan en cada corte y se publican en la página Descargas. Las bases del OFC en `tests/fixtures/referencia/` son exportaciones públicas y pueden publicarse.
 
 ## Reglas del proyecto

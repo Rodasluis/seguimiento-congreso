@@ -457,8 +457,12 @@ def libro_mociones(destino: Path) -> Libro:
     filas_v = []
     for v in c1["datos"]:
         u = v.get("umbral") or {}
+        otras = "; ".join(f"{x['requeridos']} sobre {x['lectura'].split(' (')[0].lower()} ({x['base_n']})"
+                          for x in u.get("lecturas", []) if not x["adoptada"])
         filas_v.append({**v, "tipo": "Votación", "presentes": None, "regla": f"{u['regla']} ({u['norma']})" if u else None,
-                        "votos_requeridos": u.get("requeridos"), "alcanza": u.get("alcanza"), "quorum": None, "quorum_calculado": None})
+                        "votos_requeridos": u.get("requeridos"), "alcanza": u.get("alcanza"),
+                        "resultado_portal": u.get("resultado_portal"), "coincide_portal": u.get("coherente"),
+                        "otras_lecturas": otras or None, "quorum": None, "quorum_calculado": None})
     for pdl in c1["pasadas_de_lista"]:
         filas_v.append({**pdl, "tipo": "Asistencia", "tipo_asunto": "Pasada de lista", "asunto": None})
     votac = pd.DataFrame(filas_v)
@@ -487,6 +491,12 @@ def libro_mociones(destino: Path) -> Libro:
         Col("regla", "Regla de votación aplicable", "largo", "Regla de la Constitución o del Reglamento que fija una cifra para este tipo de votación."),
         Col("votos_requeridos", "Votos requeridos", "entero", "Cifra que exige la regla con los hábiles de esta acta."),
         Col("alcanza", "Alcanzó los votos requeridos", "sino", "Sí si los votos a favor igualan o superan los requeridos."),
+        Col("resultado_portal", "Resultado según el portal", ancho=14,
+            definicion="Admitida, no admitida, aprobada o no aprobada según los movimientos de la moción del mismo día; vacío si el portal no lo registra."),
+        Col("coincide_portal", "La regla explica el resultado del portal", "sino",
+            definicion="Sí si alcanzó los votos requeridos y el portal la registra como admitida o aprobada, o si no los alcanzó y la registra como no admitida o no aprobada."),
+        Col("otras_lecturas", "Cifra con otras lecturas", "largo",
+            "Solo cuando la norma no precisa la base del porcentaje: votos requeridos con otras bases (hábiles, presentes, votos emitidos o número legal)."),
         Col("url_pdf", "Acta (PDF)", "url", "Enlace al acta en el portal de mociones.", texto_url="Ver acta"),
     ], nombre="tVotaciones", titulo="Votaciones y pasadas de lista del Pleno con acta nominal",
         nota=f"{FUENTE_ACTAS}. Solo actas que cuadran con sus cuadros impresos. Votos individuales en la hoja Votos.")
@@ -680,13 +690,30 @@ def libro_mociones(destino: Path) -> Libro:
              nombre="tEstadosMocion", titulo="Estados de las mociones y su etapa",
              nota="Catálogo versionado pipeline/catalogos/estados_mocion.csv (los nombres varían entre cámaras).")
     ws = lb.hoja("Umbrales")
-    lb.tabla(ws, pd.DataFrame(umbrales.tabla()), [
+    contraste = (c1.get("resumen") or {}).get("contraste_umbrales", {})
+
+    def _comprobacion(u: dict) -> str:
+        if u["momento"] in ("Presentación", "Sesión"):
+            return "No aplica"
+        c = contraste.get(u["clave"])
+        if not c:
+            return "Sin votaciones con acta al corte"
+        if not c["con_resultado"]:
+            return f"{c['votaciones']} con acta, sin resultado en el portal"
+        return f"{c['coherentes']} de {c['con_resultado']} coinciden con el resultado del portal"
+
+    tabla_u = pd.DataFrame(umbrales.tabla())
+    tabla_u["comprobacion"] = [_comprobacion(u) for u in tabla_u.to_dict("records")]
+    lb.tabla(ws, tabla_u, [
         Col("caso", "Caso", ancho=30, definicion="Tipo de moción o de sesión."),
         Col("momento", "Momento", ancho=14, definicion="Presentación (firmas), admisión, aprobación o sesión (quórum)."),
         Col("regla", "Regla", "largo", "Texto de la norma, resumido sin cambiar su sentido."),
         Col("norma", "Norma", ancho=48, definicion="Artículo de la Constitución o del Reglamento de la Cámara de Diputados."),
         Col("pagina_pdf", "Página del PDF", "entero", "Página del PDF del Reglamento (o de la Ley 31988) donde está el artículo."),
         Col("requeridos_con_todos", "Cifra con los 130 escaños hábiles", "entero", "Firmas o votos que resultan si todos los escaños están hábiles; vacío si la norma no permite calcular un número."),
+        Col("interpretacion", "Lectura del tablero", "largo", "Cuando la norma no precisa la base del cálculo: qué lectura usa el tablero y por qué."),
+        Col("comprobacion", "Comprobación con votaciones", ancho=34,
+            definicion="Votaciones con acta en las que la regla explica el resultado que registra el portal de mociones (admitida o aprobada, o no)."),
         Col("url", "Documento", "url", "Reglamento de la Cámara de Diputados (edición oficial).", texto_url="Ver PDF"),
     ], nombre="tUmbrales", titulo="Firmas y votos que exige la norma (Cámara de Diputados)",
         nota="Constitución, arts. 131 y 132 (modificados por la Ley 31988), y Reglamento de la Cámara de Diputados, arts. 64, 100, 154, 157 y 161.")

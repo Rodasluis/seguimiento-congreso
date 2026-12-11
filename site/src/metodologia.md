@@ -73,14 +73,27 @@ Para cada congresista se cuentan: las propuestas en las que SPLEY lo registra co
 
 ```js
 const U = base.umbrales;
+const contraste = I.C1?.resumen?.contraste_umbrales ?? {};
+const comprobacion = (u) => {
+  if (u.momento === "Presentación" || u.momento === "Sesión") return "No aplica";
+  const c = contraste[u.clave];
+  if (!c) return "Sin votaciones con acta al corte";
+  if (!c.con_resultado) return `${c.votaciones} con acta, sin resultado en el portal`;
+  return `${c.coherentes} de ${c.con_resultado} coinciden con el resultado del portal`;
+};
+const conLectura = U ? U.datos.filter((u) => u.interpretacion) : [];
+const nota = (u) => conLectura.indexOf(u) + 1;
+const pct = (t) => t.replace(/(\d) %/g, "$1\u00a0%");  // que el % no quede solo al cortar la línea
 if (U) display(html`<section id="umbrales" class="tarjeta">
-  <p>Reglas de la Cámara de Diputados copiadas de la Constitución (artículos 131 y 132, modificados por la Ley 31988) y del Reglamento de la Cámara de Diputados. La última columna es la cifra que resulta si los 130 escaños están hábiles; en cada votación, el tablero usa los hábiles de su propia acta (número legal menos licencias y suspendidos).</p>
+  <p>Reglas de la Cámara de Diputados copiadas de la Constitución (artículos 131 y 132, modificados por la Ley 31988) y del Reglamento de la Cámara de Diputados. La penúltima columna es la cifra que resulta si los 130 escaños están hábiles; en cada votación, el tablero usa los hábiles de su propia acta (número legal menos licencias y suspendidos). Las firmas mínimas se comprueban con el quórum impreso en las actas de asistencia (columna "Comprobación": no aplica).</p>
+  <p>La última columna contrasta cada regla con las votaciones reales: si el número de votos a favor alcanzó la cifra, el portal de mociones debe registrar la moción como admitida o aprobada ese día, y si no la alcanzó, como no admitida o no aprobada. Cuando la norma no precisa la base del cálculo, la regla dice qué lectura usa el tablero.</p>
   <div class="tabla-umbrales"><table>
-    <thead><tr><th>Caso</th><th>Momento</th><th>Regla</th><th>Norma</th><th>Con los 130 escaños hábiles</th></tr></thead>
-    <tbody>${U.datos.map((u) => html`<tr><td>${u.caso}</td><td>${u.momento}</td><td>${u.regla}</td>
+    <thead><tr><th>Caso</th><th>Momento</th><th>Regla</th><th>Norma</th><th>Con los 130 escaños hábiles</th><th>Comprobación</th></tr></thead>
+    <tbody>${U.datos.map((u) => html`<tr><td>${u.caso}</td><td>${u.momento}</td><td>${pct(u.regla)}${u.interpretacion ? html` <a class="interpretacion" href=${`#lectura-${nota(u)}`}>Lectura del tablero (nota ${nota(u)})</a>` : ""}</td>
       <td><a href=${`${u.url}#page=${u.pagina_pdf}`} target="_blank" rel="noopener">${u.norma}</a></td>
-      <td>${u.requeridos_con_todos ?? "No se calcula"}</td></tr>`)}</tbody>
+      <td>${u.requeridos_con_todos ?? "No se calcula"}</td><td>${comprobacion(u)}</td></tr>`)}</tbody>
   </table></div>
+  ${conLectura.length ? html`<ol class="lecturas">${conLectura.map((u) => html`<li id=${`lectura-${nota(u)}`}><strong>${u.caso}, ${u.momento.toLowerCase()}.</strong> ${pct(u.interpretacion)}</li>`)}</ol>` : ""}
   <div class="pie"><p>Fuente: ${U.fuente}. <a href=${U.datos[0].url} target="_blank" rel="noopener">Reglamento de la Cámara de Diputados (PDF)</a> · <a href="https://www.leyes.congreso.gob.pe/Documentos/2021_2026/ADLP/Texto_Consolidado/31988-TXM.pdf" target="_blank" rel="noopener">Ley 31988 (texto consolidado)</a></p></div>
 </section>`);
 ```

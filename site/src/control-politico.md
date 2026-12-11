@@ -54,7 +54,8 @@ const fichas = casos.map((c) => {
   const textoPortal = c.votos_favor != null
     ? `Votación registrada en el texto del portal: ${c.votos_favor} a favor, ${c.votos_contra} en contra, ${c.abstenciones} abstenciones.`
     : vs.length ? "" : "El portal no registra el conteo de votos en el texto de sus movimientos.";
-  const umbralTexto = (u) => u ? html` <span class="umbral">Votos requeridos: ${u.requeridos} (${u.regla.split(".")[0].toLowerCase()}; ${u.base === "habiles" ? `${u.base_n} hábiles según el acta` : `número legal: ${u.base_n}`}; ${u.norma}). ${u.alcanza ? "Alcanzó" : "No alcanzó"} esa cifra.</span>` : "";
+  const otras = (u) => (u.lecturas ?? []).filter((x) => !x.adoptada).map((x) => `${x.requeridos} sobre ${x.lectura.split(" (")[0].toLowerCase()}`).join("; ");
+  const umbralTexto = (u) => u ? html` <span class="umbral">Votos requeridos: ${u.requeridos} (${u.regla.split(".")[0].toLowerCase()}; ${u.base === "habiles" ? `${u.base_n} hábiles según el acta` : `número legal: ${u.base_n}`}; ${u.norma}). ${u.alcanza ? "Alcanzó" : "No alcanzó"} esa cifra.${u.resultado_portal ? ` El portal la registra como ${u.resultado_portal.toLowerCase()}.` : ""}${u.interpretacion ? ` La norma no precisa la base; con otras lecturas: ${otras(u)}.` : ""}</span>` : "";
   const votos = html`${textoPortal}${vs.length ? html`<br>Según las actas nominales del Pleno: ${vs.map((v, i) => html`${i ? "; " : ""}${fecha(v.fecha)} ${v.hora}, ${v.tipo_asunto.toLowerCase()}: ${v.a_favor} a favor, ${v.en_contra} en contra, ${v.abstencion} abstenciones (<a href=${v.url_pdf} target="_blank" rel="noopener">acta</a>).${umbralTexto(v.umbral)}`)} <a href="./votaciones">Ver el detalle por bancada</a>.` : ""}`;
   return html`<div class="caso">
     <strong>${etiquetaCaso(c)}</strong> — ${c.resultado}<br>

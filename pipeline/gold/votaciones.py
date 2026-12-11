@@ -48,6 +48,36 @@ def _conteo(g: pd.DataFrame) -> dict:
     }
 
 
+def _resultado_portal(seg_de: dict, mociones, fecha: str, momento: str) -> str | None:
+    """Resultado que registra el portal el día de la votación; None si las mociones agrupadas no coinciden."""
+    res = set()
+    for c in mociones:
+        g = seg_de.get(c)
+        res.add(umbrales.resultado_portal(g[g["fecha"].astype(str) == str(fecha)] if g is not None else pd.DataFrame(), momento))
+    return res.pop() if len(res) == 1 else None
+
+
+def _contraste(filas: list[dict]) -> dict:
+    """Por regla: votaciones con acta, cuántas tienen resultado en el portal y en cuántas la regla lo explica."""
+    out: dict[str, dict] = {}
+    for f in filas:
+        u = f["umbral"]
+        if not u:
+            continue
+        c = out.setdefault(u["clave"], {"votaciones": 0, "con_resultado": 0, "coherentes": 0})
+        c["votaciones"] += 1
+        if u["coherente"] is not None:
+            c["con_resultado"] += 1
+            c["coherentes"] += int(u["coherente"])
+            for x in u.get("lecturas", []):  # qué bases alternativas también explican el resultado
+                c.setdefault("lecturas_coherentes", {}).setdefault(x["base"], 0)
+                c["lecturas_coherentes"][x["base"]] += int(bool(x["coherente"]))
+    for clave, c in sorted(out.items()):
+        log.info("Contraste de %s con el portal: %s votaciones, %s con resultado, %s explicadas por la regla",
+                 clave, c["votaciones"], c["con_resultado"], c["coherentes"])
+    return out
+
+
 def _rice(si: int, no: int) -> float | None:
     return abs(si - no) / (si + no) if (si + no) >= 2 else None
 
@@ -72,6 +102,8 @@ def todo() -> dict[str, int]:
     m = _leer("mociones")
     cat_de = dict(zip(m["codigo"], m["categoria"]))
     tipo_de = dict(zip(m["codigo"], m["tipo_portal"]))
+    seg = _leer("seguimientos").merge(m[["mocion_id", "codigo"]], on="mocion_id")
+    seg_de = {c: g for c, g in seg.groupby("codigo")}
     vot = v[v["tipo"] == "Votación"].sort_values(["fecha", "hora"])
     asis = v[v["tipo"] == "Asistencia"].sort_values(["fecha", "hora"])
     filas, por_b = [], []
@@ -84,6 +116,15 @@ def todo() -> dict[str, int]:
         if clave:
             umbral = umbrales.aplicar(clave, r.camara, licencias=conteo["licencias"], suspendidos=conteo["suspendidos"])
             umbral["alcanza"] = conteo["a_favor"] >= umbral["requeridos"]
+            umbral["resultado_portal"] = _resultado_portal(seg_de, r.mociones, r.fecha, umbral["momento"])
+            umbral["coherente"] = umbrales.contrastar(umbral, umbral["resultado_portal"])
+            if umbral["interpretacion"]:
+                umbral["lecturas"] = umbrales.lecturas(clave, r.camara, conteo)
+                for x in umbral["lecturas"]:
+                    x["coherente"] = umbrales.contrastar(x, umbral["resultado_portal"])
+            if umbral["coherente"] is False:
+                log.warning("La regla %s no explica el resultado del portal en %s %s (%s): %s a favor, %s requeridos, portal: %s",
+                            clave, r.fecha, r.hora, ", ".join(r.mociones), conteo["a_favor"], umbral["requeridos"], umbral["resultado_portal"])
         filas.append({
             "votacion_id": r.votacion_id, "camara": r.camara, "fecha": r.fecha, "hora": r.hora,
             "tipo_asunto": tipo_asunto, "asunto": r.asunto, "mociones": list(r.mociones),
@@ -117,6 +158,7 @@ def todo() -> dict[str, int]:
     n1 = _escribir("C1_votaciones", _meta("C1", fc, datos=filas, por_bancada=por_b, pasadas_de_lista=pasadas,
                                           actas_excluidas=_registros(no_cuadran[["votacion_id", "tipo", "fecha", "hora", "diferencias"]]),
                                           resumen={"votaciones": len(filas), "pasadas_de_lista": len(pasadas),
+                                                   "contraste_umbrales": _contraste(filas),
                                                    "actas_pdf": int(v["sha256_pdf"].nunique()),
                                                    "fechas": sorted(v["fecha"].dropna().unique().tolist()),
                                                    "camaras": sorted(v["camara"].unique().tolist())},

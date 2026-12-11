@@ -184,7 +184,13 @@ INDICADORES: dict[str, dict] = {
                   "(Reglamento, art. 64). Con esa cuenta se obtiene el quórum impreso en cada acta de asistencia (la mitad más uno de los hábiles). "
                   "\"Votos requeridos\" aplica la regla a ese número: con 124 hábiles, un tercio son 42 votos.",
                   "Las demás mociones de orden del día se admiten a debate con \"el voto favorable de la mayoría de los diputados hábiles, salvo "
-                  "disposición constitucional o reglamentaria diferente\" (Reglamento, art. 100). El tablero cita esa regla pero no calcula un número."],
+                  "disposición constitucional o reglamentaria diferente\" (Reglamento, art. 100); el tablero lo lee como más de la mitad de los "
+                  "hábiles de la sesión. Una comisión de investigación \"se aprueba con el 45 % de votos\" (art. 161 a): el artículo no dice sobre "
+                  "qué total, y el tablero usa los miembros de la Cámara (59 de 130), la base de la oración anterior. Para esas dos reglas, cada "
+                  "votación muestra también la cifra con otras lecturas (hábiles, presentes y votos emitidos).",
+                  "Comprobación con el portal: si los votos a favor alcanzaron la cifra, el portal de mociones debe registrar la moción como "
+                  "admitida o aprobada ese mismo día; si no la alcanzaron, como no admitida o no aprobada. Las columnas \"Resultado según el "
+                  "portal\" y \"La regla explica el resultado del portal\" muestran ese contraste; una discrepancia detiene la actualización."],
         "version": 1,
     },
     "C2": {

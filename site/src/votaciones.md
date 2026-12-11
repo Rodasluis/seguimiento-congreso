@@ -70,8 +70,9 @@ if (hayDatos) display(tarjeta({
     detalle: `No votaron: ${d.ausentes} ausentes, ${d.licencias} con licencia, ${d.sin_respuesta} sin respuesta y quien preside`})),
     {oscuro, ancho: width, xMax: 130, seleccion: votacionSel, alElegir: (v) => fijar(votacionInput, v), ariaLabel: "Votos a favor, abstenciones y votos en contra en cada votación"})),
   nota: `Las cifras a la derecha son: a favor · abstención · en contra. ${C1.notas.slice(2).join(" ")}`,
-  filas: votaciones.map((d) => ({...d, votos_requeridos: d.umbral?.requeridos ?? null, alcanza: d.umbral?.alcanza ?? null})),
-  columnas: ["fecha", "hora", "tipo_asunto", "asunto", "mociones", "a_favor", "en_contra", "abstencion", "sin_respuesta", "preside", "ausentes", "licencias", "habiles", "votos_requeridos", "alcanza", "control", "url_pdf"],
+  filas: votaciones.map((d) => ({...d, votos_requeridos: d.umbral?.requeridos ?? null, alcanza: d.umbral?.alcanza ?? null,
+    resultado_portal: d.umbral?.resultado_portal ?? null, coincide_portal: d.umbral?.coherente ?? null})),
+  columnas: ["fecha", "hora", "tipo_asunto", "asunto", "mociones", "a_favor", "en_contra", "abstencion", "sin_respuesta", "preside", "ausentes", "licencias", "habiles", "votos_requeridos", "alcanza", "resultado_portal", "coincide_portal", "control", "url_pdf"],
   nombre: "C1_votaciones", fuente: C1.fuente, url: C1.url, corte: C1.fecha_corte, colores,
   contexto: "Votaciones del Pleno de la Cámara de Diputados con acta nominal adjunta en el portal de mociones"
 }));

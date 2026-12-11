@@ -219,6 +219,12 @@ Pedido del usuario: las bases en Excel son exportaciones públicas de los sistem
 - **Almacenamiento:** los crudos se guardan en la rama `datos` como un paquete `.tar.xz` por corte (`empaquetar` y `restaurar`), silver usa Zstandard y solo las lecturas de actas viajan en la rama. Las actas ya leídas no se vuelven a descargar. Evaluación y cifras en `docs/decisiones/0003-almacenamiento-y-frecuencia.md`: la rama `datos` pasa de unos 1.2 GB a unos 30 MB en el primer año.
 - **Bases de referencia del OFC:** el usuario confirmó que son públicas; se mantienen en `tests/fixtures/referencia/`.
 
+- **Votos para aprobar una comisión de investigación** (pedido del usuario: calcular el "45 % de votos" del art. 161 a y comprobarlo con votaciones reales):
+  - Se calcula sobre los miembros de la Cámara (59 de 130), la base de la oración anterior del mismo artículo; los integrantes de la comisión no sirven de base porque se designan después de aprobarla. El catálogo lo marca como lectura del tablero y cada votación muestra también la cifra con los hábiles, los presentes y los votos emitidos.
+  - La admisión de las demás mociones (art. 100, "mayoría de los diputados hábiles") pasó a calcularse como más de la mitad de los hábiles.
+  - Comprobación nueva para todas las reglas: los votos a favor frente a la cifra deben explicar el resultado que registra el portal ese día. Coinciden 6 de 6 votaciones (3 admisiones de interpelación y 3 de otras mociones). Una discrepancia hace fallar las pruebas y detiene la actualización.
+  - **No se pudo comprobar el 45 %:** ninguna de las 17 mociones de comisión de investigación se ha votado al corte. Las tres admisiones de otras mociones tampoco distinguen entre lecturas: superan la cifra con cualquier base.
+
 **No se pudo o queda pendiente**
 
 - **Validación contra el reporte oficial:** en una corrida semanal sin reporte Excel del mes, la prueba que compara el total de mociones con ese reporte se omite (tres de cada cuatro semanas). Las demás pruebas corren siempre.
