@@ -21,3 +21,6 @@ site/node_modules/
 site/dist/
 site/src/.observablehq/cache/
 site/src/textos/
+
+# Copia de trabajo de la rama datos que usa la acción diaria
+.datos/

@@ -1,0 +1,131 @@
+# Actualización diaria: descarga incremental, capas silver y gold, textos y actas,
+# pruebas, publicación del sitio en GitHub Pages y respaldo de los datos crudos en la rama `datos`.
+name: Actualizar datos y publicar
+
+on:
+  schedule:
+    - cron: "0 11 * * *"   # 06:00 en Lima
+  workflow_dispatch:
+
+permissions:
+  contents: write   # commits del corte en main y en la rama datos
+  pages: write
+  id-token: write
+
+concurrency:
+  group: actualizar
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restaurar datos crudos y silver desde la rama datos
+        run: |
+          if git ls-remote --exit-code --heads origin datos >/dev/null; then
+            git fetch --depth 1 origin datos
+            git worktree add --detach .datos FETCH_HEAD
+            mkdir -p data/raw data/silver
+            cp -a .datos/data/raw/. data/raw/
+            cp -a .datos/data/silver/. data/silver/
+            echo "Datos restaurados: $(find data/raw -type f | wc -l) archivos crudos"
+          else
+            echo "::notice::No existe la rama datos: se descarga todo desde cero."
+          fi
+
+      - name: Caché de las actas de votación (PDF, fuera del repositorio)
+        uses: actions/cache@v4
+        with:
+          path: .cache/pdf/votaciones
+          key: actas-${{ github.run_id }}
+          restore-keys: actas-
+
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+
+      - name: Instalar Tesseract (OCR en español)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-spa
+
+      - name: Descargar (incremental)
+        id: descarga
+        continue-on-error: true   # si el Congreso bloquea el runner, se publica con el último corte
+        run: |
+          uv run python -m pipeline descargar
+          uv run python -m pipeline historico
+
+      - name: Aviso si la descarga falló
+        if: steps.descarga.outcome != 'success'
+        run: |
+          echo "::warning::La descarga falló o fue bloqueada. El sitio se publica con el último corte disponible. Revisa data/logs/bloqueos.jsonl."
+          tail -n 5 data/logs/bloqueos.jsonl 2>/dev/null || true
+
+      - name: Silver, textos, actas y gold
+        run: |
+          uv run python -m pipeline silver
+          uv run python -m pipeline pdf
+          uv run python -m pipeline votaciones
+          uv run python -m pipeline gold
+
+      - name: Pruebas
+        run: uv run python -m pipeline test
+
+      - name: Resumen del corte
+        run: |
+          {
+            echo "## Corte $(date -u +%Y-%m-%dT%H:%MZ)"
+            echo "Descarga: ${{ steps.descarga.outcome }}"
+            echo '```json'; cat data/logs/conteo_silver.json; echo; cat data/logs/conteo_gold.json; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Construir el sitio
+        working-directory: site
+        run: npm ci && npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+      - name: Guardar el corte en main (gold, textos y conteos)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/gold content data/logs/*.json docs/indicadores.md
+          if git diff --cached --quiet; then echo "Sin cambios en main"; exit 0; fi
+          git commit -m "Corte $(TZ=America/Lima date +%Y-%m-%dT%H%M)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Guardar datos crudos y silver en la rama datos
+        run: |
+          if [ ! -d .datos ]; then
+            git worktree add --orphan -b datos .datos
+          else
+            git -C .datos checkout -B datos
+          fi
+          mkdir -p .datos/data/raw .datos/data/silver
+          cp -a data/raw/. .datos/data/raw/            # la capa raw solo crece: nunca se borra
+          rm -rf .datos/data/silver && cp -a data/silver .datos/data/silver
+          cd .datos
+          git add -A data
+          if git diff --cached --quiet; then echo "Sin datos nuevos"; exit 0; fi
+          git commit -m "Datos del corte $(TZ=America/Lima date +%Y-%m-%dT%H%M)"
+          git push origin datos
+
+  publicar:
+    needs: actualizar
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - id: despliegue
+        uses: actions/deploy-pages@v4

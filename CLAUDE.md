@@ -6,7 +6,7 @@ Proyecto del Observatorio de la Función Congresal (OFC). El encargo completo es
 
 - Desde el 11/12/2026 el usuario autorizó ejecutar las fases 0 a 5 seguidas, sin esperar visto bueno entre fases. Al final de cada fase se deja un resumen en `docs/fases.md` (qué se hizo, qué no se pudo y por qué) y se continúa con la siguiente.
 - La regla 9 sigue vigente: borrar datos, la primera publicación en GitHub Pages y cambiar la definición de un indicador ya publicado se consultan antes.
-- Comandos: `uv run python -m pipeline all` (descarga, silver, gold) y `uv run python -m pipeline test`; el `Makefile` es solo una envoltura para Linux y la CI.
+- Comandos: `uv run python -m pipeline all` (descarga, línea base 2021, silver, gold), luego `pdf`, `votaciones` y otra vez `gold`; pruebas con `uv run python -m pipeline test`; el `Makefile` es solo una envoltura para Linux y la CI.
 
 ## Decisiones adoptadas (11/12/2026)
 

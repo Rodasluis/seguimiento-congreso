@@ -27,6 +27,6 @@ export default {
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='9' width='3' height='6' rx='1' fill='%23257de0'/%3E%3Crect x='6.5' y='5' width='3' height='10' rx='1' fill='%23257de0'/%3E%3Crect x='12' y='1' width='3' height='14' rx='1' fill='%23257de0'/%3E%3C/svg%3E">`,
   header: `<div class="encabezado"><a href="./">Tablero del Congreso 2026-2031</a><span>Observatorio de la Función Congresal</span></div>`,
   footer: `Proyecto independiente del Observatorio de la Función Congresal (OFC). No está afiliado al Congreso de la República ni habla en su nombre.
-Datos: portales SPLEY y SMOCIONES del Congreso de la República, consultados de forma automatizada; cada cifra indica su fecha de corte.
+Datos: SPLEY, SMOCIONES y Archivo Digital de la Legislación del Congreso de la República, consultados de forma automatizada; cada cifra indica su fecha de corte.
 Código bajo licencia MIT; datos derivados bajo CC BY 4.0. <a href="./metodologia">Metodología y limitaciones</a>.`
 };

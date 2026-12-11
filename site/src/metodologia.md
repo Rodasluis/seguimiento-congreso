@@ -84,12 +84,12 @@ Para cada congresista se cuentan: las propuestas en las que SPLEY lo registra co
 
 ## Cómo citar
 
-> Observatorio de la Función Congresal (OFC). *Tablero del desempeño del Congreso bicameral 2026-2031.* Datos del Congreso de la República (SPLEY y SMOCIONES), corte del [fecha que figura en la cifra citada]. Consultado el [fecha de consulta].
+> Observatorio de la Función Congresal (OFC). *Tablero del desempeño del Congreso bicameral 2026-2031.* Datos del Congreso de la República (SPLEY, SMOCIONES y Archivo Digital de la Legislación), corte del [fecha que figura en la cifra citada]. Consultado el [fecha de consulta].
 
 Al citar una cifra, indica también su fecha de corte, que aparece debajo de cada gráfico.
 
 ## Licencias
 
-El código del tablero se publica bajo licencia MIT. Los datos derivados (tablas y archivos que produce el tablero) se publican bajo la licencia Creative Commons Atribución 4.0 Internacional (CC BY 4.0). Los datos de origen pertenecen al Congreso de la República.
+El código del tablero se publica bajo licencia MIT. Los datos derivados (tablas y archivos que produce el tablero) se publican bajo la licencia Creative Commons Atribución 4.0 Internacional (CC BY 4.0). Los datos de origen pertenecen al Congreso de la República. El código y los datos derivados están en el repositorio del proyecto, con las instrucciones para reproducir cada cifra.
 
 </div>

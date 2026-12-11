@@ -168,3 +168,33 @@ Resumen de cada fase: qué se hizo, qué no se pudo y por qué. Las fases 0 a 5 
   - En 2021-2026, los proyectos del periodo anterior se actualizaron con el proponente "Congreso-Actualización": 264 en 2021-2022 (el informe anual dice 266) y 148 al día 137. Ninguno lleva "ANTES PL" en el título.
   - En 2026-2031 se identifican por esa marca y la mayoría son del Poder Ejecutivo.
   - Como no miden lo mismo, la portada indica "sin dato comparable".
+
+## Fase 5. Publicación, actualización diaria y documentación (11/12/2026)
+
+**Hecho**
+
+- **`.github/workflows/actualizar.yml`**, cada día a las 06:00 de Lima y también a mano:
+  1. Restaura crudos y silver desde la rama `datos`.
+  2. Descarga solo lo nuevo, incluida la línea base 2021 cuando haga falta.
+  3. Corre silver, textos, actas (OCR con Tesseract `spa`) y gold.
+  4. Pasa las pruebas y construye el sitio.
+  5. Guarda el corte: gold, textos y conteos en `main`; crudos y silver en `datos`.
+  6. Publica en GitHub Pages.
+  - Si los servidores del Congreso rechazan al runner, la descarga falla sin detener la acción: se publica el último corte y queda un aviso en el resumen de la corrida.
+  - Los PDF de las actas se guardan en la caché de Actions, no en el repositorio (regla 8).
+- **`.github/workflows/pruebas.yml`:** pruebas y compilación del sitio en cada cambio de código, sin consultar al Congreso.
+- **README** con qué mide, fuentes, metodología, cómo reproducirlo, estructura, actualización automática y cómo citar.
+- **Licencias:** `LICENSE` (MIT, código) y `LICENSE-DATOS.md` (CC BY 4.0, datos derivados).
+  - La metodología del sitio, la cita y el pie mencionan las tres fuentes (SPLEY, SMOCIONES y ADLP).
+- **Verificación:**
+  - La lógica de la rama `datos` se probó con un repositorio de prueba: la primera corrida crea la rama y la segunda restaura y agrega el corte.
+  - La cadena diaria (`pipeline all`) corrió completa en local.
+  - 45 pruebas aprobadas, sitio compilado sin errores ni enlaces rotos.
+
+**No se pudo o queda pendiente (requiere al usuario)**
+
+- **Primera publicación:** no se subió nada a GitHub ni se activó GitHub Pages: por la regla 9 se consulta antes. Faltan la cuenta u organización y el nombre del repositorio. `gh` no está instalado en este equipo.
+  - Pasos: crear el repositorio, subir `main`, subir la rama `datos` con los datos locales (evita repetir la descarga completa) y, en Settings → Pages, elegir "GitHub Actions" como origen.
+- **Riesgo del cortafuegos:** el Congreso podría rechazar las IP de GitHub, como ya hace `www2.congreso.gob.pe` desde aquí. No se puede comprobar sin una corrida real. Si pasa, la acción publica el último corte y avisa. La alternativa sería correr la descarga desde un equipo propio con un runner autohospedado.
+- **Crecimiento de la rama `datos`:** la capa raw nunca se borra y cada corte suma unos 2.5 MB (listados completos de SPLEY y de mociones, y los detalles que cambiaron). Son unos 1 GB al año. Reducirlo, por ejemplo conservando solo un corte semanal de los listados completos, implica borrar datos: se consulta antes (regla 9).
+- **Bases de referencia del OFC:** `tests/fixtures/referencia/` contiene los dos Excel consolidados del OFC. Al publicar el repositorio quedarán públicos; confirmar que se pueden publicar o moverlos fuera del repositorio.

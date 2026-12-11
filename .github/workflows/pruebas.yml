@@ -1,0 +1,43 @@
+# Pruebas en cada cambio de código: integridad de las capas, totales contra las
+# bases de referencia y compilación del sitio. No descarga nada del Congreso.
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["data/gold/**", "content/**", "data/logs/**", "docs/indicadores.md"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restaurar silver desde la rama datos (si existe)
+        run: |
+          if git ls-remote --exit-code --heads origin datos >/dev/null; then
+            git fetch --depth 1 origin datos
+            git worktree add --detach .datos FETCH_HEAD
+            mkdir -p data/raw data/silver
+            cp -a .datos/data/raw/. data/raw/
+            cp -a .datos/data/silver/. data/silver/
+          fi
+
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - name: Pruebas del pipeline
+        run: uv run python -m pipeline test
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Compilar el sitio
+        working-directory: site
+        run: npm ci && npm run build
