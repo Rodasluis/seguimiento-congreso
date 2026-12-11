@@ -118,3 +118,53 @@ Resumen de cada fase: qué se hizo, qué no se pudo y por qué. Las fases 0 a 5 
 
 - La moción 1246 se admitió junto con la 1070 el 4/12/2026, pero el portal no le adjunta acta.
 - No hay actas del Senado ni de votaciones de propuestas legislativas: la asistencia de C2 cubre solo las sesiones en que se votaron mociones y no representa la asistencia general al Pleno.
+
+## Fase 4. Comparativo con el Congreso 2021-2026 (11/12/2026)
+
+**Hecho**
+
+- **Fuentes de 2021-2026** (`uv run python -m pipeline historico`, `pipeline/fuentes/historico.py`):
+  - Mociones: el portal actual (SMOCIONES) conserva las 22,957 mociones del periodo con la cámara "C". La aplicación anterior (`wb2server…/vll/mociones`) responde 500 para 2021 y la de `www4` da 404.
+  - Propuestas, dictámenes y autógrafas: SPLEY con `perParId` 2021. El filtro `perLegId` limita cada lista a un periodo anual de sesiones.
+  - Leyes: ADLP, con la fecha de publicación de cada ley y el enlace de su expediente a la propuesta en SPLEY.
+  - Solo se baja el periodo anual 2021-2022 (234 consultas, sin bloqueos). El siguiente se descargará solo cuando 2026-2031 pase el día 365; si no falta nada, la corrida diaria no hace consultas.
+- **Silver** (`pipeline/silver/historico.py`): mociones_2021 3,460, propuestas_2021 2,731, dictamenes_2021 1,266, autografas_2021 747 y leyes_2021 172 filas.
+- **Validación** contra el Área de Estadística (`pipeline/catalogos/validacion_2021.csv`, tabla en la página Comparación): 16 de 20 cifras oficiales coinciden exactamente.
+  - Funcionamiento del Congreso 2021-2022: 2,729 propuestas y 3,460 mociones, iguales. También coinciden las 25 interpelaciones.
+  - Resúmenes mensuales de agosto de 2021 a enero de 2022: mociones y propuestas iguales mes por mes (12 de 12 cifras).
+  - Las 4 diferencias están explicadas:
+    - **Propuestas del Poder Ejecutivo (−1):** el informe atribuye a mano la 526 al Poder Ejecutivo.
+    - **Censuras a ministros (−1) y saludos (+5):** el informe usa categorías propias, como "Exhortación" o "De felicitación".
+    - **Julio de 2022 (−5):** el resumen incluye 5 propuestas del 27/07/2022 que pertenecen al periodo anual siguiente. Se verificó consultando ese periodo.
+- **Indicador D1** (`pipeline/gold/comparativo.py`): series diarias de ambos periodos con el mismo método, valores al día del corte y por congresista (130 y 190 escaños).
+  - Al día 137 (11/12/2026 frente a 11/12/2021):
+
+    | Medida | 2026-2031 | 2021-2026 |
+    |---|---|---|
+    | Propuestas presentadas | 1,141 | 961 |
+    | Superaron la comisión | 11.7% | 16.7% |
+    | Leyes publicadas | 10 | 18 |
+    | Mociones | 1,731 | 1,404 |
+    | Saludos | 89.1% | 88.0% |
+    | Interpelaciones y censuras | 9 | 8 |
+
+- **Sitio:**
+  - Página Comparación: cifras pareadas, gráfico día a día con selector de medida, vista por congresista, opción de ver el primer año completo de 2021-2026 y tabla de validación.
+  - El interruptor "Comparar con 2021-2026" de la portada ya muestra la cifra de 2021-2026 en cada tarjeta comparable.
+- **Pruebas:** 7 nuevas en `tests/test_fase4.py`, 45 en total, todas aprobadas.
+
+**Decisiones tomadas durante la fase**
+
+- **Por fechas, no por estado:** no hay historial de estados, así que "superaron la comisión" se reconstruye con la fecha del primer dictamen, de la autógrafa o de la publicación, igual en ambos periodos. En 2026-2031 da 11.7%, frente a 11.8% con el estado actual (A3).
+- **Leyes, no registros:** el comparativo cuenta leyes publicadas cuyo expediente enlaza una propuesta del propio periodo. No usa los registros en estado "Publicada" porque no tienen fecha. Excluye las resoluciones legislativas, que el ADLP aún no registra para 2026-2031.
+  - Las 34 leyes publicadas entre el 27/07 y agosto de 2021 sin enlace son del Congreso anterior; la primera ley propia es del 17/09/2021.
+- **Pesar como saludo:** el tipo "Pesar" de 2021-2026 se agrupa con los saludos, porque en 2026-2031 esas mociones se registran como saludo. En 2021-2022 no hubo ninguna con ese tipo en el portal.
+- **Día del corte:** el de 2026-2031 puede estar incompleto. 2021-2026 se cuenta hasta el final del día equivalente.
+
+**No se pudo o queda pendiente**
+
+- **Sin historial de etapas:** el embudo (A2) y la espera en la Junta de Portavoces (B3) no se comparan con 2021-2026, porque solo se conoce el estado actual de las propuestas y mociones de ese periodo. La portada lo indica como "sin dato comparable".
+- **Reingresos:** no se comparan.
+  - En 2021-2026, los proyectos del periodo anterior se actualizaron con el proponente "Congreso-Actualización": 264 en 2021-2022 (el informe anual dice 266) y 148 al día 137. Ninguno lleva "ANTES PL" en el título.
+  - En 2026-2031 se identifican por esa marca y la mayoría son del Poder Ejecutivo.
+  - Como no miden lo mismo, la portada indica "sin dato comparable".

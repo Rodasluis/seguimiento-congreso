@@ -15,3 +15,15 @@ S,MOCIÓN DE SALUDO,Saludo,false,
 S,DE INTERÉS NACIONAL,Declaración de interés nacional o necesidad pública,false,
 S,PEDIDO DE CONFORMACIÓN DE COMISIÓN ESPECIAL,Comisión especial,false,
 S,Pedido de invitación al Consejo de Ministros o a los ministros en forma individual para informar,Invitación a ministros,true,
+C,Saludo,Saludo,false,Periodo 2021-2026 (Congreso unicameral)
+C,Pesar,Saludo,false,"Periodo 2021-2026: tipo propio; en 2026-2031 las mociones de pesar se registran como saludo, por eso se agrupan aquí"
+C,Interés Nacional,Declaración de interés nacional o necesidad pública,false,Periodo 2021-2026
+C,Comisiones Especiales,Comisión especial,false,Periodo 2021-2026
+C,Comisiones Investigadoras,Comisión de investigación,true,Periodo 2021-2026
+C,Otorgar Facultades de Comisión Investigadora,Comisión de investigación,true,Periodo 2021-2026
+C,Invitación a Ministros para Informar,Invitación a ministros,true,Periodo 2021-2026
+C,Interpelación,Interpelación o censura,true,Periodo 2021-2026
+C,Censura al Consejo de Ministros,Interpelación o censura,true,Periodo 2021-2026
+C,Censura Mesa Directiva del Congreso,Censura a la Mesa Directiva,true,Periodo 2021-2026
+C,Vacancia,Vacancia presidencial,true,Periodo 2021-2026
+C,Otras,Otras,false,"Periodo 2021-2026: tipo sin equivalente en 2026-2031"

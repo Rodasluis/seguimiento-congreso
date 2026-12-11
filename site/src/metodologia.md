@@ -29,6 +29,7 @@ html`<dl>
   <dt>Propuestas legislativas</dt><dd>${I.A1.fuente}. <a href=${I.A1.url} target="_blank" rel="noopener">${I.A1.url}</a>. Corte: ${fechaHora(resumen.fecha_corte_propuestas)}.</dd>
   <dt>Mociones</dt><dd>${I.B1.fuente}. <a href=${I.B1.url} target="_blank" rel="noopener">${I.B1.url}</a>. Corte: ${fechaHora(resumen.fecha_corte_mociones)}.</dd>
   ${I.C1 ? html`<dt>Votaciones y asistencia del Pleno</dt><dd>${I.C1.fuente}. Se leen los PDF adjuntos a los movimientos de cada moción. Corte: el de las mociones.</dd>` : ""}
+  ${I.D1 ? html`<dt>Línea base 2021-2026</dt><dd>Los mismos servicios de SPLEY y del portal de mociones, consultados para el periodo 2021-2026 (Congreso unicameral, código "C"), y el ADLP para las leyes publicadas desde el 27/07/2021. Es un periodo cerrado: se descarga una vez. Validada contra los informes del Área de Estadística del Congreso (página <a href="./comparacion">Comparación</a>).</dd>` : ""}
   <dt>Textos de leyes</dt><dd>Archivo Digital de la Legislación del Perú (ADLP), Congreso de la República: <a href="https://www.leyes.congreso.gob.pe/" target="_blank" rel="noopener">www.leyes.congreso.gob.pe</a>, con el PDF de El Peruano de cada ley.</dd>
 </dl>`
 ```
@@ -54,6 +55,7 @@ display(html`${Object.entries(D).map(([id, d]) => html`<section id=${id} class="
     <dt>Unidad</dt><dd>${d.unidad}</dd>
     <dt>Fuente</dt><dd>${d.fuente}. <a href=${d.url} target="_blank" rel="noopener">${d.url}</a></dd>
     <dt>Desagregaciones</dt><dd>${d.desagregaciones.join("; ")}</dd>
+    ${d.medidas ? html`<dt>Medidas</dt><dd><ul>${Object.entries(d.medidas).map(([k, v]) => html`<li><strong>${k.replaceAll("_", " ")}.</strong> ${v}${d.fuentes_medida?.[k] ? html` Fuente: ${d.fuentes_medida[k][0]}.` : ""}</li>`)}</ul></dd>` : ""}
     ${d.notas.length ? html`<dt>Notas</dt><dd><ul>${d.notas.map((n) => html`<li>${n}</li>`)}</ul></dd>` : ""}
     <dt>Versión</dt><dd>${d.version}</dd>
   </dl>
@@ -73,7 +75,7 @@ Para cada congresista se cuentan: las propuestas en las que SPLEY lo registra co
 2. **Propuestas que pasan de una cámara a otra.** SPLEY no enlaza el registro de Diputados con el que abre el Senado al recibir lo aprobado. En "Congreso total" esas propuestas quedan en la etapa 4 según su registro de origen; su avance en el Senado se ve en "Senado: remitidas por Diputados". Las publicadas del Congreso total se cuentan sumando los tres listados.
 3. **Textos libres.** El resultado de las votaciones de mociones y los votos se leen del texto de cada movimiento, que no sigue un formato fijo. Cuando no se pueden leer, quedan vacíos.
 4. **Estados con nombres distintos.** Las cámaras usan nombres distintos para estados equivalentes, y algunos movimientos no traen estado. La equivalencia está en catálogos versionados (`pipeline/catalogos/`), sin editar el dato descargado.
-5. **Comparación con 2021-2026.** El Congreso anterior era unicameral y tenía 130 congresistas. Las cifras por cámara no son directamente comparables; la comparación usa "Congreso total", el mismo día del periodo y, cuando corresponde, valores por congresista.
+5. **Comparación con 2021-2026.** El Congreso anterior era unicameral y tenía 130 congresistas. Las cifras por cámara no son directamente comparables; la comparación usa "Congreso total", el mismo día del periodo y, cuando corresponde, valores por congresista. Como no hay historial de estados, la tasa que superó la comisión se reconstruye con las fechas de dictámenes, autógrafas y leyes, igual en ambos periodos. Las leyes del comparativo excluyen las resoluciones legislativas, que el ADLP aún no registra para 2026-2031.
 6. **Reingresos.** Se identifican por la marca "ANTES PL" en el título. No se intenta detectar propuestas de texto parecido a otras anteriores.
 7. **Bancadas pequeñas.** Con pocas propuestas o mociones, un porcentaje puede cambiar mucho con un solo caso. Por eso cada porcentaje muestra también el número de casos.
 8. **Votaciones: solo las actas adjuntas.** El registro completo de asistencias y votaciones del Pleno no fue accesible de forma automatizada (su servidor rechazó la consulta). Por eso el bloque de votaciones cubre solo las actas que el portal de mociones adjunta a las mociones votadas, todas de la Cámara de Diputados hasta el corte. Las actas escaneadas se leen con OCR; cada una se valida contra los cuadros de totales que imprime y una muestra de registros se revisó a mano.

@@ -455,8 +455,8 @@ def todo() -> dict[str, int]:
     n.update(congresistas())
     n.update(mociones())
     n.update(propuestas())
-    if (config.RAW / "spley" / str(config.PERIODO_ANTERIOR)).exists():
-        n.update(propuestas(config.PERIODO_ANTERIOR, sufijo="_2021"))
+    from . import historico  # línea base 2021-2026 (Fase 4), si se descargó
+    n.update(historico.todo())
     n.update(leyes())
     n.update(cortes())
     with open(config.LOGS / "conteo_silver.json", "w", encoding="utf-8", newline="\n") as f:

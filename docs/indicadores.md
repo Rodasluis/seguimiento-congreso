@@ -24,6 +24,7 @@ Cada indicador del tablero tiene una definición exacta, una fuente y un enlace 
 | [C1](#c1) | Votaciones del Pleno con acta nominal disponible | votaciones | 1 |
 | [C2](#c2) | Asistencia y participación en las actas disponibles | porcentaje | 1 |
 | [C3](#c3) | Cohesión de bancada (índice de Rice) | índice de 0 a 1 | 1 |
+| [D1](#d1) | Comparativo con el Congreso 2021-2026 al mismo día del periodo | varias (ver cada medida) | 1 |
 
 ## A1
 
@@ -236,4 +237,26 @@ Cada indicador del tablero tiene una definición exacta, una fuente y un enlace 
   - Cubre solo las votaciones y pasadas de lista cuyas actas el portal de mociones adjunta a una moción; no es el total de votaciones del Pleno. El registro completo ("Asistencias y votaciones del Pleno") no fue accesible desde este proyecto (ver Metodología). Hasta el corte, solo hay actas de la Cámara de Diputados.
   - Las abstenciones y los "sin respuesta" no entran en el índice, como en su definición original (Rice, 1925).
   - Con pocas votaciones el promedio es inestable: léase junto al número de votaciones de cada bancada.
+- **Versión:** 1
+
+## D1
+
+**Comparativo con el Congreso 2021-2026 al mismo día del periodo**
+
+- **Definición:** Valores acumulados desde la instalación de cada Congreso (27 de julio) hasta el mismo número de días transcurridos: 2026-2031 hasta la fecha de corte y 2021-2026 hasta la fecha equivalente (27/07/2021 más los mismos días). Se compara el "Congreso total" 2026-2031 (Diputados, Senado y sesión conjunta, sin contar dos veces las propuestas remitidas entre cámaras) con el Congreso unicameral 2021-2026. "Por congresista" divide entre los escaños legales: 130 en 2021-2026 y 190 (130 diputados y 60 senadores) en 2026-2031.
+- **Unidad:** varias (ver cada medida)
+- **Fuente:** Sistema de Proposiciones Legislativas (SPLEY), Congreso de la República: "Listado de proposiciones legislativas" consultado mediante el servicio público del portal; Portal de mociones (SMOCIONES), Congreso de la República: listado y detalle de cada moción; Archivo Digital de la Legislación del Perú (ADLP) (https://wb2server.congreso.gob.pe/spley-portal/)
+- **Desagregaciones:** día del periodo; medida
+- **Medidas:**
+  - **propuestas_presentadas:** Propuestas legislativas con fecha de presentación hasta el día. Fuente: Sistema de Proposiciones Legislativas (SPLEY), Congreso de la República: "Listado de proposiciones legislativas" consultado mediante el servicio público del portal (periodos 2021-2026 y 2026-2031) (https://wb2server.congreso.gob.pe/spley-portal/).
+  - **tasa_superaron_comision:** Entre las propuestas presentadas hasta el día, proporción que hasta ese mismo día tenía un dictamen registrado en SPLEY, una autógrafa aprobada por el Pleno o una ley publicada. Se calcula con las fechas de esos hitos, igual en ambos periodos, y por eso puede diferir de A3, que usa el estado actual. Fuente: Sistema de Proposiciones Legislativas (SPLEY), Congreso de la República: "Listado de proposiciones legislativas" consultado mediante el servicio público del portal: listados de propuestas, dictámenes y autógrafas (periodos 2021-2026 y 2026-2031) (https://wb2server.congreso.gob.pe/spley-portal/).
+  - **leyes_publicadas:** Leyes publicadas en El Peruano hasta el día cuyo expediente en el ADLP enlaza una propuesta del propio periodo. No incluye resoluciones legislativas: el ADLP aún no registra las del periodo 2026-2031. Fuente: Archivo Digital de la Legislación del Perú (ADLP), Congreso de la República: fecha de publicación y expediente de cada ley (https://wb2server.congreso.gob.pe/adlp-visor/#/).
+  - **mociones_presentadas:** Mociones con fecha de presentación hasta el día (Diputados y Senado en 2026-2031). Fuente: Portal de mociones (SMOCIONES), Congreso de la República: listado y detalle de cada moción (periodos 2021-2026 y 2026-2031) (https://wb2server.congreso.gob.pe/smociones-portal/).
+  - **proporcion_saludos:** Mociones de saludo entre las presentadas hasta el día. En 2021-2026 incluye el tipo "Pesar", que en 2026-2031 se registra como saludo. Fuente: Portal de mociones (SMOCIONES), Congreso de la República: listado y detalle de cada moción (periodos 2021-2026 y 2026-2031) (https://wb2server.congreso.gob.pe/smociones-portal/).
+  - **interpelaciones_censuras:** Mociones de interpelación o de censura a ministros presentadas hasta el día. Fuente: Portal de mociones (SMOCIONES), Congreso de la República: listado y detalle de cada moción (periodos 2021-2026 y 2026-2031) (https://wb2server.congreso.gob.pe/smociones-portal/).
+- **Notas:**
+  - El Congreso 2021-2026 era unicameral y el actual es bicameral: las cifras por cámara no son directamente comparables con el periodo anterior. El comparativo usa "Congreso total".
+  - El día de corte de 2026-2031 puede estar incompleto: el periodo 2021-2026 se cuenta hasta el final del día equivalente.
+  - Las cifras de 2021-2026 se validaron contra "Funcionamiento del Congreso 2021-2022" y los resúmenes estadísticos mensuales del Área de Estadística (tabla de validación en la página Comparación).
+  - En 2021-2026 el Congreso empezó a registrar propuestas y mociones el 3 de agosto; las leyes publicadas antes del 17 de setiembre de 2021 provienen del Congreso anterior y no se cuentan.
 - **Versión:** 1

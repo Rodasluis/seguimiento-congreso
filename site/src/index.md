@@ -12,7 +12,7 @@ const base = FileAttachment("data/indicadores.json").json();
 
 ```js
 const {resumen, indicadores: I} = base;
-const comparativo = base.comparativo ?? null;
+const comparativo = I.D1 ?? null; // indicador D1 (Fase 4)
 ```
 
 # Congreso bicameral 2026-2031: qué presenta y qué tramita
@@ -39,17 +39,19 @@ const corteM = resumen.fecha_corte_mociones;
 const a3 = I.A3.datos;
 const tasaS = (g) => a3.find((d) => d.grupo === g);
 const cmp = comparar && comparativo ? comparativo.portada : null;
-const textoCmp = (clave, fmt = entero) => {
+const textoCmp = (clave, fmt = entero, sufijo = "") => {
   if (!comparar) return null;
   if (!cmp) return "La comparación con 2021-2026 aún no está disponible para esta cifra.";
-  const v = cmp[clave];
-  return v == null ? "Sin dato comparable en 2021-2026." : `2021-2026 al mismo día del periodo (día ${cmp.dia}): ${fmt(v)}`;
+  const v = cmp.valores[clave];
+  return v == null || v["2021"] == null ? "Sin dato comparable en 2021-2026." : `2021-2026 al mismo día del periodo (día ${cmp.dia}): ${fmt(v["2021"])}${sufijo}`;
 };
+const mismoMetodo = (clave, fmt, unidad = "") => cmp?.valores[clave]
+  ? ` (2026-2031 con el mismo método: ${fmt(cmp.valores[clave]["2026"])}${unidad})` : "";
 ```
 
 ```js
 comparar
-  ? html`<div class="aviso" role="note"><strong>Comparación con el Congreso 2021-2026.</strong> ${comparativo?.aviso ?? "El Congreso 2021-2026 era unicameral y el actual es bicameral: las cifras por cámara no son directamente comparables. Al comparar se muestra siempre el Congreso total."} <a href="./comparacion">Ver la comparación completa</a>.</div>`
+  ? html`<div class="aviso" role="note"><strong>Comparación con el Congreso 2021-2026.</strong> ${comparativo?.notas?.[0] ?? "El Congreso 2021-2026 era unicameral y el actual es bicameral: las cifras por cámara no son directamente comparables. Al comparar se muestra siempre el Congreso total."} <a href="./comparacion">Ver la comparación completa</a>.</div>`
   : html`<p class="corte">Mostrando: <strong>${CAMARAS[camara]}</strong>. Corte de propuestas: ${fechaHora(corteP)}. Corte de mociones: ${fechaHora(corteM)}.</p>`
 ```
 
@@ -69,7 +71,7 @@ const tarjetas = [
     detalle: camara === "S"
       ? `Propias: ${pct(tasaS("S-propias").tasa)} (${tasaS("S-propias").superaron} de ${tasaS("S-propias").presentadas}). Remitidas: ${pct(tasaS("S-remitidas").tasa)} (${tasaS("S-remitidas").superaron} de ${tasaS("S-remitidas").presentadas})`
       : `${entero(r.propuestas_superaron_comision)} de ${entero(r.propuestas_presentadas)} propuestas`,
-    comparacion: textoCmp("tasa_superaron_comision", pct),
+    comparacion: textoCmp("tasa_superaron_comision", pct, mismoMetodo("tasa_superaron_comision", pct)),
     definicion: "Propuestas que hoy tienen dictamen, están en el Pleno, fueron aprobadas o publicadas, entre las presentadas.",
     fuente: "SPLEY, Congreso de la República", url: I.A3.url, corte: corteP, ancla: "A3"
   }),
@@ -77,7 +79,7 @@ const tarjetas = [
     etiqueta: "Publicadas en El Peruano",
     valor: entero(r.propuestas_publicadas),
     detalle: "Leyes, resoluciones legislativas y Cuenta General",
-    comparacion: textoCmp("propuestas_publicadas"),
+    comparacion: textoCmp("leyes_publicadas", entero, ` leyes${mismoMetodo("leyes_publicadas", entero, " leyes")}`),
     definicion: camara === "T" ? "Registros de Diputados, Senado (incluidas las remitidas por Diputados) y sesión conjunta cuyo estado en SPLEY es \"Publicada en el Diario Oficial El Peruano\"." : "Propuestas cuyo estado en SPLEY es \"Publicada en el Diario Oficial El Peruano\".",
     fuente: "SPLEY, Congreso de la República", url: I.A6.url, corte: corteP, ancla: "A6"
   }),
@@ -130,7 +132,10 @@ display(html`<div class="cifras">${tarjetas}</div>`);
 - [Propuestas legislativas](./propuestas): cuántas se presentan, en qué etapa están, cuántas superan la comisión y cuántas se publican.
 - [Mociones](./mociones): saludos y mociones con efecto, embudo por categoría, espera en la Junta de Portavoces y actividad mensual por bancada.
 - [Control político](./control-politico): interpelaciones, censuras, invitaciones a ministros y comisiones investigadoras.
-- [Por congresista](./congresistas): ficha con las propuestas y mociones de cada congresista. No es un ranking.
+- [Votaciones](./votaciones): asistencia y voto de cada diputado en las actas nominales que el portal adjunta a las mociones.
+- [Por congresista](./congresistas): ficha con las propuestas, mociones y votaciones de cada congresista. No es un ranking.
+- [Comparación con 2021-2026](./comparacion): cada cifra junto a la del Congreso anterior en el mismo día de su periodo, con la validación contra los informes oficiales.
+- [Buscar en los textos](./buscar): texto completo de las mociones y de las leyes publicadas.
 - [Metodología](./metodologia): definiciones exactas, fuentes, fechas de corte y limitaciones.
 
 <div class="aviso" role="note">Este tablero describe la actividad registrada; no califica a congresistas ni bancadas. La cantidad de propuestas o mociones no mide su calidad ni su importancia.</div>

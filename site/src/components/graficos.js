@@ -297,3 +297,52 @@ export function votosApilados(filas, {oscuro, ancho = 760, xMax, seleccion = nul
   }
   return chart;
 }
+
+// Comparativo 2021-2026 vs 2026-2031 por día del periodo: dos líneas acumuladas.
+// 2026-2031 en azul continuo; 2021-2026, la referencia, en gris punteado. Ambas con
+// etiqueta directa al día del corte, regla vertical en ese día y tooltip con las dos fechas.
+export function lineasComparadas(filas, {oscuro, ancho = 760, campo, diaCorte, xMax, formato = (v) => v,
+  escala21 = 1, escala26 = 1, ariaLabel = "Comparación por día del periodo"} = {}) {
+  const t = tinta(oscuro);
+  const azul = oscuro ? "#338ced" : "#2370cd";
+  const gris = oscuro ? "#9c9c9c" : "#666666";
+  const v21 = (d) => (d[`${campo}_2021`] == null ? null : d[`${campo}_2021`] / escala21);
+  const v26 = (d) => (d[`${campo}_2026`] == null ? null : d[`${campo}_2026`] / escala26);
+  const visibles = filas.filter((d) => d.dia <= xMax);
+  const hoy = filas.find((d) => d.dia === diaCorte) ?? {};
+  const a = v26(hoy), b = v21(hoy);
+  const arriba26 = (a ?? 0) >= (b ?? 0);
+  const fechaTxt = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "—");
+  const yMax = d3.max(visibles, (d) => Math.max(v21(d) ?? 0, v26(d) ?? 0)) || 1;
+  return Plot.plot({
+    width: ancho,
+    height: 340,
+    marginLeft: 52,
+    marginRight: 150,
+    marginBottom: 40,
+    style: estilo(t),
+    ariaLabel,
+    x: {domain: [0, xMax], label: "Días desde la instalación (27 de julio) →", labelAnchor: "left", grid: false},
+    y: {domain: [0, yMax * 1.08], label: null, grid: true, tickFormat: formato, ticks: 5},
+    marks: [
+      Plot.gridY({stroke: t.rejilla, strokeOpacity: 1}),
+      Plot.ruleY([0], {stroke: t.eje}),
+      Plot.ruleX([diaCorte], {stroke: t.eje, strokeDasharray: "2,3"}),
+      Plot.text([diaCorte], {x: (d) => d, frameAnchor: "top", dy: -2, text: () => `Corte: día ${diaCorte}`, fill: t.secundario, textAnchor: "end", dx: -4}),
+      Plot.lineY(visibles, {x: "dia", y: v21, stroke: gris, strokeWidth: 2, strokeDasharray: "6,4", curve: "step-after"}),
+      Plot.lineY(visibles.filter((d) => d.dia <= diaCorte), {x: "dia", y: v26, stroke: azul, strokeWidth: 2, curve: "step-after"}),
+      Plot.dot([hoy], {x: "dia", y: v26, r: 4, fill: azul, stroke: t.superficie, strokeWidth: 2}),
+      Plot.dot([hoy], {x: "dia", y: v21, r: 4, fill: gris, stroke: t.superficie, strokeWidth: 2}),
+      Plot.text([hoy], {x: "dia", y: v26, text: () => `2026-2031: ${formato(a)}`, textAnchor: "start", dx: 8, dy: arriba26 ? -7 : 9, fill: t.texto, fontWeight: 600}),
+      Plot.text([hoy], {x: "dia", y: v21, text: () => `2021-2026: ${formato(b)}`, textAnchor: "start", dx: 8, dy: arriba26 ? 9 : -7, fill: t.texto}),
+      Plot.ruleX(visibles, Plot.pointerX({x: "dia", stroke: t.eje})),
+      Plot.tip(visibles, Plot.pointerX({
+        x: "dia", y: (d) => Math.max(v21(d) ?? 0, v26(d) ?? 0),
+        title: (d) => [`Día ${d.dia}`,
+          `2026-2031 (${fechaTxt(d.fecha_2026)}): ${d.dia <= diaCorte ? formato(v26(d)) : "aún no llega"}`,
+          `2021-2026 (${fechaTxt(d.fecha_2021)}): ${formato(v21(d))}`].join("\n"),
+        fill: t.superficie, stroke: t.rejilla, textPadding: 8
+      }))
+    ]
+  });
+}

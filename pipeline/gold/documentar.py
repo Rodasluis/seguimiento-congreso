@@ -29,6 +29,11 @@ def escribir() -> int:
         lineas += ["", f"## {i}", "", f"**{d['titulo']}**", "", f"- **Definición:** {d['definicion']}",
                    f"- **Unidad:** {d['unidad']}", f"- **Fuente:** {d['fuente']} ({d['url']})",
                    f"- **Desagregaciones:** {'; '.join(d['desagregaciones'])}"]
+        if d.get("medidas"):
+            lineas.append("- **Medidas:**")
+            for k, v in d["medidas"].items():
+                fuente = d.get("fuentes_medida", {}).get(k)
+                lineas.append(f"  - **{k}:** {v}" + (f" Fuente: {fuente[0]} ({fuente[1]})." if fuente else ""))
         if d["notas"]:
             lineas.append("- **Notas:**")
             lineas += [f"  - {n}" for n in d["notas"]]

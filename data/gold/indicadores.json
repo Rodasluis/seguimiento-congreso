@@ -282,5 +282,58 @@
   ],
   "version": 1,
   "id": "C3"
+ },
+ "D1": {
+  "titulo": "Comparativo con el Congreso 2021-2026 al mismo día del periodo",
+  "definicion": "Valores acumulados desde la instalación de cada Congreso (27 de julio) hasta el mismo número de días transcurridos: 2026-2031 hasta la fecha de corte y 2021-2026 hasta la fecha equivalente (27/07/2021 más los mismos días). Se compara el \"Congreso total\" 2026-2031 (Diputados, Senado y sesión conjunta, sin contar dos veces las propuestas remitidas entre cámaras) con el Congreso unicameral 2021-2026. \"Por congresista\" divide entre los escaños legales: 130 en 2021-2026 y 190 (130 diputados y 60 senadores) en 2026-2031.",
+  "unidad": "varias (ver cada medida)",
+  "fuente": "Sistema de Proposiciones Legislativas (SPLEY), Congreso de la República: \"Listado de proposiciones legislativas\" consultado mediante el servicio público del portal; Portal de mociones (SMOCIONES), Congreso de la República: listado y detalle de cada moción; Archivo Digital de la Legislación del Perú (ADLP)",
+  "url": "https://wb2server.congreso.gob.pe/spley-portal/",
+  "desagregaciones": [
+   "día del periodo",
+   "medida"
+  ],
+  "medidas": {
+   "propuestas_presentadas": "Propuestas legislativas con fecha de presentación hasta el día.",
+   "tasa_superaron_comision": "Entre las propuestas presentadas hasta el día, proporción que hasta ese mismo día tenía un dictamen registrado en SPLEY, una autógrafa aprobada por el Pleno o una ley publicada. Se calcula con las fechas de esos hitos, igual en ambos periodos, y por eso puede diferir de A3, que usa el estado actual.",
+   "leyes_publicadas": "Leyes publicadas en El Peruano hasta el día cuyo expediente en el ADLP enlaza una propuesta del propio periodo. No incluye resoluciones legislativas: el ADLP aún no registra las del periodo 2026-2031.",
+   "mociones_presentadas": "Mociones con fecha de presentación hasta el día (Diputados y Senado en 2026-2031).",
+   "proporcion_saludos": "Mociones de saludo entre las presentadas hasta el día. En 2021-2026 incluye el tipo \"Pesar\", que en 2026-2031 se registra como saludo.",
+   "interpelaciones_censuras": "Mociones de interpelación o de censura a ministros presentadas hasta el día."
+  },
+  "fuentes_medida": {
+   "propuestas_presentadas": [
+    "Sistema de Proposiciones Legislativas (SPLEY), Congreso de la República: \"Listado de proposiciones legislativas\" consultado mediante el servicio público del portal (periodos 2021-2026 y 2026-2031)",
+    "https://wb2server.congreso.gob.pe/spley-portal/"
+   ],
+   "tasa_superaron_comision": [
+    "Sistema de Proposiciones Legislativas (SPLEY), Congreso de la República: \"Listado de proposiciones legislativas\" consultado mediante el servicio público del portal: listados de propuestas, dictámenes y autógrafas (periodos 2021-2026 y 2026-2031)",
+    "https://wb2server.congreso.gob.pe/spley-portal/"
+   ],
+   "leyes_publicadas": [
+    "Archivo Digital de la Legislación del Perú (ADLP), Congreso de la República: fecha de publicación y expediente de cada ley",
+    "https://wb2server.congreso.gob.pe/adlp-visor/#/"
+   ],
+   "mociones_presentadas": [
+    "Portal de mociones (SMOCIONES), Congreso de la República: listado y detalle de cada moción (periodos 2021-2026 y 2026-2031)",
+    "https://wb2server.congreso.gob.pe/smociones-portal/"
+   ],
+   "proporcion_saludos": [
+    "Portal de mociones (SMOCIONES), Congreso de la República: listado y detalle de cada moción (periodos 2021-2026 y 2026-2031)",
+    "https://wb2server.congreso.gob.pe/smociones-portal/"
+   ],
+   "interpelaciones_censuras": [
+    "Portal de mociones (SMOCIONES), Congreso de la República: listado y detalle de cada moción (periodos 2021-2026 y 2026-2031)",
+    "https://wb2server.congreso.gob.pe/smociones-portal/"
+   ]
+  },
+  "notas": [
+   "El Congreso 2021-2026 era unicameral y el actual es bicameral: las cifras por cámara no son directamente comparables con el periodo anterior. El comparativo usa \"Congreso total\".",
+   "El día de corte de 2026-2031 puede estar incompleto: el periodo 2021-2026 se cuenta hasta el final del día equivalente.",
+   "Las cifras de 2021-2026 se validaron contra \"Funcionamiento del Congreso 2021-2022\" y los resúmenes estadísticos mensuales del Área de Estadística (tabla de validación en la página Comparación).",
+   "En 2021-2026 el Congreso empezó a registrar propuestas y mociones el 3 de agosto; las leyes publicadas antes del 17 de setiembre de 2021 provienen del Congreso anterior y no se cuentan."
+  ],
+  "version": 1,
+  "id": "D1"
  }
 }

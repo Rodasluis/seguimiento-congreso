@@ -88,8 +88,11 @@ Resultado al corte: 10 leyes publicadas desde el 27/07/2026, todas enlazadas a s
 ## Línea base 2021-2026
 
 - Propuestas: SPLEY cubre el periodo 2021-2026 (`perParId` 2021, `codTipoParl` C) con el mismo API.
-- Mociones 2021-2026: `www3.congreso.gob.pe/mocionespresentadas/2021-2026` embebe la aplicación `wb2server.congreso.gob.pe/vll/mociones` (ver Fase 4).
-- Validación: "Funcionamiento del Congreso" 2021-2022 (anual, al 26/07/2022) y Resumen Estadístico de diciembre de 2021. **No existe un informe acumulado al 10/12/2021**; la validación usa ventanas que sí existen (ver `docs/metodologia.md`).
+- Mociones 2021-2026: `www3.congreso.gob.pe/mocionespresentadas/2021-2026` embebe dos aplicaciones que **no sirven** (verificado el 11/12/2026): `wb2server.congreso.gob.pe/vll/mociones` (su API `/vll/mociones/api/periodo/2021/pageable` responde 500 "SQLGrammarException"; funciona para 2016) y `www4.congreso.gob.pe/mociones/n_mocion2021.asp` (404). **Fuente usada:** el portal actual SMOCIONES, que conserva las 22,957 mociones del periodo con `codTipoParl` "C" y `perParId` 2021 (mismo formato que 2026-2031; acepta `perLegId` para filtrar por periodo anual). El detalle responde en `GET /mocion/C/2021/{n}`.
+- SPLEY 2021-2026: 14,864 propuestas en total; el filtro `perLegId` (2021 = 27/07/2021 a 26/07/2022) también funciona en `/dictamen/lista-con-filtro` y `/autografa/lista-con-filtro`, donde filtra por la fecha del dictamen o de la autógrafa.
+- Leyes 2021-2026: ADLP `ley/leyes` por rango de números (desde la 31300) y `expediente/ley`. De las 172 leyes publicadas entre el 27/07/2021 y el 26/07/2022, 138 enlazan una propuesta de 2021-2026 (formato `spley-portal/#/congreso/expediente/2021/{n}`); las 34 restantes se publicaron antes del 01/09/2021 y vienen del Congreso anterior.
+- Validación: "Funcionamiento del Congreso" 2021-2022 (anual, del 27/07/2021 al 26/07/2022; pp. 8, 22 y 24) y los Resúmenes Estadísticos Mensuales de agosto de 2021 a enero de 2022 y de julio de 2022 (`www3…/GestionInformacionEstadistica/resumenes-estadisticos/`). **No existe un informe acumulado al 10/12/2021**: la validación usa esas ventanas, contadas por fecha de presentación. Las cifras oficiales y sus páginas están en `pipeline/catalogos/validacion_2021.csv`; los PDF se guardan en `.cache/referencias/` (fuera del repositorio).
+- En los resúmenes mensuales, el total de mociones es el cuadro "Presentación de mociones de orden del día" y el de propuestas el cuadro "Presentación de proyectos de ley" (en el PDF, el primero y el segundo "Total:" de la página).
 
 ## Fechas y escaños
 

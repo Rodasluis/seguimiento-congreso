@@ -37,7 +37,13 @@ export const ETIQUETAS = {
   rice_promedio: "Índice de Rice promedio", rice_minimo: "Índice de Rice mínimo", votaciones_unanimes: "Votaciones sin división",
   presentes: "Presentes", quorum: "Asistencia para quórum", significado: "Voto", bancada_acta: "Bancada en el acta",
   acta: "Acta", congresista: "Congresista", lectura: "Lectura", metodo: "Método", observacion: "Observación",
-  documento: "Documento", ausencias: "Ausencias"
+  documento: "Documento", ausencias: "Ausencias",
+  // Comparativo 2021-2026 (Fase 4)
+  dia: "Día del periodo", fecha_2021: "Fecha en 2021-2026", fecha_2026: "Fecha en 2026-2031",
+  valor_2021: "2021-2026", valor_2026: "2026-2031", etiqueta: "Medida",
+  por_congresista_2021: "Por congresista 2021-2026", por_congresista_2026: "Por congresista 2026-2031",
+  desde: "Desde", hasta: "Hasta", periodo: "Periodo", pagina: "Página", valor_oficial: "Cifra oficial", valor_tablero: "Cifra del tablero",
+  diferencia: "Diferencia", coincide: "Coincide", nota: "Explicación", url: "Documento oficial"
 };
 
 const enlace = (texto) => (u) => (u ? html`<a href=${u} target="_blank" rel="noopener">${texto}</a>` : "");
@@ -50,5 +56,7 @@ export const FORMATOS = {
   tasa_asistencia: (v) => (v == null ? "—" : `${(v * 100).toFixed(1)}%`), tasa_participacion: (v) => (v == null ? "—" : `${(v * 100).toFixed(1)}%`),
   rice: (v) => (v == null ? "—" : v.toFixed(2)), rice_promedio: (v) => (v == null ? "—" : v.toFixed(2)), rice_minimo: (v) => (v == null ? "—" : v.toFixed(2)),
   fecha_presentacion: fecha, fecha_aprobacion_autografa: fecha, fecha_concurrencia: fecha, fecha_evento: fecha, fecha_publicacion: fecha,
-  es_remitida: siNo, es_reingreso: siNo, es_saludo: siNo, concurrio: siNo
+  es_remitida: siNo, es_reingreso: siNo, es_saludo: siNo, concurrio: siNo,
+  fecha_2021: fecha, fecha_2026: fecha, desde: fecha, hasta: fecha, coincide: siNo, url: enlace("Ver PDF"),
+  diferencia: (v) => (v == null ? "—" : v > 0 ? `+${v}` : String(v))
 };

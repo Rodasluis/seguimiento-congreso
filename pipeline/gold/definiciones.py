@@ -11,6 +11,7 @@ FUENTE_SPLEY = ("Sistema de Proposiciones Legislativas (SPLEY), Congreso de la R
 URL_SPLEY = "https://wb2server.congreso.gob.pe/spley-portal/"
 FUENTE_SMOCIONES = "Portal de mociones (SMOCIONES), Congreso de la República: listado y detalle de cada moción"
 URL_SMOCIONES = "https://wb2server.congreso.gob.pe/smociones-portal/"
+URL_ADLP = "https://wb2server.congreso.gob.pe/adlp-visor/#/"
 
 FUENTE_ACTAS = ("Actas de asistencia y votación del Pleno adjuntas a las mociones en el portal de mociones (SMOCIONES), "
                 "Congreso de la República")
@@ -196,6 +197,44 @@ INDICADORES: dict[str, dict] = {
         "notas": [AVISO_MUESTRA_ACTAS,
                   "Las abstenciones y los \"sin respuesta\" no entran en el índice, como en su definición original (Rice, 1925).",
                   "Con pocas votaciones el promedio es inestable: léase junto al número de votaciones de cada bancada."],
+        "version": 1,
+    },
+    "D1": {
+        "titulo": "Comparativo con el Congreso 2021-2026 al mismo día del periodo",
+        "definicion": ("Valores acumulados desde la instalación de cada Congreso (27 de julio) hasta el mismo número de días "
+                       "transcurridos: 2026-2031 hasta la fecha de corte y 2021-2026 hasta la fecha equivalente (27/07/2021 más "
+                       "los mismos días). Se compara el \"Congreso total\" 2026-2031 (Diputados, Senado y sesión conjunta, sin "
+                       "contar dos veces las propuestas remitidas entre cámaras) con el Congreso unicameral 2021-2026. "
+                       "\"Por congresista\" divide entre los escaños legales: 130 en 2021-2026 y 190 (130 diputados y 60 senadores) en 2026-2031."),
+        "unidad": "varias (ver cada medida)", "fuente": FUENTE_SPLEY + "; " + FUENTE_SMOCIONES + "; Archivo Digital de la Legislación del Perú (ADLP)",
+        "url": URL_SPLEY,
+        "desagregaciones": ["día del periodo", "medida"],
+        "medidas": {
+            "propuestas_presentadas": "Propuestas legislativas con fecha de presentación hasta el día.",
+            "tasa_superaron_comision": ("Entre las propuestas presentadas hasta el día, proporción que hasta ese mismo día tenía un dictamen "
+                                        "registrado en SPLEY, una autógrafa aprobada por el Pleno o una ley publicada. Se calcula con las fechas "
+                                        "de esos hitos, igual en ambos periodos, y por eso puede diferir de A3, que usa el estado actual."),
+            "leyes_publicadas": ("Leyes publicadas en El Peruano hasta el día cuyo expediente en el ADLP enlaza una propuesta del propio periodo. "
+                                 "No incluye resoluciones legislativas: el ADLP aún no registra las del periodo 2026-2031."),
+            "mociones_presentadas": "Mociones con fecha de presentación hasta el día (Diputados y Senado en 2026-2031).",
+            "proporcion_saludos": ("Mociones de saludo entre las presentadas hasta el día. En 2021-2026 incluye el tipo \"Pesar\", que en "
+                                   "2026-2031 se registra como saludo."),
+            "interpelaciones_censuras": "Mociones de interpelación o de censura a ministros presentadas hasta el día.",
+        },
+        "fuentes_medida": {
+            "propuestas_presentadas": [FUENTE_SPLEY + " (periodos 2021-2026 y 2026-2031)", URL_SPLEY],
+            "tasa_superaron_comision": [FUENTE_SPLEY + ": listados de propuestas, dictámenes y autógrafas (periodos 2021-2026 y 2026-2031)", URL_SPLEY],
+            "leyes_publicadas": ["Archivo Digital de la Legislación del Perú (ADLP), Congreso de la República: fecha de publicación y expediente de cada ley", URL_ADLP],
+            "mociones_presentadas": [FUENTE_SMOCIONES + " (periodos 2021-2026 y 2026-2031)", URL_SMOCIONES],
+            "proporcion_saludos": [FUENTE_SMOCIONES + " (periodos 2021-2026 y 2026-2031)", URL_SMOCIONES],
+            "interpelaciones_censuras": [FUENTE_SMOCIONES + " (periodos 2021-2026 y 2026-2031)", URL_SMOCIONES],
+        },
+        "notas": [AVISO_BICAMERAL,
+                  "El día de corte de 2026-2031 puede estar incompleto: el periodo 2021-2026 se cuenta hasta el final del día equivalente.",
+                  "Las cifras de 2021-2026 se validaron contra \"Funcionamiento del Congreso 2021-2022\" y los resúmenes estadísticos "
+                  "mensuales del Área de Estadística (tabla de validación en la página Comparación).",
+                  "En 2021-2026 el Congreso empezó a registrar propuestas y mociones el 3 de agosto; las leyes publicadas antes del "
+                  "17 de setiembre de 2021 provienen del Congreso anterior y no se cuentan."],
         "version": 1,
     },
 }

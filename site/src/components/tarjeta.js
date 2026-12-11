@@ -50,7 +50,7 @@ export function tarjeta({
     ${definicion ? html`<p class="definicion">${definicion}</p>` : ""}
     ${items.length > 1 ? leyenda(items) : ""}
     ${grafico ? html`<div class="grafico">${grafico}</div>` : ""}
-    ${nota ? html`<p class="definicion">${nota}</p>` : ""}
+    ${nota ? html`<div class="definicion">${nota}</div>` : ""}
     ${tabla}
     <div class="pie">
       <p>Fuente: ${fuente}. Corte: ${fechaHora(corte)}.

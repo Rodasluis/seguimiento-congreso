@@ -1,12 +1,12 @@
 """Punto de entrada del pipeline.
 
-    uv run python -m pipeline all          descarga + silver + gold (lo que corre la acción diaria)
+    uv run python -m pipeline all          descarga + línea base 2021 + silver + gold (lo que corre la acción diaria)
     uv run python -m pipeline descargar    solo descarga (incremental)
     uv run python -m pipeline silver       reconstruye las tablas silver desde data/raw
     uv run python -m pipeline gold         recalcula los indicadores desde data/silver
     uv run python -m pipeline pdf          Fase 2: PDF a Markdown e índice de búsqueda
     uv run python -m pipeline votaciones   Fase 3: actas de votación (OCR)
-    uv run python -m pipeline historico    Fase 4: línea base 2021-2026 (una sola vez)
+    uv run python -m pipeline historico    Fase 4: línea base 2021-2026 (solo pide lo que falta)
     uv run python -m pipeline test         pruebas (pytest)
 """
 from __future__ import annotations
@@ -105,7 +105,7 @@ def main() -> None:
         "votaciones": [cmd_votaciones],
         "historico": [cmd_historico],
         "test": [cmd_test],
-        "all": [cmd_descargar, cmd_silver, cmd_gold],
+        "all": [cmd_descargar, cmd_historico, cmd_silver, cmd_gold],
     }[args.comando]
     resumen = {}
     for paso in pasos:
