@@ -1,8 +1,60 @@
 {
- "fecha_corte": "2026-12-11T12:27-05:00",
+ "fecha_corte": "2026-12-11T15:38-05:00",
  "definicion": "Calidad de la extracción por método. Bien formadas: proporción de palabras con vocal y sin letras triplicadas. En el léxico: proporción de palabras que aparecen al menos dos veces en los documentos con capa de texto. Son indicadores aproximados del ruido del OCR, no una medida de exactitud.",
  "fuente": "PDF de SMOCIONES y del Archivo Digital de la Legislación; extracción propia con PyMuPDF y Tesseract",
  "datos": [
+  {
+   "id": "01413-2026-2031-CD",
+   "tipo": "mocion",
+   "tipo_documento": "Texto de moción",
+   "codigo": "01413-2026-2031-CD",
+   "camara": "D",
+   "camara_nombre": "Diputados",
+   "numero": 1413,
+   "numero_ley": null,
+   "categoria": "Declaración de interés nacional o necesidad pública",
+   "fecha_presentacion": "2026-12-11",
+   "fecha_publicacion": null,
+   "titulo": "EXHORTAR AL  PODER  EJECUTIVO  A  EVALUAR  LA  PERTINENCIA  Y  VIABILIDAD  TÉCNICA, ECONÓMICA Y PRESUPUESTARIA DE AMPLIAR EL ALCANCE DE LAS MEDIDAS DE LIQUIDEZ, SUBSIDIOS, REPROGRAMACIÓN  DE  CRÉDITOS  Y  PERÍODOS  DE  GRACIA,  EN  BENEFICIO  DE  LOS  PESCADORES ARTESANALES Y PEQUEÑOS AGRICULTORES AFECTADOS POR EL FENÓMENO EL NIÑO 2026-2027 QUE NO HAYAN ACCEDIDO A LOS PROGRAMAS VIGENTES.",
+   "etapa": "Presentada",
+   "url_registro": "https://wb2server.congreso.gob.pe/smociones-portal/#/expediente/D/2026/1413",
+   "url_pdf": "https://api.congreso.gob.pe/smociones-portal-service/seguimiento-adjunto/Mzc2Mzc=/pdf",
+   "metodo": "texto",
+   "paginas": 4,
+   "paginas_ocr": 0,
+   "caracteres": 8115,
+   "propuestas": null,
+   "ruta_md": "content/mociones/01413-2026-2031-CD.md",
+   "palabras": 1278,
+   "proporcion_bien_formadas": 0.9992,
+   "proporcion_en_lexico": 0.993
+  },
+  {
+   "id": "01412-2026-2031-CD",
+   "tipo": "mocion",
+   "tipo_documento": "Texto de moción",
+   "codigo": "01412-2026-2031-CD",
+   "camara": "D",
+   "camara_nombre": "Diputados",
+   "numero": 1412,
+   "numero_ley": null,
+   "categoria": "Declaración de interés nacional o necesidad pública",
+   "fecha_presentacion": "2026-12-11",
+   "fecha_publicacion": null,
+   "titulo": "DECLARAR DE INTERÉS NACIONAL Y NECESIDAD PÚBLICA LA ATENCIÓN PRIORITARIA, INTEGRAL Y TÉCNICAMENTE SUSTENTADA DE LA GRAVE DEFICIENCIA DEL SERVICIO PÚBLICO DE ELECTRICIDAD RECONOCIDA EN LOS SISTEMAS ELÉCTRICOS DE TARAPOTO Y YURIMAGUAS, ASÍ COMO LA EVALUACIÓN DE LOS RIESGOS DE CONTINUIDAD Y SEGURIDAD DEL SUMINISTRO EN LOS DEMÁS SISTEMAS ELÉCTRICOS DEL DEPARTAMENTO DE SAN MARTÍN QUE SE ENCUENTREN VINCULADOS O AFECTADOS POR RESTRICCIONES DE CAPACIDAD DE TRANSMISIÓN, GENERACIÓN O DISTRIBUCIÓN.",
+   "etapa": "Presentada",
+   "url_registro": "https://wb2server.congreso.gob.pe/smociones-portal/#/expediente/D/2026/1412",
+   "url_pdf": "https://api.congreso.gob.pe/smociones-portal-service/seguimiento-adjunto/Mzc2MzE=/pdf",
+   "metodo": "texto",
+   "paginas": 6,
+   "paginas_ocr": 0,
+   "caracteres": 15675,
+   "propuestas": null,
+   "ruta_md": "content/mociones/01412-2026-2031-CD.md",
+   "palabras": 2350,
+   "proporcion_bien_formadas": 0.9894,
+   "proporcion_en_lexico": 0.9838
+  },
   {
    "id": "01393-2026-2031-CD",
    "tipo": "mocion",
@@ -53,7 +105,7 @@
    "ruta_md": "content/mociones/01391-2026-2031-CD.md",
    "palabras": 2820,
    "proporcion_bien_formadas": 0.9879,
-   "proporcion_en_lexico": 0.8968
+   "proporcion_en_lexico": 0.8965
   },
   {
    "id": "01387-2026-2031-CD",
@@ -131,7 +183,7 @@
    "ruta_md": "content/mociones/01350-2026-2031-CD.md",
    "palabras": 996,
    "proporcion_bien_formadas": 0.9869,
-   "proporcion_en_lexico": 0.9488
+   "proporcion_en_lexico": 0.9498
   },
   {
    "id": "01338-2026-2031-CD",
@@ -209,7 +261,7 @@
    "ruta_md": "content/mociones/01329-2026-2031-CD.md",
    "palabras": 1125,
    "proporcion_bien_formadas": 1.0,
-   "proporcion_en_lexico": 0.9787
+   "proporcion_en_lexico": 0.9796
   },
   {
    "id": "01316-2026-2031-CD",
@@ -235,7 +287,7 @@
    "ruta_md": "content/mociones/01316-2026-2031-CD.md",
    "palabras": 1743,
    "proporcion_bien_formadas": 0.9948,
-   "proporcion_en_lexico": 0.9369
+   "proporcion_en_lexico": 0.938
   },
   {
    "id": "01307-2026-2031-CD",
@@ -261,7 +313,7 @@
    "ruta_md": "content/mociones/01307-2026-2031-CD.md",
    "palabras": 1513,
    "proporcion_bien_formadas": 0.9967,
-   "proporcion_en_lexico": 0.9524
+   "proporcion_en_lexico": 0.9518
   },
   {
    "id": "01266-2026-2031-CD",
@@ -287,7 +339,7 @@
    "ruta_md": "content/mociones/01266-2026-2031-CD.md",
    "palabras": 3314,
    "proporcion_bien_formadas": 0.9768,
-   "proporcion_en_lexico": 0.8633
+   "proporcion_en_lexico": 0.8639
   },
   {
    "id": "01259-2026-2031-CD",
@@ -313,7 +365,7 @@
    "ruta_md": "content/mociones/01259-2026-2031-CD.md",
    "palabras": 9316,
    "proporcion_bien_formadas": 0.9955,
-   "proporcion_en_lexico": 0.9297
+   "proporcion_en_lexico": 0.9329
   },
   {
    "id": "01247-2026-2031-CD",
@@ -339,7 +391,7 @@
    "ruta_md": "content/mociones/01247-2026-2031-CD.md",
    "palabras": 2564,
    "proporcion_bien_formadas": 0.9797,
-   "proporcion_en_lexico": 0.9333
+   "proporcion_en_lexico": 0.9337
   },
   {
    "id": "01246-2026-2031-CD",
@@ -365,7 +417,7 @@
    "ruta_md": "content/mociones/01246-2026-2031-CD.md",
    "palabras": 15637,
    "proporcion_bien_formadas": 0.9895,
-   "proporcion_en_lexico": 0.8729
+   "proporcion_en_lexico": 0.8724
   },
   {
    "id": "01245-2026-2031-CD",
@@ -391,7 +443,7 @@
    "ruta_md": "content/mociones/01245-2026-2031-CD.md",
    "palabras": 3003,
    "proporcion_bien_formadas": 0.9757,
-   "proporcion_en_lexico": 0.9261
+   "proporcion_en_lexico": 0.9271
   },
   {
    "id": "01240-2026-2031-CD",
@@ -417,7 +469,7 @@
    "ruta_md": "content/mociones/01240-2026-2031-CD.md",
    "palabras": 921,
    "proporcion_bien_formadas": 0.9837,
-   "proporcion_en_lexico": 0.9066
+   "proporcion_en_lexico": 0.9055
   },
   {
    "id": "01239-2026-2031-CD",
@@ -495,7 +547,7 @@
    "ruta_md": "content/mociones/01237-2026-2031-CD.md",
    "palabras": 739,
    "proporcion_bien_formadas": 0.9959,
-   "proporcion_en_lexico": 0.9892
+   "proporcion_en_lexico": 0.9905
   },
   {
    "id": "01216-2026-2031-CD",
@@ -521,7 +573,7 @@
    "ruta_md": "content/mociones/01216-2026-2031-CD.md",
    "palabras": 899,
    "proporcion_bien_formadas": 0.9956,
-   "proporcion_en_lexico": 0.9811
+   "proporcion_en_lexico": 0.9822
   },
   {
    "id": "01212-2026-2031-CD",
@@ -599,7 +651,7 @@
    "ruta_md": "content/mociones/01209-2026-2031-CD.md",
    "palabras": 7487,
    "proporcion_bien_formadas": 0.9728,
-   "proporcion_en_lexico": 0.9728
+   "proporcion_en_lexico": 0.9729
   },
   {
    "id": "01202-2026-2031-CD",
@@ -623,8 +675,8 @@
    "caracteres": 10014,
    "propuestas": null,
    "ruta_md": "content/mociones/01202-2026-2031-CD.md",
-   "palabras": 1508,
-   "proporcion_bien_formadas": 0.9947,
+   "palabras": 1492,
+   "proporcion_bien_formadas": 1.0,
    "proporcion_en_lexico": 0.992
   },
   {
@@ -701,8 +753,8 @@
    "caracteres": 7990,
    "propuestas": null,
    "ruta_md": "content/mociones/01134-2026-2031-CD.md",
-   "palabras": 1208,
-   "proporcion_bien_formadas": 0.9901,
+   "palabras": 1204,
+   "proporcion_bien_formadas": 0.9917,
    "proporcion_en_lexico": 0.9892
   },
   {
@@ -755,7 +807,7 @@
    "ruta_md": "content/mociones/01125-2026-2031-CD.md",
    "palabras": 4429,
    "proporcion_bien_formadas": 0.9813,
-   "proporcion_en_lexico": 0.9022
+   "proporcion_en_lexico": 0.9029
   },
   {
    "id": "01111-2026-2031-CD",
@@ -859,7 +911,7 @@
    "ruta_md": "content/mociones/01070-2026-2031-CD.md",
    "palabras": 3077,
    "proporcion_bien_formadas": 0.9834,
-   "proporcion_en_lexico": 0.8885
+   "proporcion_en_lexico": 0.8882
   },
   {
    "id": "01042-2026-2031-CD",
@@ -885,7 +937,7 @@
    "ruta_md": "content/mociones/01042-2026-2031-CD.md",
    "palabras": 1943,
    "proporcion_bien_formadas": 0.9768,
-   "proporcion_en_lexico": 0.9629
+   "proporcion_en_lexico": 0.9635
   },
   {
    "id": "00995-2026-2031-CD",
@@ -911,7 +963,7 @@
    "ruta_md": "content/mociones/00995-2026-2031-CD.md",
    "palabras": 985,
    "proporcion_bien_formadas": 0.9959,
-   "proporcion_en_lexico": 0.9787
+   "proporcion_en_lexico": 0.9797
   },
   {
    "id": "00981-2026-2031-CD",
@@ -935,9 +987,9 @@
    "caracteres": 25961,
    "propuestas": null,
    "ruta_md": "content/mociones/00981-2026-2031-CD.md",
-   "palabras": 4128,
-   "proporcion_bien_formadas": 0.9823,
-   "proporcion_en_lexico": 0.9268
+   "palabras": 4104,
+   "proporcion_bien_formadas": 0.9851,
+   "proporcion_en_lexico": 0.9264
   },
   {
    "id": "00980-2026-2031-CD",
@@ -1015,7 +1067,7 @@
    "ruta_md": "content/mociones/00948-2026-2031-CD.md",
    "palabras": 1336,
    "proporcion_bien_formadas": 0.9813,
-   "proporcion_en_lexico": 0.9903
+   "proporcion_en_lexico": 0.991
   },
   {
    "id": "00946-2026-2031-CD",
@@ -1143,9 +1195,9 @@
    "caracteres": 5522,
    "propuestas": null,
    "ruta_md": "content/mociones/00938-2026-2031-CD.md",
-   "palabras": 855,
-   "proporcion_bien_formadas": 0.9918,
-   "proporcion_en_lexico": 0.9766
+   "palabras": 851,
+   "proporcion_bien_formadas": 0.9941,
+   "proporcion_en_lexico": 0.9765
   },
   {
    "id": "00937-2026-2031-CD",
@@ -1353,7 +1405,7 @@
    "ruta_md": "content/mociones/00899-2026-2031-CD.md",
    "palabras": 2846,
    "proporcion_bien_formadas": 0.9947,
-   "proporcion_en_lexico": 0.9842
+   "proporcion_en_lexico": 0.9845
   },
   {
    "id": "00856-2026-2031-CD",
@@ -1533,9 +1585,9 @@
    "caracteres": 4610,
    "propuestas": null,
    "ruta_md": "content/mociones/00792-2026-2031-CD.md",
-   "palabras": 786,
-   "proporcion_bien_formadas": 0.9847,
-   "proporcion_en_lexico": 0.9873
+   "palabras": 770,
+   "proporcion_bien_formadas": 0.9948,
+   "proporcion_en_lexico": 0.987
   },
   {
    "id": "00767-2026-2031-CD",
@@ -1561,7 +1613,7 @@
    "ruta_md": "content/mociones/00767-2026-2031-CD.md",
    "palabras": 3323,
    "proporcion_bien_formadas": 0.9949,
-   "proporcion_en_lexico": 0.9804
+   "proporcion_en_lexico": 0.9807
   },
   {
    "id": "00765-2026-2031-CD",
@@ -1587,7 +1639,7 @@
    "ruta_md": "content/mociones/00765-2026-2031-CD.md",
    "palabras": 2672,
    "proporcion_bien_formadas": 0.9753,
-   "proporcion_en_lexico": 0.9794
+   "proporcion_en_lexico": 0.9798
   },
   {
    "id": "00755-2026-2031-CD",
@@ -1613,7 +1665,7 @@
    "ruta_md": "content/mociones/00755-2026-2031-CD.md",
    "palabras": 1555,
    "proporcion_bien_formadas": 0.9897,
-   "proporcion_en_lexico": 0.872
+   "proporcion_en_lexico": 0.8707
   },
   {
    "id": "00754-2026-2031-CD",
@@ -1665,7 +1717,7 @@
    "ruta_md": "content/mociones/00749-2026-2031-CD.md",
    "palabras": 1081,
    "proporcion_bien_formadas": 0.9935,
-   "proporcion_en_lexico": 0.9297
+   "proporcion_en_lexico": 0.9288
   },
   {
    "id": "00747-2026-2031-CD",
@@ -1691,7 +1743,7 @@
    "ruta_md": "content/mociones/00747-2026-2031-CD.md",
    "palabras": 916,
    "proporcion_bien_formadas": 0.9836,
-   "proporcion_en_lexico": 0.8854
+   "proporcion_en_lexico": 0.8843
   },
   {
    "id": "00745-2026-2031-CD",
@@ -1717,7 +1769,7 @@
    "ruta_md": "content/mociones/00745-2026-2031-CD.md",
    "palabras": 1287,
    "proporcion_bien_formadas": 0.9907,
-   "proporcion_en_lexico": 0.9207
+   "proporcion_en_lexico": 0.9192
   },
   {
    "id": "00707-2026-2031-CD",
@@ -1897,9 +1949,9 @@
    "caracteres": 8064,
    "propuestas": null,
    "ruta_md": "content/mociones/00682-2026-2031-CD.md",
-   "palabras": 1268,
-   "proporcion_bien_formadas": 0.9653,
-   "proporcion_en_lexico": 0.9953
+   "palabras": 1188,
+   "proporcion_bien_formadas": 0.9966,
+   "proporcion_en_lexico": 0.9958
   },
   {
    "id": "00677-2026-2031-CD",
@@ -1977,7 +2029,7 @@
    "ruta_md": "content/mociones/00673-2026-2031-CD.md",
    "palabras": 1911,
    "proporcion_bien_formadas": 0.9859,
-   "proporcion_en_lexico": 0.9801
+   "proporcion_en_lexico": 0.9806
   },
   {
    "id": "00671-2026-2031-CD",
@@ -2029,7 +2081,7 @@
    "ruta_md": "content/mociones/00652-2026-2031-CD.md",
    "palabras": 2022,
    "proporcion_bien_formadas": 0.9946,
-   "proporcion_en_lexico": 0.9159
+   "proporcion_en_lexico": 0.9164
   },
   {
    "id": "00645-2026-2031-CD",
@@ -2237,7 +2289,7 @@
    "ruta_md": "content/mociones/00610-2026-2031-CD.md",
    "palabras": 1205,
    "proporcion_bien_formadas": 0.9834,
-   "proporcion_en_lexico": 0.9278
+   "proporcion_en_lexico": 0.927
   },
   {
    "id": "00605-2026-2031-CD",
@@ -2289,7 +2341,7 @@
    "ruta_md": "content/mociones/00603-2026-2031-CD.md",
    "palabras": 1347,
    "proporcion_bien_formadas": 0.9859,
-   "proporcion_en_lexico": 0.9443
+   "proporcion_en_lexico": 0.9451
   },
   {
    "id": "00601-2026-2031-CD",
@@ -2313,9 +2365,9 @@
    "caracteres": 31731,
    "propuestas": null,
    "ruta_md": "content/mociones/00601-2026-2031-CD.md",
-   "palabras": 4999,
-   "proporcion_bien_formadas": 0.9814,
-   "proporcion_en_lexico": 0.9838
+   "palabras": 4915,
+   "proporcion_bien_formadas": 0.9896,
+   "proporcion_en_lexico": 0.9835
   },
   {
    "id": "00600-2026-2031-CD",
@@ -2341,7 +2393,7 @@
    "ruta_md": "content/mociones/00600-2026-2031-CD.md",
    "palabras": 883,
    "proporcion_bien_formadas": 0.9966,
-   "proporcion_en_lexico": 0.9456
+   "proporcion_en_lexico": 0.9468
   },
   {
    "id": "00595-2026-2031-CD",
@@ -2365,9 +2417,9 @@
    "caracteres": 4264,
    "propuestas": null,
    "ruta_md": "content/mociones/00595-2026-2031-CD.md",
-   "palabras": 652,
-   "proporcion_bien_formadas": 0.9939,
-   "proporcion_en_lexico": 0.9831
+   "palabras": 644,
+   "proporcion_bien_formadas": 1.0,
+   "proporcion_en_lexico": 0.9829
   },
   {
    "id": "00523-2026-2031-CD",
@@ -2445,7 +2497,7 @@
    "ruta_md": "content/mociones/00511-2026-2031-CD.md",
    "palabras": 1666,
    "proporcion_bien_formadas": 0.9832,
-   "proporcion_en_lexico": 0.9628
+   "proporcion_en_lexico": 0.9634
   },
   {
    "id": "00483-2026-2031-CD",
@@ -2523,7 +2575,7 @@
    "ruta_md": "content/mociones/00475-2026-2031-CD.md",
    "palabras": 11655,
    "proporcion_bien_formadas": 0.9857,
-   "proporcion_en_lexico": 0.8484
+   "proporcion_en_lexico": 0.8456
   },
   {
    "id": "00470-2026-2031-CD",
@@ -2547,9 +2599,9 @@
    "caracteres": 9211,
    "propuestas": null,
    "ruta_md": "content/mociones/00470-2026-2031-CD.md",
-   "palabras": 1416,
-   "proporcion_bien_formadas": 0.9541,
-   "proporcion_en_lexico": 0.9852
+   "palabras": 1304,
+   "proporcion_bien_formadas": 0.9931,
+   "proporcion_en_lexico": 0.9839
   },
   {
    "id": "00463-2026-2031-CD",
@@ -2575,7 +2627,7 @@
    "ruta_md": "content/mociones/00463-2026-2031-CD.md",
    "palabras": 3619,
    "proporcion_bien_formadas": 0.9876,
-   "proporcion_en_lexico": 0.9453
+   "proporcion_en_lexico": 0.945
   },
   {
    "id": "00462-2026-2031-CD",
@@ -2601,7 +2653,7 @@
    "ruta_md": "content/mociones/00462-2026-2031-CD.md",
    "palabras": 1612,
    "proporcion_bien_formadas": 0.9994,
-   "proporcion_en_lexico": 0.9926
+   "proporcion_en_lexico": 0.9932
   },
   {
    "id": "00458-2026-2031-CD",
@@ -2651,9 +2703,9 @@
    "caracteres": 23638,
    "propuestas": null,
    "ruta_md": "content/mociones/00455-2026-2031-CD.md",
-   "palabras": 3716,
-   "proporcion_bien_formadas": 0.9731,
-   "proporcion_en_lexico": 0.9691
+   "palabras": 3712,
+   "proporcion_bien_formadas": 0.9736,
+   "proporcion_en_lexico": 0.9696
   },
   {
    "id": "00445-2026-2031-CD",
@@ -2679,7 +2731,7 @@
    "ruta_md": "content/mociones/00445-2026-2031-CD.md",
    "palabras": 5152,
    "proporcion_bien_formadas": 0.9851,
-   "proporcion_en_lexico": 0.9064
+   "proporcion_en_lexico": 0.9074
   },
   {
    "id": "00444-2026-2031-CD",
@@ -2731,7 +2783,7 @@
    "ruta_md": "content/mociones/00441-2026-2031-CD.md",
    "palabras": 2008,
    "proporcion_bien_formadas": 0.9915,
-   "proporcion_en_lexico": 0.9686
+   "proporcion_en_lexico": 0.9691
   },
   {
    "id": "00424-2026-2031-CD",
@@ -2757,7 +2809,7 @@
    "ruta_md": "content/mociones/00424-2026-2031-CD.md",
    "palabras": 8795,
    "proporcion_bien_formadas": 0.9958,
-   "proporcion_en_lexico": 0.8996
+   "proporcion_en_lexico": 0.901
   },
   {
    "id": "00415-2026-2031-CD",
@@ -2809,7 +2861,7 @@
    "ruta_md": "content/mociones/00410-2026-2031-CD.md",
    "palabras": 2407,
    "proporcion_bien_formadas": 0.9796,
-   "proporcion_en_lexico": 0.9169
+   "proporcion_en_lexico": 0.9165
   },
   {
    "id": "00363-2026-2031-CD",
@@ -2861,7 +2913,7 @@
    "ruta_md": "content/mociones/00362-2026-2031-CD.md",
    "palabras": 1084,
    "proporcion_bien_formadas": 0.988,
-   "proporcion_en_lexico": 0.9862
+   "proporcion_en_lexico": 0.9871
   },
   {
    "id": "00353-2026-2031-CD",
@@ -2913,7 +2965,7 @@
    "ruta_md": "content/mociones/00351-2026-2031-CD.md",
    "palabras": 1732,
    "proporcion_bien_formadas": 0.9936,
-   "proporcion_en_lexico": 0.9769
+   "proporcion_en_lexico": 0.9775
   },
   {
    "id": "00350-2026-2031-CD",
@@ -2939,7 +2991,7 @@
    "ruta_md": "content/mociones/00350-2026-2031-CD.md",
    "palabras": 1926,
    "proporcion_bien_formadas": 0.9958,
-   "proporcion_en_lexico": 0.9273
+   "proporcion_en_lexico": 0.9278
   },
   {
    "id": "00340-2026-2031-CD",
@@ -2991,7 +3043,7 @@
    "ruta_md": "content/mociones/00336-2026-2031-CD.md",
    "palabras": 1219,
    "proporcion_bien_formadas": 0.9992,
-   "proporcion_en_lexico": 0.9811
+   "proporcion_en_lexico": 0.982
   },
   {
    "id": "00332-2026-2031-CD",
@@ -3095,7 +3147,7 @@
    "ruta_md": "content/mociones/00307-2026-2031-CD.md",
    "palabras": 2920,
    "proporcion_bien_formadas": 0.9914,
-   "proporcion_en_lexico": 0.9082
+   "proporcion_en_lexico": 0.9072
   },
   {
    "id": "00286-2026-2031-CD",
@@ -3173,7 +3225,7 @@
    "ruta_md": "content/mociones/00262-2026-2031-CD.md",
    "palabras": 2465,
    "proporcion_bien_formadas": 0.9789,
-   "proporcion_en_lexico": 0.972
+   "proporcion_en_lexico": 0.9724
   },
   {
    "id": "00261-2026-2031-CD",
@@ -3199,7 +3251,7 @@
    "ruta_md": "content/mociones/00261-2026-2031-CD.md",
    "palabras": 2621,
    "proporcion_bien_formadas": 0.9836,
-   "proporcion_en_lexico": 0.9126
+   "proporcion_en_lexico": 0.9111
   },
   {
    "id": "00259-2026-2031-CD",
@@ -3225,7 +3277,7 @@
    "ruta_md": "content/mociones/00259-2026-2031-CD.md",
    "palabras": 1566,
    "proporcion_bien_formadas": 0.9853,
-   "proporcion_en_lexico": 0.9361
+   "proporcion_en_lexico": 0.9368
   },
   {
    "id": "00257-2026-2031-CD",
@@ -3251,7 +3303,7 @@
    "ruta_md": "content/mociones/00257-2026-2031-CD.md",
    "palabras": 2667,
    "proporcion_bien_formadas": 0.9963,
-   "proporcion_en_lexico": 0.9156
+   "proporcion_en_lexico": 0.9175
   },
   {
    "id": "00256-2026-2031-CD",
@@ -3277,7 +3329,7 @@
    "ruta_md": "content/mociones/00256-2026-2031-CD.md",
    "palabras": 3175,
    "proporcion_bien_formadas": 0.9883,
-   "proporcion_en_lexico": 0.8819
+   "proporcion_en_lexico": 0.8797
   },
   {
    "id": "00244-2026-2031-CD",
@@ -3381,7 +3433,7 @@
    "ruta_md": "content/mociones/00221-2026-2031-CD.md",
    "palabras": 2239,
    "proporcion_bien_formadas": 0.9929,
-   "proporcion_en_lexico": 0.916
+   "proporcion_en_lexico": 0.9156
   },
   {
    "id": "00219-2026-2031-CD",
@@ -3407,7 +3459,7 @@
    "ruta_md": "content/mociones/00219-2026-2031-CD.md",
    "palabras": 1845,
    "proporcion_bien_formadas": 0.9724,
-   "proporcion_en_lexico": 0.8602
+   "proporcion_en_lexico": 0.8596
   },
   {
    "id": "00217-2026-2031-CD",
@@ -3511,7 +3563,7 @@
    "ruta_md": "content/mociones/00155-2026-2031-CD.md",
    "palabras": 3519,
    "proporcion_bien_formadas": 0.994,
-   "proporcion_en_lexico": 0.946
+   "proporcion_en_lexico": 0.9466
   },
   {
    "id": "00149-2026-2031-CD",
@@ -3641,7 +3693,7 @@
    "ruta_md": "content/mociones/00125-2026-2031-CD.md",
    "palabras": 1511,
    "proporcion_bien_formadas": 0.9921,
-   "proporcion_en_lexico": 0.9504
+   "proporcion_en_lexico": 0.951
   },
   {
    "id": "00124-2026-2031-CD",
@@ -3667,7 +3719,7 @@
    "ruta_md": "content/mociones/00124-2026-2031-CD.md",
    "palabras": 953,
    "proporcion_bien_formadas": 0.9675,
-   "proporcion_en_lexico": 0.851
+   "proporcion_en_lexico": 0.8499
   },
   {
    "id": "00119-2026-2031-CD",
@@ -3719,7 +3771,7 @@
    "ruta_md": "content/mociones/00115-2026-2031-CD.md",
    "palabras": 2878,
    "proporcion_bien_formadas": 0.9917,
-   "proporcion_en_lexico": 0.9229
+   "proporcion_en_lexico": 0.9225
   },
   {
    "id": "00091-2026-2031-CD",
@@ -3745,7 +3797,7 @@
    "ruta_md": "content/mociones/00091-2026-2031-CD.md",
    "palabras": 1859,
    "proporcion_bien_formadas": 0.9828,
-   "proporcion_en_lexico": 0.9053
+   "proporcion_en_lexico": 0.9048
   },
   {
    "id": "00090-2026-2031-CD",
@@ -3823,7 +3875,7 @@
    "ruta_md": "content/mociones/00086-2026-2031-CD.md",
    "palabras": 2490,
    "proporcion_bien_formadas": 0.9876,
-   "proporcion_en_lexico": 0.9181
+   "proporcion_en_lexico": 0.9161
   },
   {
    "id": "00085-2026-2031-CD",
@@ -3901,7 +3953,7 @@
    "ruta_md": "content/mociones/00075-2026-2031-CD.md",
    "palabras": 1783,
    "proporcion_bien_formadas": 0.9882,
-   "proporcion_en_lexico": 0.9265
+   "proporcion_en_lexico": 0.9271
   },
   {
    "id": "00057-2026-2031-CD",
@@ -3927,7 +3979,7 @@
    "ruta_md": "content/mociones/00057-2026-2031-CD.md",
    "palabras": 3456,
    "proporcion_bien_formadas": 0.991,
-   "proporcion_en_lexico": 0.919
+   "proporcion_en_lexico": 0.9193
   },
   {
    "id": "00051-2026-2031-CD",
@@ -3979,7 +4031,7 @@
    "ruta_md": "content/mociones/00050-2026-2031-CD.md",
    "palabras": 5634,
    "proporcion_bien_formadas": 0.9982,
-   "proporcion_en_lexico": 0.9219
+   "proporcion_en_lexico": 0.9226
   },
   {
    "id": "00046-2026-2031-CD",
@@ -4005,7 +4057,7 @@
    "ruta_md": "content/mociones/00046-2026-2031-CD.md",
    "palabras": 3932,
    "proporcion_bien_formadas": 0.9949,
-   "proporcion_en_lexico": 0.955
+   "proporcion_en_lexico": 0.9552
   },
   {
    "id": "00040-2026-2031-CD",
@@ -4057,7 +4109,7 @@
    "ruta_md": "content/mociones/00038-2026-2031-CD.md",
    "palabras": 913,
    "proporcion_bien_formadas": 0.9836,
-   "proporcion_en_lexico": 0.9255
+   "proporcion_en_lexico": 0.9244
   },
   {
    "id": "00036-2026-2031-CD",
@@ -4135,7 +4187,7 @@
    "ruta_md": "content/mociones/00015-2026-2031-CD.md",
    "palabras": 2019,
    "proporcion_bien_formadas": 0.997,
-   "proporcion_en_lexico": 0.9178
+   "proporcion_en_lexico": 0.9183
   },
   {
    "id": "00291-2026-2031-S",
@@ -4213,7 +4265,7 @@
    "ruta_md": "content/mociones/00234-2026-2031-S.md",
    "palabras": 4217,
    "proporcion_bien_formadas": 0.9912,
-   "proporcion_en_lexico": 0.9694
+   "proporcion_en_lexico": 0.9696
   },
   {
    "id": "00186-2026-2031-S",
@@ -4419,9 +4471,9 @@
    "caracteres": 18011,
    "propuestas": null,
    "ruta_md": "content/mociones/00074-2026-2031-S.md",
-   "palabras": 2684,
-   "proporcion_bien_formadas": 0.9683,
-   "proporcion_en_lexico": 0.9758
+   "palabras": 2668,
+   "proporcion_bien_formadas": 0.9711,
+   "proporcion_en_lexico": 0.9756
   },
   {
    "id": "00072-2026-2031-S",
@@ -4603,7 +4655,7 @@
    "ruta_md": "content/mociones/00036-2026-2031-S.md",
    "palabras": 6941,
    "proporcion_bien_formadas": 0.9991,
-   "proporcion_en_lexico": 0.9721
+   "proporcion_en_lexico": 0.9722
   },
   {
    "id": "00035-2026-2031-S",
@@ -4627,9 +4679,9 @@
    "caracteres": 31401,
    "propuestas": null,
    "ruta_md": "content/mociones/00035-2026-2031-S.md",
-   "palabras": 4614,
-   "proporcion_bien_formadas": 0.9967,
-   "proporcion_en_lexico": 0.9688
+   "palabras": 4610,
+   "proporcion_bien_formadas": 0.9972,
+   "proporcion_en_lexico": 0.9692
   },
   {
    "id": "00033-2026-2031-S",
@@ -4707,7 +4759,7 @@
    "ruta_md": "content/mociones/00031-2026-2031-S.md",
    "palabras": 1500,
    "proporcion_bien_formadas": 0.9887,
-   "proporcion_en_lexico": 0.922
+   "proporcion_en_lexico": 0.9227
   },
   {
    "id": "00022-2026-2031-S",
@@ -4733,7 +4785,7 @@
    "ruta_md": "content/mociones/00022-2026-2031-S.md",
    "palabras": 1131,
    "proporcion_bien_formadas": 0.9973,
-   "proporcion_en_lexico": 0.931
+   "proporcion_en_lexico": 0.9319
   },
   {
    "id": "00019-2026-2031-S",
@@ -4785,7 +4837,7 @@
    "ruta_md": "content/mociones/00018-2026-2031-S.md",
    "palabras": 1381,
    "proporcion_bien_formadas": 0.9978,
-   "proporcion_en_lexico": 0.9522
+   "proporcion_en_lexico": 0.9529
   },
   {
    "id": "00016-2026-2031-S",
@@ -4941,9 +4993,9 @@
     "00013-2026-2031-S"
    ],
    "ruta_md": "content/leyes/ley-32743.md",
-   "palabras": 5141,
-   "proporcion_bien_formadas": 0.9963,
-   "proporcion_en_lexico": 0.9712
+   "palabras": 5137,
+   "proporcion_bien_formadas": 0.9967,
+   "proporcion_en_lexico": 0.9716
   },
   {
    "id": "ley-32744",
@@ -4969,8 +5021,8 @@
     "00005-2026-2031-CR"
    ],
    "ruta_md": "content/leyes/ley-32744.md",
-   "palabras": 4451,
-   "proporcion_bien_formadas": 0.9962,
+   "palabras": 4447,
+   "proporcion_bien_formadas": 0.9966,
    "proporcion_en_lexico": 0.9903
   },
   {
@@ -4997,9 +5049,9 @@
     "00001-2026-2031-CR"
    ],
    "ruta_md": "content/leyes/ley-32746.md",
-   "palabras": 1746,
-   "proporcion_bien_formadas": 0.9943,
-   "proporcion_en_lexico": 0.9811
+   "palabras": 1738,
+   "proporcion_bien_formadas": 0.9965,
+   "proporcion_en_lexico": 0.9816
   },
   {
    "id": "ley-32749",
@@ -5025,9 +5077,9 @@
     "00025-2026-2031-S"
    ],
    "ruta_md": "content/leyes/ley-32749.md",
-   "palabras": 2229,
-   "proporcion_bien_formadas": 0.9906,
-   "proporcion_en_lexico": 0.9358
+   "palabras": 2217,
+   "proporcion_bien_formadas": 0.9932,
+   "proporcion_en_lexico": 0.9359
   },
   {
    "id": "ley-32750",
@@ -5053,8 +5105,8 @@
     "00002-2026-2031-CR"
    ],
    "ruta_md": "content/leyes/ley-32750.md",
-   "palabras": 70219,
-   "proporcion_bien_formadas": 0.9921,
+   "palabras": 69531,
+   "proporcion_bien_formadas": 0.9969,
    "proporcion_en_lexico": 1.0
   },
   {
@@ -5081,8 +5133,8 @@
     "00003-2026-2031-CR"
    ],
    "ruta_md": "content/leyes/ley-32751.md",
-   "palabras": 70219,
-   "proporcion_bien_formadas": 0.9921,
+   "palabras": 69531,
+   "proporcion_bien_formadas": 0.9969,
    "proporcion_en_lexico": 1.0
   },
   {
@@ -5109,8 +5161,8 @@
     "00004-2026-2031-CR"
    ],
    "ruta_md": "content/leyes/ley-32752.md",
-   "palabras": 70219,
-   "proporcion_bien_formadas": 0.9921,
+   "palabras": 69531,
+   "proporcion_bien_formadas": 0.9969,
    "proporcion_en_lexico": 1.0
   },
   {
@@ -5137,8 +5189,8 @@
     "00028-2026-2031-S"
    ],
    "ruta_md": "content/leyes/ley-32753.md",
-   "palabras": 2410,
-   "proporcion_bien_formadas": 0.9967,
+   "palabras": 2402,
+   "proporcion_bien_formadas": 0.9983,
    "proporcion_en_lexico": 0.9892
   },
   {
@@ -5165,8 +5217,8 @@
     "00018-2026-2031-S"
    ],
    "ruta_md": "content/leyes/ley-32754.md",
-   "palabras": 682,
-   "proporcion_bien_formadas": 0.9941,
+   "palabras": 678,
+   "proporcion_bien_formadas": 0.9971,
    "proporcion_en_lexico": 1.0
   },
   {
@@ -5193,9 +5245,9 @@
     "00026-2026-2031-S"
    ],
    "ruta_md": "content/leyes/ley-32755.md",
-   "palabras": 685,
-   "proporcion_bien_formadas": 0.9898,
-   "proporcion_en_lexico": 0.9912
+   "palabras": 673,
+   "proporcion_bien_formadas": 0.9985,
+   "proporcion_en_lexico": 0.9926
   }
  ]
 }

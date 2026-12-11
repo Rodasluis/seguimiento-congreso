@@ -1,16 +1,16 @@
 {
- "fecha_corte": "2026-12-11T12:27-05:00",
+ "fecha_corte": "2026-12-11T15:38-05:00",
  "definicion": "Calidad de la extracción por método. Bien formadas: proporción de palabras con vocal y sin letras triplicadas. En el léxico: proporción de palabras que aparecen al menos dos veces en los documentos con capa de texto. Son indicadores aproximados del ruido del OCR, no una medida de exactitud.",
  "fuente": "PDF de SMOCIONES y del Archivo Digital de la Legislación; extracción propia con PyMuPDF y Tesseract",
  "datos": [
   {
    "metodo": "texto",
-   "documentos": 126,
-   "paginas": 896,
+   "documentos": 128,
+   "paginas": 906,
    "paginas_ocr": 0,
    "mediana_caracteres_por_pagina": 2198.5,
-   "mediana_bien_formadas": 0.9941,
-   "mediana_en_lexico": 0.98525
+   "mediana_bien_formadas": 0.9948,
+   "mediana_en_lexico": 0.98515
   },
   {
    "metodo": "mixto",
@@ -19,7 +19,7 @@
    "paginas_ocr": 1,
    "mediana_caracteres_por_pagina": 1193.6,
    "mediana_bien_formadas": 0.9851,
-   "mediana_en_lexico": 0.9064
+   "mediana_en_lexico": 0.9074
   },
   {
    "metodo": "ocr",
@@ -28,7 +28,7 @@
    "paginas_ocr": 525,
    "mediana_caracteres_por_pagina": 2110.1,
    "mediana_bien_formadas": 0.9891,
-   "mediana_en_lexico": 0.9213
+   "mediana_en_lexico": 0.9209
   }
  ]
 }
