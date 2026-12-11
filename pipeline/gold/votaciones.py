@@ -12,6 +12,7 @@ import re
 import pandas as pd
 
 from .. import config
+from . import umbrales
 from .indicadores import _escribir, _leer, _meta, _registros
 
 log = logging.getLogger("pipeline.gold")
@@ -68,15 +69,26 @@ def todo() -> dict[str, int]:
     w["bancada_id"] = w["bancada_acta"].map(abrev_a_id)
 
     # ---- C1: votaciones ------------------------------------------------------------
+    m = _leer("mociones")
+    cat_de = dict(zip(m["codigo"], m["categoria"]))
+    tipo_de = dict(zip(m["codigo"], m["tipo_portal"]))
     vot = v[v["tipo"] == "Votación"].sort_values(["fecha", "hora"])
     asis = v[v["tipo"] == "Asistencia"].sort_values(["fecha", "hora"])
     filas, por_b = [], []
     for r in vot.itertuples():
         g = w[w["votacion_id"] == r.votacion_id]
+        conteo = _conteo(g)
+        tipo_asunto = _tipo_asunto(r.asunto)
+        clave = umbrales.para_votacion(tipo_asunto, {cat_de.get(c) for c in r.mociones}, {tipo_de.get(c) or "" for c in r.mociones})
+        umbral = None
+        if clave:
+            umbral = umbrales.aplicar(clave, r.camara, licencias=conteo["licencias"], suspendidos=conteo["suspendidos"])
+            umbral["alcanza"] = conteo["a_favor"] >= umbral["requeridos"]
         filas.append({
             "votacion_id": r.votacion_id, "camara": r.camara, "fecha": r.fecha, "hora": r.hora,
-            "tipo_asunto": _tipo_asunto(r.asunto), "asunto": r.asunto, "mociones": list(r.mociones),
-            **_conteo(g), "metodo": r.metodo, "url_pdf": r.url_pdf, "adjunto_ids": list(r.adjunto_ids),
+            "tipo_asunto": tipo_asunto, "asunto": r.asunto, "mociones": list(r.mociones),
+            **conteo, "habiles": umbrales.habiles(r.camara, conteo["licencias"], conteo["suspendidos"]), "umbral": umbral,
+            "metodo": r.metodo, "url_pdf": r.url_pdf, "adjunto_ids": list(r.adjunto_ids),
             "control": ("cuadro de totales y cuadro por bancada" if r.cuadro_resumen_leido and r.cuadro_grupos_leido
                         else "cuadro por bancada" if r.cuadro_grupos_leido else "cuadro de totales"),
         })
@@ -88,10 +100,13 @@ def todo() -> dict[str, int]:
     for r in asis.itertuples():
         g = w[w["votacion_id"] == r.votacion_id]
         c = g["codigo"].value_counts()
+        lic, sus = int(sum(c.get(k, 0) for k in LICENCIAS)), int(c.get("SUS", 0))
+        hab = umbrales.habiles(r.camara, lic, sus)
         pasadas.append({
             "votacion_id": r.votacion_id, "camara": r.camara, "fecha": r.fecha, "hora": r.hora, "mociones": list(r.mociones),
             "presentes": int(c.get("PRE", 0) + c.get("PRES", 0)), "ausentes": int(c.get("AUS", 0)),
-            "licencias": int(sum(c.get(k, 0) for k in LICENCIAS)), "suspendidos": int(c.get("SUS", 0)),
+            "licencias": lic, "suspendidos": sus, "habiles": hab,
+            "quorum_calculado": umbrales.aplicar("quorum", r.camara, licencias=lic, suspendidos=sus)["requeridos"],
             "registros": int(len(g)), "quorum": None if pd.isna(getattr(r, "acta_quorum", None)) else int(r.acta_quorum),
             "metodo": r.metodo, "url_pdf": r.url_pdf,
         })
@@ -168,7 +183,8 @@ def todo() -> dict[str, int]:
     for f in filas:
         for cod in f["mociones"]:
             vm.setdefault(cod, []).append({k: f[k] for k in ("votacion_id", "fecha", "hora", "tipo_asunto", "asunto", "a_favor",
-                                                             "en_contra", "abstencion", "sin_respuesta", "ausentes", "licencias", "url_pdf")})
+                                                             "en_contra", "abstencion", "sin_respuesta", "ausentes", "licencias",
+                                                             "habiles", "umbral", "url_pdf")})
     _escribir("votaciones_mocion", {"fecha_corte": fc, "datos": vm})
     vv = w[w["tipo"] == "Votación"].merge(vot[["votacion_id", "fecha", "hora", "asunto", "url_pdf"]], on="votacion_id")
     vv["asunto_tipo"] = vv["asunto"].map(_tipo_asunto)

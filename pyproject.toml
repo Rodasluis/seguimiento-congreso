@@ -13,6 +13,7 @@ dependencies = [
     "pymupdf>=1.24",
     "pymupdf4llm>=0.0.17",
     "pyyaml>=6",
+    "xlsxwriter>=3.2",
 ]
 
 [dependency-groups]

@@ -57,7 +57,7 @@ def _paginas(prefijo: str) -> tuple[list[dict], str | None]:
 
 def _guardar(df: pd.DataFrame, nombre: str) -> int:
     ruta = config.SILVER / f"{nombre}.parquet"
-    df.to_parquet(ruta, index=False)
+    df.to_parquet(ruta, index=False, compression="zstd")
     log.info("silver/%s.parquet: %s filas", nombre, len(df))
     return len(df)
 

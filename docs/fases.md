@@ -198,3 +198,29 @@ Resumen de cada fase: qué se hizo, qué no se pudo y por qué. Las fases 0 a 5 
 - **Riesgo del cortafuegos:** el Congreso podría rechazar las IP de GitHub, como ya hace `www2.congreso.gob.pe` desde aquí. No se puede comprobar sin una corrida real. Si pasa, la acción publica el último corte y avisa. La alternativa sería correr la descarga desde un equipo propio con un runner autohospedado.
 - **Crecimiento de la rama `datos`:** la capa raw nunca se borra y cada corte suma unos 2.5 MB (listados completos de SPLEY y de mociones, y los detalles que cambiaron). Son unos 1 GB al año. Reducirlo, por ejemplo conservando solo un corte semanal de los listados completos, implica borrar datos: se consulta antes (regla 9).
 - **Bases de referencia del OFC:** `tests/fixtures/referencia/` contiene los dos Excel consolidados del OFC. Al publicar el repositorio quedarán públicos; confirmar que se pueden publicar o moverlos fuera del repositorio.
+
+## Ajustes posteriores a la Fase 5 (11/12/2026)
+
+Pedido del usuario: las bases en Excel son exportaciones públicas de los sistemas del Congreso; agregar un script de extracción y procesamiento con mejoras de formato y organización; buscar en las normas los votos requeridos; pasar a una actualización semanal o mensual; y evaluar formatos de almacenamiento más livianos.
+
+**Hecho**
+
+- **Votos y firmas que exige la norma** (`pipeline/catalogos/umbrales.csv`, `pipeline/gold/umbrales.py`):
+  - Fuentes: Constitución con la Ley 31988 (arts. 131 y 132) y Reglamento de la Cámara de Diputados (arts. 64, 100, 154, 157 y 161), con URL y página. Detalle en `docs/fuentes.md`.
+  - Cada votación de C1 trae los diputados hábiles del acta, los votos requeridos y si los alcanzó. Cada interpelación y censura de B4 trae las firmas mínimas para presentarla.
+  - Verificación: el quórum calculado coincide con las 9 actas de asistencia, y las tres admisiones de interpelación votadas coinciden con el resultado del portal (D/86: 31 votos de 42 requeridos, no admitida; D/256: 50 de 42; D/1070: 46 de 39).
+  - El sitio lo muestra en Control político, en Votaciones y en una tabla nueva de Metodología. Se cambió la nota de C1 que remitía al art. 131 sin cifras; la definición de los indicadores no cambió.
+- **Bases en Excel** (`pipeline/exportar/`, comando `uv run python -m pipeline bases` o solo `excel`):
+  - Tres libros en `data/exportes/`: propuestas legislativas 2026-2031, mociones 2026-2031 y comparación con 2021-2026. Se publican en la página nueva **Descargas**.
+  - Organización: hoja Léeme (fuentes, cortes, versión del código), resúmenes con fórmulas sobre las hojas de datos, una hoja por tabla con filtros y paneles inmovilizados, catálogos (estados, categorías, umbrales) y un Diccionario con la definición de cada columna.
+  - Mejoras frente a las bases manuales: fechas reales (no texto), enlaces al registro oficial en cada fila, bancada de cada firmante (la del portal y la normalizada), columnas Sí/No en vez de marcas, una fila por firmante y por seguimiento, y los totales del resumen como fórmulas `CONTAR.SI.CONJUNTO` que se pueden auditar.
+  - Verificación: una prueba reevalúa las 3,811 fórmulas con la semántica de Excel y las compara con los valores calculados por el pipeline; ninguna celda tiene errores; el número de filas de cada hoja es igual al de silver.
+- **Frecuencia semanal:** la acción corre cada lunes a las 06:00 de Lima (cambiar el `cron` a `"0 11 1 * *"` la vuelve mensual). El reporte Excel oficial de mociones se baja solo en el primer corte de cada mes.
+- **Almacenamiento:** los crudos se guardan en la rama `datos` como un paquete `.tar.xz` por corte (`empaquetar` y `restaurar`), silver usa Zstandard y solo las lecturas de actas viajan en la rama. Las actas ya leídas no se vuelven a descargar. Evaluación y cifras en `docs/decisiones/0003-almacenamiento-y-frecuencia.md`: la rama `datos` pasa de unos 1.2 GB a unos 30 MB en el primer año.
+- **Bases de referencia del OFC:** el usuario confirmó que son públicas; se mantienen en `tests/fixtures/referencia/`.
+
+**No se pudo o queda pendiente**
+
+- **Validación contra el reporte oficial:** en una corrida semanal sin reporte Excel del mes, la prueba que compara el total de mociones con ese reporte se omite (tres de cada cuatro semanas). Las demás pruebas corren siempre.
+- **Umbrales del Senado:** no se cargaron, porque al corte no hay actas de votación del Senado.
+- **Primera publicación:** sigue pendiente de la cuenta y el repositorio de GitHub y de la aprobación del usuario (regla 9).

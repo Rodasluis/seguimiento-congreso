@@ -2,7 +2,7 @@
 
 El API del Congreso no está documentado y puede cambiar sin aviso (sección 10 del encargo).
 Cada respuesta que usamos se compara con los campos esperados: si falta un campo que el
-pipeline necesita, la corrida falla con un mensaje claro (y la acción diaria alerta).
+pipeline necesita, la corrida falla con un mensaje claro (y la acción semanal alerta).
 Los campos nuevos solo se anotan en el log.
 """
 from __future__ import annotations

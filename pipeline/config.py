@@ -37,6 +37,9 @@ PAUSA_ENTRE_SOLICITUDES = 0.25  # segundos que cada hilo espera tras cada solici
 REINTENTOS = 5              # con espera creciente 1, 2, 4, 8, 16 s
 TIEMPO_ESPERA = 60          # segundos por solicitud
 
+# Reporte Excel oficial de mociones: "mensual" (el primer corte de cada mes) o "siempre".
+REPORTE_EXCEL = os.environ.get("OFC_REPORTE_EXCEL", "mensual")
+
 # --- Periodos ---
 PERIODO_ACTUAL = 2026
 PERIODO_ANTERIOR = 2021

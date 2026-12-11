@@ -35,7 +35,10 @@ export const ETIQUETAS = {
   tasa_asistencia: "Asistencia", votaciones: "Votaciones", votos_emitidos: "Votos emitidos", tasa_participacion: "Participación",
   ausente_votacion: "Ausente en votaciones", licencia_votacion: "Licencia en votaciones", rice: "Índice de Rice",
   rice_promedio: "Índice de Rice promedio", rice_minimo: "Índice de Rice mínimo", votaciones_unanimes: "Votaciones sin división",
-  presentes: "Presentes", quorum: "Asistencia para quórum", significado: "Voto", bancada_acta: "Bancada en el acta",
+  presentes: "Presentes", quorum: "Quórum según el acta", quorum_calculado: "Quórum calculado (mitad más uno de los hábiles)",
+  habiles: "Diputados hábiles", votos_requeridos: "Votos requeridos", alcanza: "Alcanzó los votos requeridos", regla: "Regla",
+  firmas_registradas: "Firmas registradas (incluye retiradas)", firmas_minimas: "Firmas mínimas para presentarla", n_retiros_firma: "Retiros de firma",
+  caso: "Caso", momento: "Momento", norma: "Norma", requeridos_con_todos: "Con los 130 escaños hábiles", pagina_pdf: "Página del PDF", significado: "Voto", bancada_acta: "Bancada en el acta",
   acta: "Acta", congresista: "Congresista", lectura: "Lectura", metodo: "Método", observacion: "Observación",
   documento: "Documento", ausencias: "Ausencias",
   // Comparativo 2021-2026 (Fase 4)
@@ -56,7 +59,7 @@ export const FORMATOS = {
   tasa_asistencia: (v) => (v == null ? "—" : `${(v * 100).toFixed(1)}%`), tasa_participacion: (v) => (v == null ? "—" : `${(v * 100).toFixed(1)}%`),
   rice: (v) => (v == null ? "—" : v.toFixed(2)), rice_promedio: (v) => (v == null ? "—" : v.toFixed(2)), rice_minimo: (v) => (v == null ? "—" : v.toFixed(2)),
   fecha_presentacion: fecha, fecha_aprobacion_autografa: fecha, fecha_concurrencia: fecha, fecha_evento: fecha, fecha_publicacion: fecha,
-  es_remitida: siNo, es_reingreso: siNo, es_saludo: siNo, concurrio: siNo,
+  es_remitida: siNo, es_reingreso: siNo, es_saludo: siNo, concurrio: siNo, alcanza: siNo,
   fecha_2021: fecha, fecha_2026: fecha, desde: fecha, hasta: fecha, coincide: siNo, url: enlace("Ver PDF"),
   diferencia: (v) => (v == null ? "—" : v > 0 ? `+${v}` : String(v))
 };

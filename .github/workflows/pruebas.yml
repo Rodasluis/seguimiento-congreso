@@ -18,18 +18,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Restaurar silver desde la rama datos (si existe)
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+
+      - name: Restaurar datos desde la rama datos (si existe) y reconstruir silver
         run: |
           if git ls-remote --exit-code --heads origin datos >/dev/null; then
             git fetch --depth 1 origin datos
             git worktree add --detach .datos FETCH_HEAD
-            mkdir -p data/raw data/silver
-            cp -a .datos/data/raw/. data/raw/
+            mkdir -p data/raw data/silver data/paquetes
+            cp -a .datos/data/paquetes/. data/paquetes/
+            cp .datos/data/raw/manifiesto.jsonl data/raw/
             cp -a .datos/data/silver/. data/silver/
+            uv run python -m pipeline restaurar
+            uv run python -m pipeline silver
+            uv run python -m pipeline excel
           fi
 
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync --frozen
       - name: Pruebas del pipeline
         run: uv run python -m pipeline test
 

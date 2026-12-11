@@ -6,7 +6,7 @@ Proyecto del Observatorio de la Función Congresal (OFC). El encargo completo es
 
 - Desde el 11/12/2026 el usuario autorizó ejecutar las fases 0 a 5 seguidas, sin esperar visto bueno entre fases. Al final de cada fase se deja un resumen en `docs/fases.md` (qué se hizo, qué no se pudo y por qué) y se continúa con la siguiente.
 - La regla 9 sigue vigente: borrar datos, la primera publicación en GitHub Pages y cambiar la definición de un indicador ya publicado se consultan antes.
-- Comandos: `uv run python -m pipeline all` (descarga, línea base 2021, silver, gold), luego `pdf`, `votaciones` y otra vez `gold`; pruebas con `uv run python -m pipeline test`; el `Makefile` es solo una envoltura para Linux y la CI.
+- Comandos: `uv run python -m pipeline all` (descarga, línea base 2021, silver, gold), luego `pdf`, `votaciones`, otra vez `gold` y `excel`; `bases` hace descarga + silver + gold + Excel en un paso; `empaquetar` y `restaurar` pasan los crudos entre `data/raw/` y los paquetes de la rama `datos`; pruebas con `uv run python -m pipeline test`; el `Makefile` es solo una envoltura para Linux y la CI.
 
 ## Decisiones adoptadas (11/12/2026)
 
@@ -16,6 +16,13 @@ Proyecto del Observatorio de la Función Congresal (OFC). El encargo completo es
 - Primera acción de una moción = primer seguimiento posterior a la presentación con un estado distinto de "Para ser vista por la Junta de Portavoces".
 - "Por congresista" divide por escaños legales (130 en 2021; 130 + 60 en 2026).
 - Los datos crudos se guardan comprimidos en la rama `datos`, no en `main`.
+
+## Decisiones adoptadas (11/12/2026, después de la Fase 5)
+
+- Actualización semanal (lunes 06:00 de Lima); el usuario aceptaría también mensual. El reporte Excel oficial de mociones se baja una vez al mes.
+- En la rama `datos`, un paquete `.tar.xz` por corte más el manifiesto, y solo las tablas silver de votaciones (decisión 0003). Silver en Parquet con Zstandard.
+- Los votos y firmas requeridos salen de `pipeline/catalogos/umbrales.csv` (Constitución arts. 131-132 con la Ley 31988; Reglamento de la Cámara de Diputados arts. 64, 100, 154, 157 y 161). El usuario indicó que nadie del OFC revisará esa parte: toda cifra debe citar artículo y página.
+- Las bases en Excel (`pipeline/exportar/`, con xlsxwriter) se generan en cada corte y se publican en la página Descargas. Las bases del OFC en `tests/fixtures/referencia/` son exportaciones públicas y pueden publicarse.
 
 ## Reglas del proyecto
 

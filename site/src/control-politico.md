@@ -43,7 +43,7 @@ display(tarjeta({
     dominioX: [aFecha("2026-07-27"), aFecha(b4.fecha_corte)], ariaLabel: "Línea de tiempo de interpelaciones y censuras"})) : html`<p>No hay mociones de interpelación o censura en el periodo.</p>`,
   nota: [...b4.notas, ...(casos.some((c) => c.camara === "S") ? [] : ["El Senado no registra mociones de interpelación ni de censura hasta el corte."])].join(" "),
   filas: casos.map((c) => ({codigo: c.codigo, camara: CAMARA[c.camara], tipo: c.tipo, fecha_presentacion: c.fecha_presentacion, bancada: NOMBRES[c.bancada_id] ?? "",
-    n_firmantes: c.n_firmantes, resultado: c.resultado, votos_favor: c.votos_favor, votos_contra: c.votos_contra, abstenciones: c.abstenciones, url_portal: c.url_portal})),
+    n_firmantes: c.n_firmantes, n_retiros_firma: c.n_retiros_firma, firmas_minimas: c.firmas_minimas, resultado: c.resultado, votos_favor: c.votos_favor, votos_contra: c.votos_contra, abstenciones: c.abstenciones, url_portal: c.url_portal})),
   fuente: b4.fuente, url: b4.url, corte: b4.fecha_corte, colores
 }));
 ```
@@ -54,10 +54,11 @@ const fichas = casos.map((c) => {
   const textoPortal = c.votos_favor != null
     ? `Votación registrada en el texto del portal: ${c.votos_favor} a favor, ${c.votos_contra} en contra, ${c.abstenciones} abstenciones.`
     : vs.length ? "" : "El portal no registra el conteo de votos en el texto de sus movimientos.";
-  const votos = html`${textoPortal}${vs.length ? html`<br>Según las actas nominales del Pleno: ${vs.map((v, i) => html`${i ? "; " : ""}${fecha(v.fecha)} ${v.hora}, ${v.tipo_asunto.toLowerCase()}: ${v.a_favor} a favor, ${v.en_contra} en contra, ${v.abstencion} abstenciones (<a href=${v.url_pdf} target="_blank" rel="noopener">acta</a>)`)}. <a href="./votaciones">Ver el detalle por bancada</a>.` : ""}`;
+  const umbralTexto = (u) => u ? html` <span class="umbral">Votos requeridos: ${u.requeridos} (${u.regla.split(".")[0].toLowerCase()}; ${u.base === "habiles" ? `${u.base_n} hábiles según el acta` : `número legal: ${u.base_n}`}; ${u.norma}). ${u.alcanza ? "Alcanzó" : "No alcanzó"} esa cifra.</span>` : "";
+  const votos = html`${textoPortal}${vs.length ? html`<br>Según las actas nominales del Pleno: ${vs.map((v, i) => html`${i ? "; " : ""}${fecha(v.fecha)} ${v.hora}, ${v.tipo_asunto.toLowerCase()}: ${v.a_favor} a favor, ${v.en_contra} en contra, ${v.abstencion} abstenciones (<a href=${v.url_pdf} target="_blank" rel="noopener">acta</a>).${umbralTexto(v.umbral)}`)} <a href="./votaciones">Ver el detalle por bancada</a>.` : ""}`;
   return html`<div class="caso">
     <strong>${etiquetaCaso(c)}</strong> — ${c.resultado}<br>
-    <span class="corte">Presentada el ${fecha(c.fecha_presentacion)} · ${c.n_firmantes} firmantes · bancada asignada: ${NOMBRES[c.bancada_id] ?? "sin bancada"}${c.n_retiros_firma ? ` · ${c.n_retiros_firma} retiros de firma` : ""} · <a href=${c.url_portal} target="_blank" rel="noopener">Ver en el portal</a></span>
+    <span class="corte">Presentada el ${fecha(c.fecha_presentacion)} · ${c.n_firmantes} firmantes${c.n_retiros_firma ? ` y ${c.n_retiros_firma} retiros de firma` : ""}${c.firmas_minimas ? ` · mínimo para presentarla: ${c.firmas_minimas} firmas` : ""} · bancada asignada: ${NOMBRES[c.bancada_id] ?? "sin bancada"} · <a href=${c.url_portal} target="_blank" rel="noopener">Ver en el portal</a></span>
     <details><summary>Sumilla y movimientos (${c.recorrido.length})</summary>
       <p>${c.sumilla}</p>
       <p>${votos}</p>

@@ -14,6 +14,7 @@ export default {
     {name: "Votaciones", path: "/votaciones"},
     {name: "Comparación con 2021-2026", path: "/comparacion"},
     {name: "Buscar en textos", path: "/buscar"},
+    {name: "Descargas", path: "/descargas"},
     {name: "Metodología", path: "/metodologia"}
   ].filter((p) => existsSync(new URL(`./src${p.path}.md`, import.meta.url))),
   // Claro u oscuro según la preferencia del sistema del lector.

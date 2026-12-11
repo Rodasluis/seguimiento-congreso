@@ -1,10 +1,14 @@
-# Actualización diaria: descarga incremental, capas silver y gold, textos y actas,
-# pruebas, publicación del sitio en GitHub Pages y respaldo de los datos crudos en la rama `datos`.
+# Actualización semanal: descarga incremental, capas silver y gold, textos y actas, bases en
+# Excel, pruebas, publicación del sitio en GitHub Pages y respaldo de los datos crudos
+# empaquetados (un .tar.xz por corte) en la rama `datos` (docs/decisiones/0003-almacenamiento-y-frecuencia.md).
+#
+# Para pasar a una actualización mensual, cambia el cron por "0 11 1 * *" (día 1 de cada mes).
+# También se puede correr a mano desde la pestaña Actions ("Run workflow").
 name: Actualizar datos y publicar
 
 on:
   schedule:
-    - cron: "0 11 * * *"   # 06:00 en Lima
+    - cron: "0 11 * * 1"   # lunes a las 06:00 en Lima
   workflow_dispatch:
 
 permissions:
@@ -23,28 +27,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Restaurar datos crudos y silver desde la rama datos
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+
+      - name: Restaurar datos desde la rama datos
         run: |
           if git ls-remote --exit-code --heads origin datos >/dev/null; then
             git fetch --depth 1 origin datos
             git worktree add --detach .datos FETCH_HEAD
-            mkdir -p data/raw data/silver
-            cp -a .datos/data/raw/. data/raw/
-            cp -a .datos/data/silver/. data/silver/
-            echo "Datos restaurados: $(find data/raw -type f | wc -l) archivos crudos"
+            mkdir -p data/raw data/silver data/paquetes
+            cp -a .datos/data/paquetes/. data/paquetes/
+            cp .datos/data/raw/manifiesto.jsonl data/raw/
+            cp -a .datos/data/silver/. data/silver/   # lecturas de las actas (OCR): no se rehacen sin los PDF
+            uv run python -m pipeline restaurar
           else
             echo "::notice::No existe la rama datos: se descarga todo desde cero."
           fi
 
-      - name: Caché de las actas de votación (PDF, fuera del repositorio)
+      - name: Caché de las actas de votación (PDF, fuera del repositorio; opcional)
         uses: actions/cache@v4
         with:
           path: .cache/pdf/votaciones
           key: actas-${{ github.run_id }}
           restore-keys: actas-
-
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync --frozen
 
       - name: Instalar Tesseract (OCR en español)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-spa
@@ -62,12 +67,13 @@ jobs:
           echo "::warning::La descarga falló o fue bloqueada. El sitio se publica con el último corte disponible. Revisa data/logs/bloqueos.jsonl."
           tail -n 5 data/logs/bloqueos.jsonl 2>/dev/null || true
 
-      - name: Silver, textos, actas y gold
+      - name: Silver, textos, actas, gold y bases en Excel
         run: |
           uv run python -m pipeline silver
           uv run python -m pipeline pdf
           uv run python -m pipeline votaciones
           uv run python -m pipeline gold
+          uv run python -m pipeline excel
 
       - name: Pruebas
         run: uv run python -m pipeline test
@@ -104,16 +110,21 @@ jobs:
           git pull --rebase origin main
           git push origin HEAD:main
 
-      - name: Guardar datos crudos y silver en la rama datos
+      - name: Guardar los datos crudos empaquetados en la rama datos
         run: |
+          uv run python -m pipeline empaquetar
           if [ ! -d .datos ]; then
             git worktree add --orphan -b datos .datos
           else
             git -C .datos checkout -B datos
           fi
-          mkdir -p .datos/data/raw .datos/data/silver
-          cp -a data/raw/. .datos/data/raw/            # la capa raw solo crece: nunca se borra
-          rm -rf .datos/data/silver && cp -a data/silver .datos/data/silver
+          mkdir -p .datos/data/paquetes .datos/data/raw
+          cp -a data/paquetes/. .datos/data/paquetes/   # los paquetes solo se agregan: nunca se borran ni se reescriben
+          cp data/raw/manifiesto.jsonl .datos/data/raw/
+          rm -rf .datos/data/silver && mkdir -p .datos/data/silver
+          for t in votaciones votos; do
+            if [ -f "data/silver/$t.parquet" ]; then cp "data/silver/$t.parquet" .datos/data/silver/; fi
+          done
           cd .datos
           git add -A data
           if git diff --cached --quiet; then echo "Sin datos nuevos"; exit 0; fi

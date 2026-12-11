@@ -112,3 +112,10 @@ table { font-variant-numeric: tabular-nums; }
 .metodologia dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; max-width: 900px; }
 .metodologia dt { color: var(--tinta-2); }
 .metodologia dd { margin: 0; }
+
+/* Umbrales de firmas y votos (Metodología) y su mención en cada caso de control político */
+.tabla-umbrales { overflow-x: auto; }
+.tabla-umbrales table { border-collapse: collapse; width: 100%; max-width: none; font-size: 0.9em; }
+.tabla-umbrales th, .tabla-umbrales td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--theme-foreground-faintest); }
+.tabla-umbrales td:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.caso .umbral { display: block; margin-top: 2px; }

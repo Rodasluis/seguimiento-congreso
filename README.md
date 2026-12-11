@@ -15,7 +15,11 @@ Cada cifra visible tiene tres cosas: su **definición exacta**, su **fuente con 
 | C. Votaciones | Votaciones con acta nominal (C1), asistencia y participación (C2), cohesión de bancada con el índice de Rice (C3) | Votaciones |
 | D. Comparativo | Mismas medidas que el Congreso 2021-2026 al mismo día del periodo, validadas contra los informes oficiales (D1) | Comparación con 2021-2026 |
 
-Además: ficha por congresista y buscador de texto completo sobre las mociones y las leyes publicadas.
+Además:
+
+- ficha por congresista y buscador de texto completo sobre las mociones y las leyes publicadas;
+- para cada interpelación y censura, los votos que exige la norma (Constitución, arts. 131 y 132; Reglamento de la Cámara de Diputados), calculados con los diputados hábiles de cada acta;
+- tres **bases en Excel** para descargar (página Descargas): propuestas legislativas, mociones y comparación 2021-2026. Traen hojas de datos con filtros, resúmenes con fórmulas auditables y un diccionario de columnas.
 
 Las definiciones completas están en [`docs/indicadores.md`](docs/indicadores.md), que se genera desde [`pipeline/gold/definiciones.py`](pipeline/gold/definiciones.py). Esa es la única fuente de verdad de cada definición.
 
@@ -55,10 +59,25 @@ uv run python -m pipeline all             # descarga incremental + línea base 2
 uv run python -m pipeline pdf             # textos de mociones y leyes (Markdown)
 uv run python -m pipeline votaciones      # actas de votación (OCR)
 uv run python -m pipeline gold            # recalcula los indicadores con todo lo anterior
+uv run python -m pipeline excel           # bases en Excel en data/exportes/
 uv run python -m pipeline test            # pruebas
 
 cd site && npm ci && npm run build        # sitio estático en site/dist
 npm run dev                               # vista previa local
+```
+
+Para obtener solo las bases en Excel actualizadas (extracción y procesamiento en un paso):
+
+```sh
+uv run python -m pipeline bases           # descarga lo nuevo + silver + gold + Excel (data/exportes/)
+```
+
+Los datos crudos de la rama `datos` vienen empaquetados por corte. Para trabajar con ellos:
+
+```sh
+git worktree add .datos datos && cp -a .datos/data/paquetes data/ && mkdir -p data/raw && cp .datos/data/raw/manifiesto.jsonl data/raw/
+uv run python -m pipeline restaurar       # reconstruye data/raw desde data/paquetes
+uv run python -m pipeline empaquetar      # empaqueta los cortes nuevos
 ```
 
 En Linux, el `Makefile` ofrece los mismos pasos (`make all`, `make test`, `make site`).
@@ -68,7 +87,9 @@ En Linux, el `Makefile` ofrece los mismos pasos (`make all`, `make test`, `make 
 ```
 pipeline/            código: fuentes/ (descarga), silver/, gold/, pdf/ (textos y actas), catalogos/
 data/gold/           indicadores en JSON (los lee el sitio)
-data/raw, data/silver  datos crudos y tablas limpias: viven en la rama `datos`, no en `main`
+data/raw, data/silver  datos crudos y tablas limpias (copia de trabajo; no se versionan en `main`)
+data/paquetes/       datos crudos empaquetados por corte (.tar.xz): viven en la rama `datos`
+data/exportes/       bases en Excel generadas en cada corte (se publican en el sitio)
 content/             textos de mociones y leyes en Markdown (sin los PDF)
 site/                sitio en Observable Framework
 docs/                fuentes, indicadores, decisiones y avance por fases
@@ -77,13 +98,15 @@ tests/               pruebas y bases de referencia del OFC
 
 ## Actualización automática
 
-La acción [`actualizar.yml`](.github/workflows/actualizar.yml) corre cada día a las 06:00 de Lima:
+La acción [`actualizar.yml`](.github/workflows/actualizar.yml) corre cada lunes a las 06:00 de Lima. También se puede lanzar a mano desde la pestaña Actions. Para pasar a una actualización mensual, basta cambiar su `cron` por `"0 11 1 * *"`. En cada corrida:
 
-1. Restaura los datos crudos de la rama `datos`.
+1. Restaura los datos crudos desde los paquetes de la rama `datos`.
 2. Descarga solo lo nuevo o lo que cambió.
-3. Recalcula las capas y pasa las pruebas.
+3. Recalcula las capas, genera las bases en Excel y pasa las pruebas.
 4. Publica el sitio en GitHub Pages.
-5. Guarda el corte: gold y textos en `main`, crudos y silver en `datos`.
+5. Guarda el corte: gold y textos en `main`; los crudos del corte, en un paquete `.tar.xz` en `datos`.
+
+La rama `datos` crece unos 30 MB en el primer año y alrededor de 0.5 GB en el periodo completo. La evaluación de formatos y las cifras medidas están en [`docs/decisiones/0003-almacenamiento-y-frecuencia.md`](docs/decisiones/0003-almacenamiento-y-frecuencia.md).
 
 Si los servidores del Congreso rechazan la conexión desde GitHub, la acción lo registra y publica con el último corte disponible.
 

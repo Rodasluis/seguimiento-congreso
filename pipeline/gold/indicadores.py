@@ -17,6 +17,7 @@ import pandas as pd
 
 from .. import config
 from .. import normalizacion as nz
+from . import umbrales
 from .definiciones import INDICADORES
 
 log = logging.getLogger("pipeline.gold")
@@ -319,10 +320,16 @@ def b4(m: pd.DataFrame, seg: pd.DataFrame, fc: str) -> int:
         s = seg[seg["mocion_id"] == r.mocion_id]
         votadas = s.dropna(subset=["votos_favor"])
         ultima_vot = votadas.sort_values("orden").iloc[-1] if len(votadas) else None
+        clave_firmas = umbrales.para_firmas(r.categoria, r.tipo_portal)
+        firmas = umbrales.aplicar(clave_firmas, r.camara) if clave_firmas and r.camara == "D" else None
         casos.append({
             "codigo": r.codigo, "camara": r.camara, "numero": r.numero, "tipo": r.tipo_portal,
             "fecha_presentacion": r.fecha_presentacion, "sumilla": r.sumilla, "bancada_id": r.bancada_id,
-            "n_firmantes": r.n_firmantes, "n_retiros_firma": r.n_retiros_firma, "estado": r.estado_portal,
+            "n_firmantes": r.n_firmantes, "n_retiros_firma": r.n_retiros_firma,
+            "firmas_registradas": int(r.n_firmantes + r.n_retiros_firma),
+            "firmas_minimas": firmas["requeridos"] if firmas else None,
+            "regla_firmas": f"{firmas['regla']} ({firmas['norma']})" if firmas else None,
+            "estado": r.estado_portal,
             "etapa": r.etapa,
             "resultado": resultado_control(r, s),
             "votos_favor": None if ultima_vot is None else ultima_vot["votos_favor"],
@@ -469,6 +476,9 @@ def todo() -> dict[str, int]:
     }
     with open(config.GOLD / "indicadores.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump({k: {**v, "id": k} for k, v in INDICADORES.items()}, f, ensure_ascii=False, indent=1)
+    n["umbrales"] = _escribir("umbrales", {"fuente": "Constitución Política del Perú (texto modificado por la Ley 31988) "
+                                                     "y Reglamento de la Cámara de Diputados (edición oficial del Congreso, 2026)",
+                                           "datos": umbrales.tabla()})
     from . import documentar
     n["docs_indicadores"] = documentar.escribir()
     from . import extra  # indicadores de fases posteriores (votaciones, comparativo) si hay datos

@@ -70,7 +70,8 @@ if (hayDatos) display(tarjeta({
     detalle: `No votaron: ${d.ausentes} ausentes, ${d.licencias} con licencia, ${d.sin_respuesta} sin respuesta y quien preside`})),
     {oscuro, ancho: width, xMax: 130, seleccion: votacionSel, alElegir: (v) => fijar(votacionInput, v), ariaLabel: "Votos a favor, abstenciones y votos en contra en cada votación"})),
   nota: `Las cifras a la derecha son: a favor · abstención · en contra. ${C1.notas.slice(2).join(" ")}`,
-  filas: votaciones, columnas: ["fecha", "hora", "tipo_asunto", "asunto", "mociones", "a_favor", "en_contra", "abstencion", "sin_respuesta", "preside", "ausentes", "licencias", "control", "url_pdf"],
+  filas: votaciones.map((d) => ({...d, votos_requeridos: d.umbral?.requeridos ?? null, alcanza: d.umbral?.alcanza ?? null})),
+  columnas: ["fecha", "hora", "tipo_asunto", "asunto", "mociones", "a_favor", "en_contra", "abstencion", "sin_respuesta", "preside", "ausentes", "licencias", "habiles", "votos_requeridos", "alcanza", "control", "url_pdf"],
   nombre: "C1_votaciones", fuente: C1.fuente, url: C1.url, corte: C1.fecha_corte, colores,
   contexto: "Votaciones del Pleno de la Cámara de Diputados con acta nominal adjunta en el portal de mociones"
 }));
@@ -170,7 +171,7 @@ if (hayDatos) display(tarjeta({
   id: "C2-pasadas", ancla: "C2", titulo: "Pasadas de lista con acta",
   subtitulo: "Cada pasada de lista registrada en un acta de asistencia adjunta a una moción.",
   definicion: "Presentes incluye a quien preside la sesión. Asistencia para quórum: número que figura en el acta.",
-  filas: C1.pasadas_de_lista.map((d) => ({...d})), columnas: ["fecha", "hora", "mociones", "presentes", "ausentes", "licencias", "suspendidos", "quorum", "url_pdf"],
+  filas: C1.pasadas_de_lista.map((d) => ({...d})), columnas: ["fecha", "hora", "mociones", "presentes", "ausentes", "licencias", "suspendidos", "habiles", "quorum", "quorum_calculado", "url_pdf"],
   tablaAbierta: true, nombre: "C2_pasadas_de_lista", fuente: C1.fuente, url: C1.url, corte: C1.fecha_corte
 }));
 ```

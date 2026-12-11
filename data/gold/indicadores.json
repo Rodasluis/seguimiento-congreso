@@ -192,7 +192,8 @@
    "tipo"
   ],
   "notas": [
-   "El resultado y los votos se leen del texto libre del movimiento, que no sigue un formato fijo; cuando no se pueden leer quedan vacíos."
+   "El resultado y los votos se leen del texto libre del movimiento, que no sigue un formato fijo; cuando no se pueden leer quedan vacíos.",
+   "Firmas: \"registradas\" son las firmas vigentes más las retiradas. Mínimo para presentar la moción en la Cámara de Diputados: 15 % del número legal para una interpelación (20 de 130; Constitución, art. 131; Reglamento, art. 154 a) o una censura a la Mesa Directiva (Reglamento, art. 100), y 25 % para una censura a ministros (33 de 130; Constitución, art. 132; Reglamento, art. 157 b). El tablero no evalúa si una moción cumplía el requisito al presentarse."
   ],
   "version": 1,
   "id": "B4"
@@ -242,7 +243,9 @@
    "Las actas escaneadas se leen con reconocimiento óptico de caracteres (OCR) y las digitales desde su capa de texto. Cada acta se valida contra los cuadros impresos en ella (totales y conteo por bancada); solo se publican votos de actas que cuadran.",
    "Quien preside la sesión no vota; el sistema del Pleno lo cuenta como \"sin respuesta\" en el cuadro por bancada. Aquí figura como \"Preside\".",
    "El acta no indica si la votación aprobó o rechazó el asunto: el resultado, cuando existe, está en el movimiento de la moción (B4).",
-   "La admisión a debate de una interpelación no exige mayoría: el artículo 131 de la Constitución, citado en el seguimiento de la moción, pide el voto de al menos un tercio de los diputados hábiles. Por eso una interpelación puede figurar como admitida con más votos en contra que a favor."
+   "Votos que exige la norma: admitir una interpelación requiere el voto de al menos un tercio de los diputados hábiles (Constitución, art. 131, modificado por la Ley 31988; Reglamento de la Cámara de Diputados, art. 154 b); aprobar una censura, más de la mitad del número legal, es decir 66 de 130 (Constitución, art. 132; Reglamento, art. 157 d); admitir a debate una comisión de investigación, el 35 % de los miembros de la Cámara, es decir 46 de 130 (Reglamento, art. 161 a). Por eso una interpelación puede ser admitida con más votos en contra que a favor.",
+   "Diputados hábiles = número legal (130) menos los diputados con licencia o suspendidos según el acta de esa votación (Reglamento, art. 64). Con esa cuenta se obtiene el quórum impreso en cada acta de asistencia (la mitad más uno de los hábiles). \"Votos requeridos\" aplica la regla a ese número: con 124 hábiles, un tercio son 42 votos.",
+   "Las demás mociones de orden del día se admiten a debate con \"el voto favorable de la mayoría de los diputados hábiles, salvo disposición constitucional o reglamentaria diferente\" (Reglamento, art. 100). El tablero cita esa regla pero no calcula un número."
   ],
   "version": 1,
   "id": "C1"

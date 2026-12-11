@@ -4,9 +4,13 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Datos crudos y tablas silver: viven en la rama `datos` (ver docs/decisiones/0001)
+# Datos crudos y tablas silver: viven en la rama `datos` (ver docs/decisiones/0001 y 0002)
 data/raw/
 data/silver/
+data/paquetes/
+
+# Bases en Excel: se generan en cada corte y se publican en el sitio (página Descargas)
+data/exportes/
 .cache/
 
 # PDF: nunca en el repositorio (regla 8)
@@ -21,6 +25,7 @@ site/node_modules/
 site/dist/
 site/src/.observablehq/cache/
 site/src/textos/
+site/src/descargas/
 
-# Copia de trabajo de la rama datos que usa la acción diaria
+# Copia de trabajo de la rama datos que usa la acción semanal
 .datos/

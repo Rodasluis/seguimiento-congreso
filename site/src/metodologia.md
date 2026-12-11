@@ -69,6 +69,22 @@ Para cada congresista se cuentan: las propuestas en las que SPLEY lo registra co
 
 </section>
 
+## Firmas y votos que exige la norma
+
+```js
+const U = base.umbrales;
+if (U) display(html`<section id="umbrales" class="tarjeta">
+  <p>Reglas de la Cámara de Diputados copiadas de la Constitución (artículos 131 y 132, modificados por la Ley 31988) y del Reglamento de la Cámara de Diputados. La última columna es la cifra que resulta si los 130 escaños están hábiles; en cada votación, el tablero usa los hábiles de su propia acta (número legal menos licencias y suspendidos).</p>
+  <div class="tabla-umbrales"><table>
+    <thead><tr><th>Caso</th><th>Momento</th><th>Regla</th><th>Norma</th><th>Con los 130 escaños hábiles</th></tr></thead>
+    <tbody>${U.datos.map((u) => html`<tr><td>${u.caso}</td><td>${u.momento}</td><td>${u.regla}</td>
+      <td><a href=${`${u.url}#page=${u.pagina_pdf}`} target="_blank" rel="noopener">${u.norma}</a></td>
+      <td>${u.requeridos_con_todos ?? "No se calcula"}</td></tr>`)}</tbody>
+  </table></div>
+  <div class="pie"><p>Fuente: ${U.fuente}. <a href=${U.datos[0].url} target="_blank" rel="noopener">Reglamento de la Cámara de Diputados (PDF)</a> · <a href="https://www.leyes.congreso.gob.pe/Documentos/2021_2026/ADLP/Texto_Consolidado/31988-TXM.pdf" target="_blank" rel="noopener">Ley 31988 (texto consolidado)</a></p></div>
+</section>`);
+```
+
 ## Limitaciones
 
 1. **Fotografía del estado actual.** Las etapas de propuestas y mociones son las del estado registrado al corte, no un historial. Una propuesta archivada después de tener dictamen figura solo como archivada.

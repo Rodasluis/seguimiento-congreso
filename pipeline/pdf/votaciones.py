@@ -508,20 +508,30 @@ def todo(corte: str, limite: int | None = None) -> dict:
     x = actas()
     if limite:
         x = x.head(limite)
-    with Cliente() as cli:
-        nuevos = en_paralelo(lambda f: _descargar(cli, f), x.to_dict("records"))
-    log.info("Actas: %s adjuntos, %s PDF descargados ahora", len(x), sum(bool(n) for n in nuevos))
 
-    x["sha256"] = x["pdf"].map(lambda p: hashlib.sha256(p.read_bytes()).hexdigest())
-    abrev = dict(zip(bancadas["bancada_id"], bancadas["abreviatura"]))
-
-    # Incremental: un PDF ya leído con la misma versión del lector no se vuelve a leer
+    # Incremental: un PDF ya leído con la misma versión del lector no se vuelve a leer ni a
+    # descargar. Las lecturas previas viven en silver (rama `datos`), así que el PDF no hace
+    # falta en la caché: la acción semanal puede perder su caché sin volver a bajar las actas.
     previas_v = previas_x = None
     if (config.SILVER / "votaciones.parquet").exists() and (config.SILVER / "votos.parquet").exists():
         previas_v = pd.read_parquet(config.SILVER / "votaciones.parquet")
         previas_x = pd.read_parquet(config.SILVER / "votos.parquet")
         if "version_lector" not in previas_v or "sha256_pdf" not in previas_v:
             previas_v = previas_x = None
+    sha_leido: dict[int, str] = {}
+    if previas_v is not None:
+        for ids, sha, ver in zip(previas_v["adjunto_ids"], previas_v["sha256_pdf"], previas_v["version_lector"]):
+            if ver == VERSION_LECTOR:
+                sha_leido.update({int(i): sha for i in ids})
+    por_bajar = [f for f in x.to_dict("records") if int(f["adjunto_id"]) not in sha_leido]
+    with Cliente() as cli:
+        nuevos = en_paralelo(lambda f: _descargar(cli, f), por_bajar)
+    log.info("Actas: %s adjuntos, %s ya leídos, %s PDF descargados ahora", len(x), len(x) - len(por_bajar),
+             sum(bool(n) for n in nuevos))
+
+    x["sha256"] = [sha_leido.get(int(a)) or hashlib.sha256(p.read_bytes()).hexdigest()
+                   for a, p in zip(x["adjunto_id"], x["pdf"])]
+    abrev = dict(zip(bancadas["bancada_id"], bancadas["abreviatura"]))
     filas_v, filas_x = [], []
     reutilizadas = 0
     for sha, grupo in x.groupby("sha256", sort=False):
@@ -592,8 +602,8 @@ def todo(corte: str, limite: int | None = None) -> dict:
         w = w[~w["votacion_id"].isin(quitar)]
     if not v.empty:
         w["congresista_id"] = w["congresista_id"].astype("Int64")
-        v.to_parquet(config.SILVER / "votaciones.parquet", index=False)
-        w.to_parquet(config.SILVER / "votos.parquet", index=False)
+        v.to_parquet(config.SILVER / "votaciones.parquet", index=False, compression="zstd")
+        w.to_parquet(config.SILVER / "votos.parquet", index=False, compression="zstd")
     log.info("silver/votaciones: %s filas; silver/votos: %s filas", len(v), len(w))
     return {"actas_adjuntas": len(x), "actas_unicas": int(x["sha256"].nunique()), "votaciones": len(v), "votos": len(w),
             "cuadran": int((v["cuadra"] == True).sum()) if not v.empty else 0}  # noqa: E712

@@ -1,6 +1,6 @@
 // Genera una página del sitio por cada texto extraído (content/*), para leerlo y para que
 // Pagefind lo indexe. Las páginas van a src/textos/ (no se versionan: se regeneran siempre).
-import {readFileSync, writeFileSync, mkdirSync, rmSync, existsSync} from "node:fs";
+import {readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync, copyFileSync, statSync} from "node:fs";
 import {join, dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 
@@ -10,6 +10,17 @@ const DESTINO = join(SITIO, "src", "textos");
 const indice = join(RAIZ, "data", "gold", "textos.json");
 
 rmSync(DESTINO, {recursive: true, force: true});
+
+// Bases en Excel (comando "pipeline excel"): se copian a src/descargas/ para que Framework las publique.
+const EXPORTES = join(RAIZ, "data", "exportes");
+const DESCARGAS = join(SITIO, "src", "descargas");
+rmSync(DESCARGAS, {recursive: true, force: true});
+mkdirSync(DESCARGAS, {recursive: true});
+const libros = existsSync(EXPORTES) ? readdirSync(EXPORTES).filter((n) => n.endsWith(".xlsx")).sort() : [];
+for (const n of libros) copyFileSync(join(EXPORTES, n), join(DESCARGAS, n));
+writeFileSync(join(DESCARGAS, "indice.json"), JSON.stringify(libros.map((n) => ({archivo: n, bytes: statSync(join(EXPORTES, n)).size}))));
+console.log(`prebuild: ${libros.length} bases en Excel copiadas a src/descargas/.`);
+
 if (!existsSync(indice)) {
   console.log("prebuild: no hay data/gold/textos.json; no se generan páginas de textos.");
   process.exit(0);

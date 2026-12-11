@@ -86,6 +86,21 @@ def descargar_reporte_excel(cli: Cliente, corte: str, camara: str, periodo: int)
                              corte=corte, fuente=FUENTE, url=url)
 
 
+def reporte_del_mes(camara: str, periodo: int, corte: str) -> bool:
+    """¿Ya hay un reporte Excel de esta cámara descargado en el mismo mes del corte?
+
+    El reporte repite el listado (que sí se baja en cada corte) y solo sirve para validar el total
+    contra la exportación oficial; como ya viene comprimido (.xlsx), es casi la mitad de lo que crece
+    la rama `datos` en cada corte. Se baja una vez al mes (docs/decisiones/0003-almacenamiento-y-frecuencia.md).
+    """
+    if config.REPORTE_EXCEL != "mensual":
+        return False
+    sufijo = f"/{periodo}/reportes/"
+    nombre = f"listado_mociones_{camara}.xlsx"
+    return any(r["corte_id"][:7] == corte[:7] and sufijo in r["archivo"] and r["archivo"].endswith(nombre)
+               for r in raw.manifiesto() if r["fuente"] == FUENTE)
+
+
 def _dir_detalle(camara: str, periodo: int, numero: int) -> Path:
     return config.RAW / FUENTE / str(periodo) / "detalle" / camara / f"{numero:05d}"
 
@@ -139,10 +154,13 @@ def descargar(corte: str, periodo: int = config.PERIODO_ACTUAL, completo: bool =
         descargar_filtros(cli, corte, periodo)
         for c in CAMARAS:
             lista = descargar_lista(cli, corte, c, periodo)
-            try:
-                descargar_reporte_excel(cli, corte, c, periodo)
-            except ErrorFuente as e:
-                log.warning("No se pudo bajar el reporte Excel de %s: %s", c, e)
+            if reporte_del_mes(c, periodo, corte):
+                log.info("Reporte Excel de %s: ya hay uno de este mes; no se vuelve a bajar", c)
+            else:
+                try:
+                    descargar_reporte_excel(cli, corte, c, periodo)
+                except ErrorFuente as e:
+                    log.warning("No se pudo bajar el reporte Excel de %s: %s", c, e)
             pendientes = [x["mocionNum"] for x in lista if _necesita_detalle(x, c, periodo, completo, ahora)]
             log.info("Mociones %s: %s de %s requieren detalle", c, len(pendientes), len(lista))
             ok = en_paralelo(lambda n, c=c: descargar_detalle(cli, corte, c, periodo, n), pendientes)

@@ -35,7 +35,7 @@ Base: `https://api.congreso.gob.pe/smociones-portal-service`. El portal (`wb2ser
 |---|---|---|
 | `GET /general/info-filtros-lista-mociones/{D\|S}/2026` | Catálogos: tipos, estados, bancadas y **padrón** (130 diputados, 60 senadores con `congresistaId`, nombre, sexo, bancada) | Trae el DNI de cada congresista: **el pipeline lo descarta antes de guardar** (minimización de datos personales) |
 | `POST /mocion/lista-con-filtros` | Listado paginado | `pageSize` ≤ 100. **Corrige el encargo:** sí existe un endpoint de listado; no hace falta recorrer la numeración 1..N |
-| `GET /mocion/lista-con-filtros/exporta/{base64(filtro)}` | Reporte Excel oficial "Listado de mociones" | Sin captcha. Se guarda en cada corte y una prueba compara su total con el del pipeline |
+| `GET /mocion/lista-con-filtros/exporta/{base64(filtro)}` | Reporte Excel oficial "Listado de mociones" | Sin captcha. Se guarda en el primer corte de cada mes (decisión 0003) y, en ese corte, una prueba compara su total con el del pipeline |
 | `GET /mocion/{D\|S}/2026/{n}` | Detalle: firmantes (con `congresistaId` y bancada del firmante), retiros de firma, seguimientos con adjuntos | **`seguimientos[]` llega del más reciente al más antiguo**: el texto de la moción es el primer adjunto del seguimiento **más antiguo** (D/86: adjunto 33807; el 34720 del ejemplo del encargo es el acta de archivo) |
 | `GET /seguimiento-adjunto/{base64(id)}/pdf` | PDF de cada adjunto | Incluye actas de votación nominal y asistencia escaneadas |
 
@@ -99,3 +99,18 @@ Resultado al corte: 10 leyes publicadas desde el 27/07/2026, todas enlazadas a s
 - Instalación 2021-2026: 27/07/2021 (inicio del primer periodo legislativo en SPLEY; nota oficial del Congreso).
 - Instalación 2026-2031: 27/07/2026 (instalación de la primera legislatura de ambas cámaras; inicio del periodo en SPLEY).
 - Escaños: 130 en 2021-2026; 130 diputados y 60 senadores en 2026-2031 (Ley 31988).
+
+## Normas para firmas y votos requeridos
+
+Catálogo versionado: `pipeline/catalogos/umbrales.csv` (una fila por regla, con artículo, URL y página del PDF). Se aplica en `pipeline/gold/umbrales.py` y se muestra en Metodología, en Control político y en las bases en Excel (hoja Umbrales). Los PDF se guardan en `.cache/referencias/normas/`, fuera del repositorio. Verificado el 11/12/2026.
+
+| Norma | URL | Qué se usa |
+|---|---|---|
+| Constitución, texto consolidado con la Ley 31988 (bicameralidad) | https://www.leyes.congreso.gob.pe/Documentos/2021_2026/ADLP/Texto_Consolidado/31988-TXM.pdf | Art. 131 (p. 11): la interpelación se presenta con al menos el 15 % del número legal de diputados y se admite con al menos un tercio de los diputados hábiles. Art. 132 (p. 12): la censura se presenta con al menos el 25 % del número legal y se aprueba con más de la mitad del número legal |
+| Reglamento de la Cámara de Diputados (2026) | https://www.congreso.gob.pe/wp-content/uploads/2026/07/Reglamento-de-la-Camara-de-Diputados.pdf | Art. 64 (p. 47): quórum de la mitad más uno de los hábiles y definición de hábiles (número legal menos licencias, suspendidos y no incorporados). Art. 100 (p. 69): admisión de las mociones de orden del día y censura a la Mesa Directiva con el 15 % de firmas. Art. 154 (pp. 105-106): interpelación. Art. 157 (p. 108): censura a ministros. Art. 161 (pp. 112-113): comisiones de investigación (admisión con el 35 % de los miembros) |
+
+- **Cifras para la Cámara de Diputados (número legal 130):** interpelación, 20 firmas; censura, 33 firmas y 66 votos para aprobarla; comisión de investigación, 46 votos para admitirla. La admisión de una interpelación depende de los hábiles de cada sesión, que se leen del acta (con 124 hábiles se requieren 42 votos).
+- **Validación:** el quórum calculado coincide con el que imprime cada una de las 9 actas de asistencia, y las tres admisiones de interpelación votadas (D/86, D/256 y D/1070) coinciden con el resultado registrado en el portal.
+- **No se calculan:** la aprobación de una comisión de investigación ("45 % de votos", sin base explícita) y la admisión de las demás mociones de orden del día ("mayoría de los diputados hábiles" presentes en la votación). Figuran en el catálogo como texto.
+- **Lectura del Reglamento:** el PDF usa una fuente con los códigos de carácter desplazados en 29 posiciones, así que la extracción de texto común devuelve símbolos. Se leyó con PyMuPDF sumando 29 a cada código; las páginas citadas se comprobaron también a la vista.
+- **Senado:** su reglamento no se usó porque, al corte, no hay votaciones del Senado en las actas disponibles.
