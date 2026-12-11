@@ -35,13 +35,15 @@ def _configurar_log(corte: str) -> None:
 
 
 def cmd_descargar(corte: str, args: argparse.Namespace) -> dict:
-    from .fuentes import smociones, spley
+    from .fuentes import adlp, smociones, spley
 
     resumen = {}
     if args.fuente in (None, "smociones"):
         resumen["smociones"] = smociones.descargar(corte, completo=args.completo)
     if args.fuente in (None, "spley"):
         resumen["spley"] = spley.descargar(corte)
+    if args.fuente in (None, "adlp"):
+        resumen["adlp"] = adlp.descargar(corte)
     return resumen
 
 
@@ -85,7 +87,7 @@ def cmd_test(corte: str, args: argparse.Namespace) -> dict:
 def main() -> None:
     p = argparse.ArgumentParser(prog="pipeline", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("comando", choices=["all", "descargar", "silver", "gold", "pdf", "votaciones", "historico", "test"])
-    p.add_argument("--fuente", choices=["smociones", "spley"], default=None)
+    p.add_argument("--fuente", choices=["smociones", "spley", "adlp"], default=None)
     p.add_argument("--completo", action="store_true", help="vuelve a pedir el detalle de todas las mociones")
     p.add_argument("--limite", type=int, default=None, help="máximo de documentos a procesar (pdf, votaciones)")
     args = p.parse_args()

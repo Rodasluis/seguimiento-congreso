@@ -16,7 +16,8 @@ Fecha de verificación: **11/12/2026**, desde la máquina del proyecto (Windows,
 | Funcionamiento del Congreso (Área de Estadística Parlamentaria) | Validación de conteos y línea base | `www3.congreso.gob.pe`: 200; `www.` devuelve 404 | PDF | Anual 2021-2022; mensual desde ene-2023; ago-nov 2026 por cámara | **Verificada, en uso en la Fase 4** |
 | Resúmenes estadísticos mensuales | Validación de diciembre de 2021 | `www3`: 200 | PDF (1 página) | 2019-2026 | **Verificada** |
 | Padrón en las webs de cada cámara | Circunscripción (opcional) | `diputados.congreso.gob.pe`, `senado.congreso.gob.pe`: 200 | HTML con JSON incrustado | 2026-2031 | Verificada, no usada aún |
-| Autógrafas y Archivo Digital de la Legislación | Número de ley | 200 | Aplicación web, sin API documentada | 1904-2026 | Parcial |
+| Archivo Digital de la Legislación (ADLP) | Leyes del periodo: número, título, fecha de publicación, expediente y PDF de El Peruano | `api.congreso.gob.pe/adlp-visor-service`: 200, sin captcha | JSON (API sin documentar) y PDF con capa de texto | 1904-2026 | **Verificada, en uso desde la Fase 2** |
+| Documentos de SPLEY (`/archivo/…`) | Texto de las propuestas | 400: "Token de captcha no proporcionado" | PDF | — | **No se usa** (control antiautomatización) |
 | El Peruano / SPIJ | Fecha de publicación | 200 | HTML con datos incrustados | Diario | Parcial; sin API pública ni condiciones de uso localizadas |
 | Boletín de pedidos de información | Control político (futuro) | 200 | PDF | 2024-2026 | Verificada, no usada |
 | Diario de los Debates | Texto de debates (fase tardía) | 200 | HTML + PDF | 1993-2026 | Verificada, no usada |
@@ -63,11 +64,26 @@ Base: `https://api.congreso.gob.pe/spley-portal-service` (versión del backend 3
 - `/proyecto-ley/lista-con-filtro/exporta/…` responde "Token de captcha no proporcionado". La exportación a Excel queda como descarga manual opcional.
 - `/expediente/{token}`: el token es un JSON con la hora actual cifrado con AES-GCM en el navegador. Replicarlo sería eludir un control. Por eso no hay historial completo de estados por propuesta; los tiempos se calculan con las fechas de dictámenes y autógrafas.
 
+## Archivo Digital de la Legislación (ADLP) — añadido en la Fase 2
+
+Base: `https://api.congreso.gob.pe/adlp-visor-service` (lo usa el visor `wb2server.congreso.gob.pe/adlp-visor`). Verificado el 11/12/2026.
+
+| Endpoint | Uso | Notas |
+|---|---|---|
+| `GET /ley/leyes?pagina&tam_pagina&tiponorma&nroley1&nroley2` | Listado de normas (1 Ley, 2 Resolución Legislativa, 4 Decreto Ley) | `tiponorma` es obligatorio; los filtros de fecha devolvieron 0 filas, por eso se filtra por número desde la Ley 32600 y luego por fecha de publicación ≥ 27/07/2026 |
+| `GET /expediente/ley?numley={n}` | Datos de la ley y enlaces a su expediente en SPLEY | El enlace trae el número y periodo de la propuesta, que se cruza con SPLEY |
+| `GET /recurso/obtener-alfresco?nroley={n}` | PDF de El Peruano | Tiene capa de texto. Las leyes 32750, 32751 y 32752 (presupuesto 2027) comparten la misma separata de 84 páginas |
+
+Resultado al corte: 10 leyes publicadas desde el 27/07/2026, todas enlazadas a su propuesta en SPLEY. Las resoluciones legislativas del periodo no figuran todavía en el ADLP.
+
+**Documentos de SPLEY:** `/archivo/uuid/{uuid}` y `/archivo/{id}/pdf` responden 400 "Token de captcha no proporcionado". No se usan (regla 6), así que el buscador no incluye el texto de las propuestas legislativas.
+
 ## Votaciones
 
 - `www3.congreso.gob.pe/AsistenciasVotacionesPleno` incrusta un listado en `www2.congreso.gob.pe/Sicr/RelatAgenda/PlenoComiPerm20112016.nsf/new_asistenciavotacion`, que devolvió "The requested URL was rejected" (F5). Se registró y no se insistió.
 - El visor de sesiones (`wb2server.congreso.gob.pe/visor-sesiones`) usa `api.congreso.gob.pe/service-portal-publico`, que responde **401** sin credenciales. El cliente web envía una cabecera `Authorization: Basic` con credenciales fijas incrustadas en su código. **No las usamos**: son credenciales que el Congreso no nos dio. Si el OFC quiere esa fuente, debe pedir acceso (por ejemplo, mediante una solicitud de acceso a la información pública).
-- **Fuente utilizable:** las actas de votación nominal (escaneadas) adjuntas a los seguimientos de las mociones votadas por el Pleno. Traen el voto de cada congresista (Sí, No, Abstención, Ausente, Licencia…) y el resumen por bancada. Requieren OCR en español (Tesseract `spa`). Cobertura limitada: solo las votaciones de mociones (admisión de interpelaciones, censuras, comisiones). Detalle en la Fase 3.
+- **Fuente utilizable:** las actas de votación nominal adjuntas a los seguimientos de las mociones votadas por el Pleno. Traen el voto de cada congresista (Sí, No, Abstención, Ausente, Licencia…) y el resumen por bancada. Las de septiembre son escaneos (requieren OCR en español, Tesseract `spa`); las de noviembre y diciembre son PDF digitales con capa de texto. Cobertura limitada: solo las votaciones de mociones (admisión de interpelaciones, censuras, comisiones). Al corte: 39 adjuntos, 16 PDF distintos, 11 votaciones y 9 pasadas de lista, todas de la Cámara de Diputados. Detalle en la Fase 3 (`docs/fases.md`).
+- El adjunto 35180 de S/130 está clasificado como "Asistencia" pero es un oficio ("Caja de Protección y Asistencia Social"): se excluye por su descripción.
 
 ## Línea base 2021-2026
 

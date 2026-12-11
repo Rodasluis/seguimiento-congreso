@@ -234,3 +234,66 @@ export function lineaTiempo(eventos, {oscuro, ancho = 900, casos, dominioX, aria
     ]
   });
 }
+
+// Colores de las opciones de voto: escala divergente azul ↔ rojo con gris neutro al centro
+// (validada con validate_palette.js; el gris falla el piso de croma por diseño, es el punto medio).
+export function coloresVoto(oscuro) {
+  return oscuro
+    ? {a_favor: "#338ced", abstencion: "#c8c8c8", en_contra: "#eb6263"}
+    : {a_favor: "#2370cd", abstencion: "#9c9c9c", en_contra: "#ec4647"};
+}
+export const OPCIONES_VOTO = [
+  {clave: "a_favor", etiqueta: "A favor"},
+  {clave: "abstencion", etiqueta: "Abstención"},
+  {clave: "en_contra", etiqueta: "En contra"}
+];
+
+// Barras horizontales apiladas por opción de voto. filas: {clave, categoria, a_favor, abstencion,
+// en_contra, detalle}. Hueco de 2 px entre segmentos; clic en una fila llama a alElegir(clave).
+export function votosApilados(filas, {oscuro, ancho = 760, xMax, seleccion = null, alElegir, ariaLabel = "Votos por opción"} = {}) {
+  const t = tinta(oscuro);
+  const col = coloresVoto(oscuro);
+  const cats = filas.map((d) => d.categoria);
+  const max = xMax ?? d3.max(filas, (d) => d.a_favor + d.abstencion + d.en_contra) ?? 1;
+  const segmentos = filas.flatMap((d) => {
+    let x = 0;
+    return OPCIONES_VOTO.map((o) => {
+      const s = {...d, opcion: o.etiqueta, clave_opcion: o.clave, x1: x, x2: x + d[o.clave], n: d[o.clave]};
+      x += d[o.clave];
+      return s;
+    }).filter((s) => s.n > 0);
+  });
+  const tenue = (d) => seleccion != null && d.clave !== seleccion;
+  const chart = Plot.plot({
+    width: ancho,
+    height: cats.length * ALTO_BANDA + 30,
+    marginLeft: anchoTexto(cats, 80, 330),
+    marginRight: 92,
+    style: estilo(t),
+    ariaLabel,
+    x: {domain: [0, max], axis: null},
+    y: {domain: cats, label: null, padding: 0.35, tickSize: 0},
+    marks: [
+      Plot.rectX(segmentos, {
+        x1: "x1", x2: "x2", y: "categoria", insetRight: 1, insetLeft: 1,
+        fill: (d) => col[d.clave_opcion], fillOpacity: (d) => (tenue(d) ? 0.28 : 1),
+        rx: 3, ariaLabel: (d) => `${d.categoria}: ${d.opcion} ${d.n}`
+      }),
+      Plot.ruleX([0], {stroke: t.eje}),
+      Plot.text(filas, {
+        x: (d) => d.a_favor + d.abstencion + d.en_contra, y: "categoria", dx: 6, textAnchor: "start", fill: t.texto,
+        text: (d) => `${d.a_favor} · ${d.abstencion} · ${d.en_contra}`
+      }),
+      Plot.tip(segmentos, Plot.pointer({
+        x: (d) => (d.x1 + d.x2) / 2, y: "categoria",
+        title: (d) => [d.categoria, `${d.opcion}: ${d.n}`, d.detalle].filter(Boolean).join("\n"),
+        fill: t.superficie, stroke: t.rejilla, textPadding: 8
+      }))
+    ]
+  });
+  if (alElegir) {
+    chart.style.cursor = "pointer";
+    chart.addEventListener("click", () => chart.value && alElegir(chart.value.clave));
+  }
+  return chart;
+}

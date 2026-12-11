@@ -65,3 +65,56 @@ Resumen de cada fase: qué se hizo, qué no se pudo y por qué. Las fases 0 a 5 
 
 - Las votaciones de admisión de las interpelaciones admitidas (256, 1070 y 1246) no traen conteo en el texto del portal. Se completan en la Fase 3 con los PDF nominales.
 - El sitio todavía no está publicado. La primera publicación en GitHub Pages se consulta antes (regla 9).
+
+## Fase 2. Textos de mociones y leyes, y buscador (11/12/2026)
+
+**Hecho**
+
+- `uv run python -m pipeline pdf` descarga los PDF (caché en `.cache/pdf/`, fuera del repositorio) y los convierte a Markdown en `content/`, con encabezado YAML: código, cámara, fechas, enlace al registro, enlace al PDF, sha256 del PDF, método y número de páginas leídas por OCR.
+  - Mociones: las 189 que no son de saludo (159 de Diputados, 30 del Senado), con el primer adjunto del seguimiento más antiguo.
+  - Leyes: las 10 publicadas desde el 27/07/2026, desde el Archivo Digital de la Legislación (ADLP), enlazadas a su propuesta en SPLEY.
+  - Es incremental: un documento se vuelve a extraer solo si cambia su PDF o la versión del extractor.
+- **Método por página:** capa de texto si la página la tiene; si no, OCR en español con Tesseract 5.4 a 300 ppp. El documento se marca como `texto` (126), `ocr` (72) o `mixto` (1). 199 documentos, 0 errores.
+- **Calidad** (`data/gold/textos.json`, tabla en la página Buscar). Medianas por método:
+  - texto: 99.4% de palabras bien formadas y 98.5% en el léxico;
+  - OCR: 98.9% y 92.1%;
+  - mixto: 98.5% y 90.6%.
+  - Son indicadores aproximados del ruido, no una medida de exactitud.
+- **Revisión manual de 20 documentos** (`docs/revision-textos.md`, semilla 2026, 9 OCR, 1 mixto, 7 texto y 3 leyes): en los 20 el cuerpo del texto es correcto. 6 tienen ruido en membretes, sellos o firmas y 3 tienen errores menores de caracteres (° leído como % o *, espacios perdidos).
+- **Sitio:** cada documento tiene su página en `/textos/…` y el buscador de texto completo (Pagefind, 196 páginas indexadas) filtra por tipo, cámara, categoría y método de extracción.
+
+**Decisiones tomadas durante la fase**
+
+- Las leyes 32750, 32751 y 32752 (presupuesto 2027) comparten el mismo PDF de El Peruano, y el portal adjunta el mismo PDF a las mociones 32-S y 45-S. El buscador indexa el texto una vez; las otras páginas enlazan a la principal y lo explican.
+- Las etiquetas de formato que trae la capa de texto (`<u>`, `<sup>`, `<mark>`…) se eliminan al convertir.
+
+**No se pudo o queda pendiente**
+
+- **Textos de las propuestas legislativas:** los documentos de SPLEY (`/archivo/…`) exigen un token de captcha. No se usan (regla 6), así que el buscador no incluye propuestas.
+- **Resoluciones legislativas:** el ADLP aún no las registra para este periodo; quedan sin texto.
+
+## Fase 3. Votaciones y asistencia (11/12/2026)
+
+**Hecho**
+
+- **Fuente:** las actas nominales que SMOCIONES adjunta a los seguimientos de las mociones votadas (tipo de adjunto "Votación" o "Asistencia"). "Asistencias y votaciones del Pleno" no fue accesible y el Senado no tiene actas adjuntas: la cobertura es solo de la Cámara de Diputados.
+- `uv run python -m pipeline votaciones` (`pipeline/pdf/votaciones.py`) lee cada acta fila por fila: 39 adjuntos, 16 PDF distintos, 20 actas tras quitar escaneos duplicados (11 votaciones y 9 pasadas de lista), 2,600 votos.
+  - Las actas de septiembre son escaneos y se leen con OCR; las de noviembre y diciembre tienen capa de texto.
+  - Cada nombre se cruza con el padrón: 130 de 130 identificados en cada acta.
+  - Los códigos ilegibles se releen con OCR de la celda a mayor resolución.
+- **Control:** cada acta se compara con los dos cuadros que ella misma imprime (totales y conteo por bancada). Las 20 cuadran: 15 contra ambos cuadros y 5 escaneos solo contra el cuadro por bancada, porque un sello tapa el de totales. Solo se publican actas que cuadran.
+- **Muestra manual:** 20 votos individuales (14 de OCR, con sobremuestra de códigos poco frecuentes, y 6 digitales) comparados con la imagen del acta: 20 de 20 coinciden (`data/gold/revision_votos.json`).
+- **Indicadores nuevos:** C1 (votaciones con acta nominal), C2 (asistencia y participación por congresista) y C3 (cohesión de bancada, índice de Rice). Página Votaciones, actas en las tarjetas de Control político y sección de votaciones en la ficha de cada diputado.
+- Se completó lo pendiente de la Fase 1: la admisión de las interpelaciones 256 (50 a favor, 65 en contra, 1 abstención) y 1070 (46-48-3) está en sus actas. La moción 86 coincide con el seguimiento (31-62-17).
+
+**Decisiones tomadas durante la fase**
+
+- Quien preside no vota: el acta lo cuenta como "sin respuesta" en el cuadro por bancada y en el de asistencia como presente. El tablero lo muestra como "Preside".
+- Las licencias no se cuentan como ausencias. La tasa por bancada se calcula sobre el total de registros de sus integrantes.
+- Si OCR lee mal la bancada de una fila, se usa la del padrón y se guarda la lectura original (`bancada_ocr`).
+- La admisión de una interpelación requiere un tercio de los diputados hábiles (artículo 131 de la Constitución, citado en el seguimiento), no mayoría. Una nota en C1 lo explica.
+
+**No se pudo o queda pendiente**
+
+- La moción 1246 se admitió junto con la 1070 el 4/12/2026, pero el portal no le adjunta acta.
+- No hay actas del Senado ni de votaciones de propuestas legislativas: la asistencia de C2 cubre solo las sesiones en que se votaron mociones y no representa la asistencia general al Pleno.

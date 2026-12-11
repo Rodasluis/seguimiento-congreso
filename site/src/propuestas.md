@@ -255,7 +255,7 @@ display(tarjeta({
   subtitulo: `${a6.datos.length} propuestas en todo el periodo, sumando Diputados, Senado (incluidas las remitidas por Diputados) y sesión conjunta. No responde a los filtros.`,
   definicion: a6.definicion,
   filas: a6.datos.map((d) => ({...d, camara: d.camara === "D" ? "Diputados" : d.camara === "S" ? "Senado" : "Congreso"})),
-  columnas: ["propuesta_id", "camara", "fecha_presentacion", "titulo", "tipo", "origen", "fecha_aprobacion_autografa", "url_expediente"],
+  columnas: ["propuesta_id", "camara", "titulo", "tipo", "origen", "fecha_aprobacion_autografa", "numero_ley", "fecha_publicacion", "url_ley", "url_expediente"],
   tablaAbierta: true, nota: a6.notas.join(" "),
   fuente: a6.fuente, url: a6.url, corte: a6.fecha_corte, colores
 }));

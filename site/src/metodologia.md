@@ -28,6 +28,8 @@ El tablero describe y no opina: ningún indicador califica a congresistas o banc
 html`<dl>
   <dt>Propuestas legislativas</dt><dd>${I.A1.fuente}. <a href=${I.A1.url} target="_blank" rel="noopener">${I.A1.url}</a>. Corte: ${fechaHora(resumen.fecha_corte_propuestas)}.</dd>
   <dt>Mociones</dt><dd>${I.B1.fuente}. <a href=${I.B1.url} target="_blank" rel="noopener">${I.B1.url}</a>. Corte: ${fechaHora(resumen.fecha_corte_mociones)}.</dd>
+  ${I.C1 ? html`<dt>Votaciones y asistencia del Pleno</dt><dd>${I.C1.fuente}. Se leen los PDF adjuntos a los movimientos de cada moción. Corte: el de las mociones.</dd>` : ""}
+  <dt>Textos de leyes</dt><dd>Archivo Digital de la Legislación del Perú (ADLP), Congreso de la República: <a href="https://www.leyes.congreso.gob.pe/" target="_blank" rel="noopener">www.leyes.congreso.gob.pe</a>, con el PDF de El Peruano de cada ley.</dd>
 </dl>`
 ```
 
@@ -74,7 +76,9 @@ Para cada congresista se cuentan: las propuestas en las que SPLEY lo registra co
 5. **Comparación con 2021-2026.** El Congreso anterior era unicameral y tenía 130 congresistas. Las cifras por cámara no son directamente comparables; la comparación usa "Congreso total", el mismo día del periodo y, cuando corresponde, valores por congresista.
 6. **Reingresos.** Se identifican por la marca "ANTES PL" en el título. No se intenta detectar propuestas de texto parecido a otras anteriores.
 7. **Bancadas pequeñas.** Con pocas propuestas o mociones, un porcentaje puede cambiar mucho con un solo caso. Por eso cada porcentaje muestra también el número de casos.
-8. **Fuentes no usadas.** Algunos servicios del Congreso piden verificación anti-robots, credenciales o rechazan las consultas automatizadas. El tablero no los usa ni intenta eludir esos controles.
+8. **Votaciones: solo las actas adjuntas.** El registro completo de asistencias y votaciones del Pleno no fue accesible de forma automatizada (su servidor rechazó la consulta). Por eso el bloque de votaciones cubre solo las actas que el portal de mociones adjunta a las mociones votadas, todas de la Cámara de Diputados hasta el corte. Las actas escaneadas se leen con OCR; cada una se valida contra los cuadros de totales que imprime y una muestra de registros se revisó a mano.
+9. **Textos de los documentos.** Los textos de mociones y leyes se convierten de PDF a texto. Cuando el PDF es una imagen se usa OCR, que puede confundir letras: esos textos llevan un aviso y la calidad por método se publica en "Buscar en textos". Los textos de las propuestas legislativas no se descargan porque el portal pide una verificación anti-robots.
+10. **Fuentes no usadas.** Algunos servicios del Congreso piden verificación anti-robots, credenciales o rechazan las consultas automatizadas. El tablero no los usa ni intenta eludir esos controles.
 
 ## Cómo citar
 

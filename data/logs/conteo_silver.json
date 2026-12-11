@@ -1,5 +1,5 @@
 {
-  "fecha_hora": "2026-12-11T11:18:29-05:00",
+  "fecha_hora": "2026-12-11T11:43:53-05:00",
   "filas": {
     "bancadas": 9,
     "congresistas": 190,
@@ -11,6 +11,7 @@
     "autores": 6416,
     "dictamenes": 154,
     "autografas": 21,
-    "cortes": 3
+    "leyes": 10,
+    "cortes": 4
   }
 }

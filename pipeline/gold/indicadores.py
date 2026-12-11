@@ -197,8 +197,19 @@ def a6(p: pd.DataFrame, fc: str) -> int:
     if len(duplicadas):
         log.warning("A6: posibles publicadas duplicadas entre cámaras: %s", duplicadas["propuesta_id"].tolist())
     pub["origen"] = pub["tipo_proponente"]
+    # Número y fecha de publicación de la ley (Archivo Digital de la Legislación), cuando existe.
+    ruta_leyes = config.SILVER / "leyes.parquet"
+    if ruta_leyes.exists():
+        leyes = pd.read_parquet(ruta_leyes).explode("propuesta_ids").rename(columns={"propuesta_ids": "propuesta_id"})
+        leyes = leyes[["propuesta_id", "numero_ley", "fecha_publicacion", "url_visor"]].rename(columns={"url_visor": "url_ley"})
+        pub = pub.merge(leyes.drop_duplicates("propuesta_id"), on="propuesta_id", how="left")
+        sin_ley = pub[(pub["tipo"] != "Resolución legislativa") & pub["numero_ley"].isna()]
+        if len(sin_ley):
+            log.warning("A6: publicadas sin número de ley en el ADLP: %s", sin_ley["propuesta_id"].tolist())
+    else:
+        pub["numero_ley"] = pub["fecha_publicacion"] = pub["url_ley"] = None
     cols = ["propuesta_id", "camara", "fecha_presentacion", "titulo", "tipo", "origen", "proponente",
-            "bancada_id", "fecha_aprobacion_autografa", "url_expediente"]
+            "bancada_id", "fecha_aprobacion_autografa", "numero_ley", "fecha_publicacion", "url_ley", "url_expediente"]
     pub = pub.sort_values("fecha_presentacion")[cols]
     resumen = pub.groupby(["tipo", "origen"]).size().rename("propuestas").reset_index()
     return _escribir("A6_publicadas", _meta("A6", fc, datos=_registros(pub), resumen=_registros(resumen)))

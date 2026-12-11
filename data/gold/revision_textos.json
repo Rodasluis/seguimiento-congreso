@@ -1,0 +1,173 @@
+{
+ "fecha": "2026-12-11",
+ "definicion": "Revisión manual de 20 documentos elegidos al azar con semilla fija: 9 extraídos con OCR (incluido el de menor proporción en el léxico), 1 mixto, 7 mociones con capa de texto y 3 leyes. Para cada uno se comparó a la vista la mitad superior de la página 2 del PDF con el texto extraído de esa página.",
+ "resumen": {
+  "revisados": 20,
+  "cuerpo_correcto": 20,
+  "con_ruido_en_membrete_o_firmas": 6,
+  "con_errores_menores": 3
+ },
+ "conclusion": "El cuerpo del texto es fiel al PDF en los 20 documentos. Los errores se concentran en el OCR: membretes con escudos y logos, firmas manuscritas y algunos símbolos (° leído como % o *). Por eso los textos con OCR llevan un aviso y ante cualquier duda prevalece el PDF oficial.",
+ "datos": [
+  {
+   "documento": "00808-2026-2031-CD",
+   "tipo": "Moción",
+   "metodo": "OCR",
+   "pagina_revisada": 2,
+   "resultado": "Coincide, con errores menores",
+   "observacion": "Cuerpo correcto; el OCR leyó «271°-A» como «271%-A»."
+  },
+  {
+   "documento": "00755-2026-2031-CD",
+   "tipo": "Moción",
+   "metodo": "OCR",
+   "pagina_revisada": 2,
+   "resultado": "Coincide, con ruido en el membrete",
+   "observacion": "Cuerpo correcto; el membrete con escudo y logos produce texto sin sentido al inicio de la página."
+  },
+  {
+   "documento": "00155-2026-2031-CD",
+   "tipo": "Moción",
+   "metodo": "OCR",
+   "pagina_revisada": 2,
+   "resultado": "Coincide, con ruido en el membrete",
+   "observacion": "Cuerpo correcto, cifras y montos incluidos; caracteres sueltos del logo al inicio."
+  },
+  {
+   "documento": "00065-2026-2031-S",
+   "tipo": "Moción",
+   "metodo": "OCR",
+   "pagina_revisada": 2,
+   "resultado": "Coincide, con ruido en el membrete",
+   "observacion": "Cuerpo correcto; caracteres sueltos del escudo al inicio."
+  },
+  {
+   "documento": "00031-2026-2031-S",
+   "tipo": "Moción",
+   "metodo": "OCR",
+   "pagina_revisada": 2,
+   "resultado": "Coincide, con ruido en el membrete",
+   "observacion": "Cuerpo y porcentajes correctos; el nombre del senador en el membrete se lee incompleto."
+  },
+  {
+   "documento": "01070-2026-2031-CD",
+   "tipo": "Moción",
+   "metodo": "OCR",
+   "pagina_revisada": 2,
+   "resultado": "Coincide, con errores menores",
+   "observacion": "Cuerpo y montos correctos; «N.°» leído como «N.*» y caracteres sueltos del membrete."
+  },
+  {
+   "documento": "00410-2026-2031-CD",
+   "tipo": "Moción",
+   "metodo": "OCR",
+   "pagina_revisada": 2,
+   "resultado": "Coincide, con ruido en el membrete",
+   "observacion": "Cuerpo correcto; texto sin sentido del escudo al inicio."
+  },
+  {
+   "documento": "00057-2026-2031-CD",
+   "tipo": "Moción",
+   "metodo": "OCR",
+   "pagina_revisada": 2,
+   "resultado": "Coincide, con errores menores",
+   "observacion": "Cuerpo correcto; en el lema del membrete se pierden espacios («Esperanzay elFortalecimiento»)."
+  },
+  {
+   "documento": "00154-2026-2031-S",
+   "tipo": "Moción",
+   "metodo": "OCR",
+   "pagina_revisada": 2,
+   "resultado": "Coincide en el texto; firmas ilegibles",
+   "observacion": "Parte resolutiva correcta; el bloque de firmas manuscritas produce texto sin sentido y los nombres de los firmantes se leen solo en parte."
+  },
+  {
+   "documento": "00445-2026-2031-CD",
+   "tipo": "Moción",
+   "metodo": "Texto y OCR",
+   "pagina_revisada": 2,
+   "resultado": "Coincide",
+   "observacion": "Página con capa de texto dentro de un documento mixto; texto idéntico."
+  },
+  {
+   "documento": "00291-2026-2031-S",
+   "tipo": "Moción",
+   "metodo": "Texto del PDF",
+   "pagina_revisada": 2,
+   "resultado": "Coincide",
+   "observacion": "Capa de texto; texto idéntico."
+  },
+  {
+   "documento": "00234-2026-2031-S",
+   "tipo": "Moción",
+   "metodo": "Texto del PDF",
+   "pagina_revisada": 2,
+   "resultado": "Coincide",
+   "observacion": "Capa de texto; texto idéntico, negritas conservadas."
+  },
+  {
+   "documento": "00444-2026-2031-CD",
+   "tipo": "Moción",
+   "metodo": "Texto del PDF",
+   "pagina_revisada": 2,
+   "resultado": "Coincide",
+   "observacion": "Capa de texto; texto y porcentajes idénticos."
+  },
+  {
+   "documento": "00671-2026-2031-CD",
+   "tipo": "Moción",
+   "metodo": "Texto del PDF",
+   "pagina_revisada": 2,
+   "resultado": "Coincide",
+   "observacion": "Capa de texto; texto idéntico."
+  },
+  {
+   "documento": "00937-2026-2031-CD",
+   "tipo": "Moción",
+   "metodo": "Texto del PDF",
+   "pagina_revisada": 2,
+   "resultado": "Coincide",
+   "observacion": "Capa de texto; texto idéntico."
+  },
+  {
+   "documento": "01393-2026-2031-CD",
+   "tipo": "Moción",
+   "metodo": "Texto del PDF",
+   "pagina_revisada": 2,
+   "resultado": "Coincide",
+   "observacion": "Capa de texto; texto idéntico."
+  },
+  {
+   "documento": "00362-2026-2031-CD",
+   "tipo": "Moción",
+   "metodo": "Texto del PDF",
+   "pagina_revisada": 2,
+   "resultado": "Coincide",
+   "observacion": "Capa de texto; montos y códigos idénticos."
+  },
+  {
+   "documento": "ley-32744",
+   "tipo": "Ley",
+   "metodo": "Texto del PDF",
+   "pagina_revisada": 2,
+   "resultado": "Coincide",
+   "observacion": "El Peruano a dos columnas: el orden de lectura (columna izquierda y luego derecha) es correcto."
+  },
+  {
+   "documento": "ley-32743",
+   "tipo": "Ley",
+   "metodo": "Texto del PDF",
+   "pagina_revisada": 2,
+   "resultado": "Coincide",
+   "observacion": "El Peruano a dos columnas: orden de lectura correcto, numerales conservados."
+  },
+  {
+   "documento": "ley-32746",
+   "tipo": "Ley",
+   "metodo": "Texto del PDF",
+   "pagina_revisada": 2,
+   "resultado": "Coincide",
+   "observacion": "El Peruano a dos columnas: orden de lectura correcto, firmas impresas incluidas."
+  }
+ ]
+}

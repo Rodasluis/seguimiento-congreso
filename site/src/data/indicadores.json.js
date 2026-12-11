@@ -16,6 +16,8 @@ const bancadas = leerCsv(join(CATALOGOS, "bancadas.csv")).map((b) => ({
 escribir({
   resumen: leerGold("resumen.json"),
   definiciones: leerGold("indicadores.json"),
+  votaciones_mocion: leerGold("votaciones_mocion.json", {opcional: true})?.datos ?? null,
+  revision_votos: leerGold("revision_votos.json", {opcional: true}),
   indicadores,
   bancadas
 });

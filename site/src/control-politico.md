@@ -50,10 +50,11 @@ display(tarjeta({
 
 ```js
 const fichas = casos.map((c) => {
-  const v = votaciones[c.codigo];
-  const votos = c.votos_favor != null
-    ? `Votación registrada en el portal: ${c.votos_favor} a favor, ${c.votos_contra} en contra, ${c.abstenciones} abstenciones.`
-    : v ? `Votación de admisión según el registro nominal (PDF): ${v.si} a favor, ${v.no} en contra, ${v.abst} abstenciones.` : "El portal no registra el conteo de votos en el texto de sus movimientos.";
+  const vs = votaciones[c.codigo] ?? [];
+  const textoPortal = c.votos_favor != null
+    ? `Votación registrada en el texto del portal: ${c.votos_favor} a favor, ${c.votos_contra} en contra, ${c.abstenciones} abstenciones.`
+    : vs.length ? "" : "El portal no registra el conteo de votos en el texto de sus movimientos.";
+  const votos = html`${textoPortal}${vs.length ? html`<br>Según las actas nominales del Pleno: ${vs.map((v, i) => html`${i ? "; " : ""}${fecha(v.fecha)} ${v.hora}, ${v.tipo_asunto.toLowerCase()}: ${v.a_favor} a favor, ${v.en_contra} en contra, ${v.abstencion} abstenciones (<a href=${v.url_pdf} target="_blank" rel="noopener">acta</a>)`)}. <a href="./votaciones">Ver el detalle por bancada</a>.` : ""}`;
   return html`<div class="caso">
     <strong>${etiquetaCaso(c)}</strong> — ${c.resultado}<br>
     <span class="corte">Presentada el ${fecha(c.fecha_presentacion)} · ${c.n_firmantes} firmantes · bancada asignada: ${NOMBRES[c.bancada_id] ?? "sin bancada"}${c.n_retiros_firma ? ` · ${c.n_retiros_firma} retiros de firma` : ""} · <a href=${c.url_portal} target="_blank" rel="noopener">Ver en el portal</a></span>

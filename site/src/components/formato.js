@@ -23,6 +23,7 @@ export function fechaHora(iso) {
 }
 export function fecha(iso) {
   if (!iso) return "—";
+  if (iso instanceof Date) iso = new Date(+iso - 5 * 3600e3).toISOString(); // hora de Lima
   const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
   return m ? `${m[3]}/${m[2]}/${m[1]}` : String(iso);
 }

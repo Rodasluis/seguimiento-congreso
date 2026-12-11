@@ -1,0 +1,190 @@
+{
+ "fecha": "2026-12-11",
+ "definicion": "Muestra de 20 registros (14 de actas escaneadas, con 6 códigos poco frecuentes sobrerrepresentados, y 6 de actas digitales) elegidos al azar con semilla fija. Para cada uno se recortó la fila del PDF original y se comparó a la vista con el nombre, la bancada y el código leídos.",
+ "resumen": {
+  "revisados": 20,
+  "coinciden": 20
+ },
+ "datos": [
+  {
+   "acta": "Adjunto 34858 (2026-09-10 11:10)",
+   "votacion_id": "d32c5f8f697d-1",
+   "congresista": "Domínguez Herrera, Carlos Alberto",
+   "lectura": "FP · ausente",
+   "metodo": "OCR (escaneo)",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 34824 (2026-09-10 12:24)",
+   "votacion_id": "4290f87051f2-1",
+   "congresista": "Chang Apuy, Félix See Hung",
+   "lectura": "RP · licencia por enfermedad",
+   "metodo": "OCR (escaneo)",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 34897 (2026-09-10 15:49)",
+   "votacion_id": "2beb3038f4a1-1",
+   "congresista": "Aguirre Ramos, Marlon Alberto",
+   "lectura": "JP · abstención",
+   "metodo": "OCR (escaneo)",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 34891 (2026-09-10 10:33)",
+   "votacion_id": "e25da2f13033-1",
+   "congresista": "Pacheco Quispe, Marco Antonio",
+   "lectura": "FP · licencia oficial",
+   "metodo": "OCR (escaneo)",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 34897 (2026-09-10 15:49)",
+   "votacion_id": "2beb3038f4a1-1",
+   "congresista": "Aranda Vásquez, Christian",
+   "lectura": "RP · licencia oficial",
+   "metodo": "OCR (escaneo)",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 34893 (2026-09-10 10:42)",
+   "votacion_id": "34d99c8bf14e-1",
+   "congresista": "Reto Otero, Oscar de Jesús",
+   "lectura": "PBG · preside la sesión",
+   "metodo": "OCR (escaneo)",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 34824 (2026-09-10 12:24)",
+   "votacion_id": "4290f87051f2-1",
+   "congresista": "Barbarán Reyes, Rosangella Andrea",
+   "lectura": "FP · a favor",
+   "metodo": "OCR (escaneo)",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 34824 (2026-09-10 12:24)",
+   "votacion_id": "4290f87051f2-1",
+   "congresista": "Segura Figueroa, Gustavo Alexander",
+   "lectura": "RP · a favor",
+   "metodo": "OCR (escaneo)",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 34824 (2026-09-10 12:24)",
+   "votacion_id": "4290f87051f2-1",
+   "congresista": "Peña Córdova, Olver",
+   "lectura": "JP · a favor",
+   "metodo": "OCR (escaneo)",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 34858 (2026-09-10 11:10)",
+   "votacion_id": "d32c5f8f697d-1",
+   "congresista": "Dodero Jovich, Pierangeli Daniela",
+   "lectura": "FP · a favor",
+   "metodo": "OCR (escaneo)",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 34899 (2026-09-10 15:52)",
+   "votacion_id": "77b176df2da7-1",
+   "congresista": "Soto Ferrari, Luz Mérida",
+   "lectura": "JP · a favor",
+   "metodo": "OCR (escaneo)",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 34897 (2026-09-10 15:49)",
+   "votacion_id": "2beb3038f4a1-1",
+   "congresista": "Medina Stein, Andrea Dayna",
+   "lectura": "PCO · a favor",
+   "metodo": "OCR (escaneo)",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 34824 (2026-09-10 12:24)",
+   "votacion_id": "4290f87051f2-1",
+   "congresista": "Takayama Jiménez, Liliana Milagros",
+   "lectura": "FP · a favor",
+   "metodo": "OCR (escaneo)",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 34897 (2026-09-10 15:49)",
+   "votacion_id": "2beb3038f4a1-1",
+   "congresista": "Prado Vallejos, Lila Marianela",
+   "lectura": "PBG · en contra",
+   "metodo": "OCR (escaneo)",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 37078 (2026-11-26 13:05)",
+   "votacion_id": "eb2f8d4d6f04-2",
+   "congresista": "Silupú Inga, María Luisa",
+   "lectura": "FP · en contra",
+   "metodo": "capa de texto",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 37079 (2026-11-26 15:16)",
+   "votacion_id": "2879677d92e7-2",
+   "congresista": "Yonz Nuñez, Mady Verónica",
+   "lectura": "RP · a favor",
+   "metodo": "capa de texto",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 37078 (2026-11-26 13:05)",
+   "votacion_id": "eb2f8d4d6f04-2",
+   "congresista": "López Letona, Heber",
+   "lectura": "PCO · a favor",
+   "metodo": "capa de texto",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 37456 (2026-12-03 19:04)",
+   "votacion_id": "0214494f50ef-2",
+   "congresista": "Valqui Ordoñez, Jhonn Brayam",
+   "lectura": "FP · en contra",
+   "metodo": "capa de texto",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 37078 (2026-11-26 13:02)",
+   "votacion_id": "eb2f8d4d6f04-1",
+   "congresista": "Zegarra Sánchez, Carlos Alberto",
+   "lectura": "FP · presente",
+   "metodo": "capa de texto",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  },
+  {
+   "acta": "Adjunto 37456 (2026-12-03 19:01)",
+   "votacion_id": "0214494f50ef-1",
+   "congresista": "Abensur Pinasco, Jaime Américo",
+   "lectura": "FP · ausente",
+   "metodo": "capa de texto",
+   "resultado": "Coincide",
+   "observacion": "Nombre, bancada y código iguales a la imagen del acta."
+  }
+ ]
+}

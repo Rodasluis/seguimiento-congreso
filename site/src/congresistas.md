@@ -13,6 +13,7 @@ const base = FileAttachment("data/indicadores.json").json();
 const fichas = FileAttachment("data/congresistas.json").json();
 const propuestas = FileAttachment("data/propuestas.json").json();
 const mociones = FileAttachment("data/mociones.json").json();
+const nominal = FileAttachment("data/votaciones.json").json();
 ```
 
 ```js
@@ -97,6 +98,27 @@ if (c) {
     ${susMociones.length ? tablaDatos(susMociones, {columnas: colsM, filasVisibles: 10, formatos: {sumilla: (t) => html`<span title=${t}>${t && t.length > 110 ? t.slice(0, 110) + "…" : t}</span>`}}) : html`<p class="definicion">No firmó mociones hasta el corte.</p>`}
     <div class="pie"><p>Fuente: ${base.indicadores.B1.fuente}. Corte: ${fechaHora(mociones.fecha_corte)}. <a href=${base.indicadores.B1.url} target="_blank" rel="noopener">Registro oficial</a></p><div class="acciones">${susMociones.length ? bM : ""}</div></div>
   </section>`);
+  const C1 = base.indicadores.C1, C2 = base.indicadores.C2;
+  const asis = C2?.datos.find((d) => d.congresista_id === c.congresista_id);
+  if (C1 && asis) {
+    const vot = new Map(C1.datos.map((v) => [v.votacion_id, v]));
+    const susVotos = nominal.votos.filter((d) => d.congresista_id === c.congresista_id && vot.has(d.votacion_id))
+      .map((d) => ({...vot.get(d.votacion_id), significado: d.significado, bancada_acta: d.bancada_acta}))
+      .sort((a, b) => d3.ascending(`${a.fecha} ${a.hora}`, `${b.fecha} ${b.hora}`));
+    const colsV = ["fecha", "hora", "tipo_asunto", "mociones", "significado", "bancada_acta", "url_pdf"];
+    const bV = html`<button type="button" class="boton">Descargar (CSV)</button>`;
+    bV.onclick = () => descargarCSV(susVotos, `votos_${c.congresista_id}_${C1.fecha_corte.slice(0, 10)}`, colsV, ETIQUETAS);
+    display(html`<section class="tarjeta">
+      <h3>Votaciones del Pleno con acta nominal (${susVotos.length})</h3>
+      <p class="definicion">Asistencia en ${asis.pasadas_de_lista} pasadas de lista con acta: presente en ${asis.presente}, ausente en ${asis.ausente}, con licencia en ${asis.licencia}.
+        Votó (a favor, en contra o abstención) en ${asis.votos_emitidos} de ${asis.votaciones - asis.preside} votaciones${asis.preside ? ` (presidió ${asis.preside})` : ""}.
+        Solo cubre las actas que el portal de mociones adjunta a una moción; no es el total de votaciones del Pleno.</p>
+      ${tablaDatos(susVotos, {columnas: colsV, filasVisibles: 11})}
+      <div class="pie"><p>Fuente: ${C1.fuente}. Corte: ${fechaHora(C1.fecha_corte)}. <a href="./votaciones">Ver todas las votaciones</a> · <a href="./metodologia#C2">¿Cómo se calcula?</a></p><div class="acciones">${bV}</div></div>
+    </section>`);
+  } else if (C1 && c.camara === "S") {
+    display(html`<section class="tarjeta"><h3>Votaciones del Pleno</h3><p class="definicion">Hasta el corte, el portal de mociones no adjunta actas nominales de votación del Senado.</p></section>`);
+  }
 }
 ```
 

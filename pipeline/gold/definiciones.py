@@ -12,6 +12,12 @@ URL_SPLEY = "https://wb2server.congreso.gob.pe/spley-portal/"
 FUENTE_SMOCIONES = "Portal de mociones (SMOCIONES), Congreso de la República: listado y detalle de cada moción"
 URL_SMOCIONES = "https://wb2server.congreso.gob.pe/smociones-portal/"
 
+FUENTE_ACTAS = ("Actas de asistencia y votación del Pleno adjuntas a las mociones en el portal de mociones (SMOCIONES), "
+                "Congreso de la República")
+AVISO_MUESTRA_ACTAS = ("Cubre solo las votaciones y pasadas de lista cuyas actas el portal de mociones adjunta a una moción; no es el "
+                       "total de votaciones del Pleno. El registro completo (\"Asistencias y votaciones del Pleno\") no fue accesible "
+                       "desde este proyecto (ver Metodología). Hasta el corte, solo hay actas de la Cámara de Diputados.")
+
 AVISO_BICAMERAL = ("El Congreso 2021-2026 era unicameral y el actual es bicameral: las cifras por cámara no son "
                    "directamente comparables con el periodo anterior. El comparativo usa \"Congreso total\".")
 
@@ -80,7 +86,7 @@ INDICADORES: dict[str, dict] = {
                        "su origen y la fecha de aprobación de la autógrafa cuando SPLEY la registra."),
         "unidad": "propuestas", "fuente": FUENTE_SPLEY, "url": URL_SPLEY,
         "desagregaciones": ["tipo (ley, resolución legislativa, Cuenta General)", "origen", "cámara"],
-        "notas": ["El número de ley y la fecha de publicación deben verificarse en El Peruano; SPLEY solo registra el estado.",
+        "notas": ["El número de ley y la fecha de publicación vienen del Archivo Digital de la Legislación del Perú (ADLP), cuyo expediente enlaza cada ley con su propuesta en SPLEY. Las resoluciones legislativas del periodo no figuran en el ADLP y quedan sin número.",
                   "Una propuesta aprobada por Diputados y remitida al Senado figura en ambos listados con números distintos (-CD y -S). El registro de Diputados se queda en \"remitida\" aunque el Senado publique la ley, así que en \"Congreso total\" se suman las publicadas de los tres listados (Diputados, Senado con las remitidas, y sesión conjunta) sin contar dos veces."],
         "version": 1,
     },
@@ -149,6 +155,47 @@ INDICADORES: dict[str, dict] = {
         "unidad": "mociones", "fuente": FUENTE_SMOCIONES, "url": URL_SMOCIONES,
         "desagregaciones": ["cámara"],
         "notas": ["\"Concurrió\" se basa en el estado registrado en el portal, no en el acta de la sesión."],
+        "version": 1,
+    },
+    # --- C. Votaciones y representación (Fase 3) ---
+    "C1": {
+        "titulo": "Votaciones del Pleno con acta nominal disponible",
+        "definicion": ("Cada votación del Pleno cuya acta nominal (PDF con el voto de cada congresista) el portal de mociones "
+                       "adjunta a una moción: fecha y hora, asunto, y número de congresistas por opción (a favor, en contra, "
+                       "abstención, sin respuesta), ausentes y con licencia, en total y por bancada."),
+        "unidad": "votaciones", "fuente": FUENTE_ACTAS, "url": URL_SMOCIONES,
+        "desagregaciones": ["cámara", "bancada (según el acta)", "tipo de asunto"],
+        "notas": [AVISO_MUESTRA_ACTAS,
+                  "Las actas escaneadas se leen con reconocimiento óptico de caracteres (OCR) y las digitales desde su capa de texto. "
+                  "Cada acta se valida contra los cuadros impresos en ella (totales y conteo por bancada); solo se publican votos de actas que cuadran.",
+                  "Quien preside la sesión no vota; el sistema del Pleno lo cuenta como \"sin respuesta\" en el cuadro por bancada. Aquí figura como \"Preside\".",
+                  "El acta no indica si la votación aprobó o rechazó el asunto: el resultado, cuando existe, está en el movimiento de la moción (B4).",
+                  "La admisión a debate de una interpelación no exige mayoría: el artículo 131 de la Constitución, citado en el seguimiento de la moción, "
+                  "pide el voto de al menos un tercio de los diputados hábiles. Por eso una interpelación puede figurar como admitida con más votos en contra que a favor."],
+        "version": 1,
+    },
+    "C2": {
+        "titulo": "Asistencia y participación en las actas disponibles",
+        "definicion": ("Asistencia: pasadas de lista (actas de asistencia) en las que el congresista figura como presente / "
+                       "pasadas de lista disponibles. Participación: votaciones en las que votó a favor, en contra o se abstuvo / "
+                       "votaciones disponibles, sin contar aquellas en las que presidía la sesión. Las licencias se cuentan aparte, no como ausencias."),
+        "unidad": "porcentaje", "fuente": FUENTE_ACTAS, "url": URL_SMOCIONES,
+        "desagregaciones": ["congresista", "bancada actual"],
+        "notas": [AVISO_MUESTRA_ACTAS,
+                  "Por bancada, la tasa se calcula sobre el total de registros de sus integrantes (no es el promedio de las tasas individuales).",
+                  "No es un ranking: una ausencia puede deberse a una comisión, una representación u otra tarea que el acta no registra como licencia."],
+        "version": 1,
+    },
+    "C3": {
+        "titulo": "Cohesión de bancada (índice de Rice)",
+        "definicion": ("Para cada votación y bancada: |a favor − en contra| / (a favor + en contra), con los integrantes de la bancada "
+                       "(según el acta) que votaron a favor o en contra. Vale 1 si todos votaron igual y 0 si se dividieron en mitades. "
+                       "El promedio por bancada es la media simple de sus votaciones con al menos dos votos a favor o en contra."),
+        "unidad": "índice de 0 a 1", "fuente": FUENTE_ACTAS, "url": URL_SMOCIONES,
+        "desagregaciones": ["bancada", "votación"],
+        "notas": [AVISO_MUESTRA_ACTAS,
+                  "Las abstenciones y los \"sin respuesta\" no entran en el índice, como en su definición original (Rice, 1925).",
+                  "Con pocas votaciones el promedio es inestable: léase junto al número de votaciones de cada bancada."],
         "version": 1,
     },
 }

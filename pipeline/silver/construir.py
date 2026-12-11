@@ -386,6 +386,54 @@ def propuestas(periodo: int = config.PERIODO_ACTUAL, sufijo: str = "") -> dict[s
 # catálogos y cortes
 # ---------------------------------------------------------------------------------------
 
+_CAMARA_URL = {"diputados": "CD", "senado": "S", "congreso": "CR"}
+_ENLACE_SPLEY = re.compile(r"spley-portal/#/(diputados|senado|congreso)/expediente/(\d{4})/(\d+)")
+
+
+def leyes() -> dict[str, int]:
+    """Leyes publicadas en el periodo según el Archivo Digital de la Legislación, con la
+    propuesta de SPLEY a la que enlaza su expediente."""
+    from ..fuentes import adlp
+
+    base = config.RAW / "adlp"
+    if not base.exists():
+        return {}
+    cortes_lista = sorted(p.name for p in base.iterdir() if p.is_dir() and p.name != "expedientes")
+    if not cortes_lista:
+        return {}
+    corte = cortes_lista[-1]
+    lista = {}
+    for pag in sorted((base / corte).glob("leyes_t*_p*.json.gz")):
+        for f in (raw.leer_json(pag) or {}).get("data") or []:
+            lista[f["numLey"]] = f
+    filas = []
+    for ruta in sorted((base / "expedientes").glob("*.json.gz")):
+        d = (raw.leer_json(ruta) or {}).get("data") or {}
+        ley = d.get("ley") or {}
+        numero = str(ley.get("numLey") or ruta.name.split(".")[0])
+        enlaces = sorted({m.groups() for r in d.get("recursos") or [] for m in [_ENLACE_SPLEY.search(r.get("enlace") or "")] if m})
+        propuestas_ids = [f"{int(n):05d}-{p}-{int(p) + 5}-{_CAMARA_URL[c]}" for c, p, n in enlaces]
+        tiene_pdf = any(r.get("tipoRecursoLeyItemMenu") == 1 and r.get("contentType") == "application/pdf" for r in d.get("recursos") or [])
+        meta = lista.get(numero, {})
+        filas.append({
+            "numero_ley": numero,
+            "tipo_norma": ley.get("tipoNorma") or meta.get("tipoNorma"),
+            "titulo": (ley.get("tituloLey") or meta.get("ley") or "").strip(),
+            "fecha_publicacion": _fecha(meta.get("fpublicacion")),
+            "propuesta_ids": propuestas_ids,
+            "propuesta_principal": propuestas_ids[0] if propuestas_ids else None,
+            "tiene_pdf": tiene_pdf,
+            "url_visor": adlp.url_visor(numero),
+            "url_pdf": adlp.url_pdf(numero),
+            "corte_id": corte,
+        })
+    df = pd.DataFrame(filas)
+    if len(df):
+        df = df[df["fecha_publicacion"] >= pd.Timestamp(config.INSTALACION[config.PERIODO_ACTUAL])]
+        df = df.sort_values("numero_ley").reset_index(drop=True)
+    return {"leyes": _guardar(df, "leyes")}
+
+
 def bancadas() -> dict[str, int]:
     return {"bancadas": _guardar(nz.bancadas(), "bancadas")}
 
@@ -409,6 +457,7 @@ def todo() -> dict[str, int]:
     n.update(propuestas())
     if (config.RAW / "spley" / str(config.PERIODO_ANTERIOR)).exists():
         n.update(propuestas(config.PERIODO_ANTERIOR, sufijo="_2021"))
+    n.update(leyes())
     n.update(cortes())
     with open(config.LOGS / "conteo_silver.json", "w", encoding="utf-8") as f:
         json.dump({"fecha_hora": config.ahora().isoformat(timespec="seconds"), "filas": n}, f, ensure_ascii=False, indent=2)
