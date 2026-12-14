@@ -121,6 +121,10 @@ table { font-variant-numeric: tabular-nums; }
   border-radius: 999px; padding: 0.2rem 0.7rem;
 }
 .chip a { color: inherit; }
+/* Enlace de descarga en la cabecera (bases en Excel) */
+a.chip-enlace { text-decoration: none; background: var(--acento); color: #ffffff; border-color: var(--acento); }
+a.chip-enlace::before { content: "↓"; font-weight: 700; }
+a.chip-enlace:hover { filter: brightness(1.08); }
 
 /* Títulos de sección */
 #observablehq-main h2 { font-size: 1.25rem; font-weight: 720; letter-spacing: -0.01em; margin: 2rem 0 0.25rem; max-width: none; }
@@ -178,8 +182,7 @@ table { font-variant-numeric: tabular-nums; }
 }
 .tarjeta p, .tarjeta ul, .tarjeta ol, .tarjeta dl, .tarjeta table { max-width: none; }
 /* Los hijos de la tarjeta (flex) no deben crecer al ancho de una tabla larga. */
-.tarjeta > *, .extras > *, .grafico > * { min-width: 0; max-width: 100%; }
-.extras { min-width: 0; }
+.tarjeta > *, .grafico > * { min-width: 0; max-width: 100%; }
 .tarjeta h3 {
   margin: 0; font-size: 1.02rem; font-weight: 700; color: var(--tinta); line-height: 1.3;
   border-left: 4px solid var(--acento); padding-left: 0.6rem; max-width: none;
@@ -189,19 +192,21 @@ table { font-variant-numeric: tabular-nums; }
 .tarjeta .definicion { margin: 0; color: var(--tinta-2); font-size: 0.88rem; }
 .tarjeta .grafico { overflow-x: auto; flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; }
 .tarjeta .grafico > * { max-width: 100%; }
-.como-leer {
-  background: var(--acento-suave); border-radius: 10px; padding: 0.55rem 0.8rem; font-size: 0.86rem; color: var(--tinta);
-  border: 1px solid var(--acento-borde);
+/* Recuadro con la definición exacta y las notas del indicador */
+.recuadro {
+  background: var(--acento-suave); border: 1px solid var(--acento-borde); border-left: 3px solid var(--acento);
+  border-radius: 10px; padding: 0.55rem 0.85rem; font-size: 0.85rem; line-height: 1.5; color: var(--tinta);
 }
-.como-leer b { color: var(--acento); font-weight: 700; }
+.recuadro p { margin: 0; }
+.recuadro-nota { margin-top: 0.35rem; font-size: 0.8rem; color: var(--tinta-2); }
+.recuadro-nota ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
+.recuadro-nota li { margin: 0.1rem 0; }
+.recuadro a { color: var(--acento); }
 .tarjeta details > summary { cursor: pointer; font-size: 0.84rem; color: var(--tinta-2); font-weight: 600; list-style-position: inside; }
 .tarjeta details > summary:hover { color: var(--acento); }
 .tarjeta details[open] > summary { margin-bottom: 0.4rem; }
 .tarjeta details.mas { font-size: 0.86rem; color: var(--tinta-2); }
 .tarjeta details.mas p, .tarjeta details.mas div { margin: 0 0 0.35rem; font-size: 0.86rem; color: var(--tinta-2); }
-.extras { display: flex; flex-wrap: wrap; gap: 0.2rem 1.25rem; }
-.extras > details { flex: 1 1 100%; }
-.extras > details:not([open]) { flex: 0 0 auto; }
 .tarjeta .pie {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem 1rem;
   border-top: 1px solid var(--rejilla); padding-top: 0.55rem; margin-top: auto;
@@ -214,6 +219,8 @@ table { font-variant-numeric: tabular-nums; }
   border: 1px solid var(--eje); border-radius: 999px; padding: 0.15rem 0.65rem; cursor: pointer;
 }
 .tarjeta .acciones button:hover { border-color: var(--acento); color: var(--acento); }
+.tarjeta .acciones button.exportar { color: var(--acento); background: var(--acento-suave); border-color: var(--acento-borde); }
+.tarjeta .acciones button.exportar::before { content: "↓ "; }
 .tarjeta button:focus-visible, .boton:focus-visible, .tarjeta summary:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 
 /* ------------------------------------------------------------------ */
@@ -284,42 +291,101 @@ table { font-variant-numeric: tabular-nums; }
 .marca-ocr { font-size: 0.75rem; border: 1px solid var(--tinta-2); border-radius: 999px; padding: 0 0.45rem; color: var(--tinta); }
 .insignia { display: inline-block; font-size: 0.75rem; font-weight: 650; border-radius: 999px; padding: 0.05rem 0.55rem; background: var(--acento-suave); color: var(--acento); border: 1px solid var(--acento-borde); }
 
-/* Accesos de la portada */
-.accesos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; margin: 0 0 1.25rem; }
-@media (max-width: 1100px) { .accesos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .accesos { grid-template-columns: minmax(0, 1fr); } }
-.accesos a {
-  display: flex; flex-direction: column; gap: 0.2rem; text-decoration: none; color: var(--tinta); background: var(--superficie);
-  border: 1px solid var(--borde); border-radius: 14px; padding: 0.8rem 0.95rem; box-shadow: var(--sombra); transition: transform 0.15s, border-color 0.15s;
-}
-.accesos a:hover { transform: translateY(-2px); border-color: var(--acento-borde); }
-.accesos strong { font-size: 0.95rem; color: var(--acento); }
-.accesos span { font-size: 0.84rem; color: var(--tinta-2); }
+/* Coincidencias de la búsqueda en el texto completo (Propuestas y Mociones) */
+.coincidencias { background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px; padding: 0.7rem 1rem; margin: 0 0 1.1rem; box-shadow: var(--sombra); }
+.coincidencias-titulo { margin: 0 0 0.3rem; font-weight: 650; font-size: 0.9rem; }
+.coincidencias ul { max-width: none; margin: 0; padding-left: 1.1rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem 1.5rem; }
+@media (max-width: 860px) { .coincidencias ul { grid-template-columns: minmax(0, 1fr); } }
+.coincidencias li { font-size: 0.86rem; }
+.extracto { color: var(--tinta-2); font-size: 0.82rem; }
+.extracto mark { background: #fde68a; color: #191919; border-radius: 2px; padding: 0 1px; }
+.estado-busqueda { margin: -0.6rem 0 1rem; font-size: 0.85rem; color: var(--tinta-2); }
 
-/* Descargas */
-.descargas { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.1rem; }
-.descargas .tarjeta { margin: 0; }
+/* ------------------------------------------------------------------ */
+/* Inicio: guía del Congreso                                           */
+/* ------------------------------------------------------------------ */
+.guia { margin: 0 0 1.25rem; }
+.guia > p, .guia-texto > p { max-width: 900px; margin: 0 0 0.7rem; line-height: 1.6; }
+.guia-texto ul { max-width: 900px; margin: 0 0 0.7rem; padding-left: 1.2rem; line-height: 1.55; }
+.guia-texto li { margin: 0.15rem 0; }
+.cita { color: var(--tinta-2); font-size: 0.8rem; }
+.cita a { color: inherit; text-decoration: underline; text-decoration-color: var(--eje); }
+.ir {
+  display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 650; font-size: 0.88rem; text-decoration: none;
+  color: var(--acento); background: var(--acento-suave); border: 1px solid var(--acento-borde); border-radius: 999px; padding: 0.3rem 0.9rem;
+}
+.ir::after { content: "→"; }
+.ir:hover { border-color: var(--acento); }
+.irs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0 0; }
+
+/* Las cámaras: tres tarjetas */
+.camaras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0.8rem 0 0.6rem; }
+@media (max-width: 960px) { .camaras { grid-template-columns: minmax(0, 1fr); } }
+.camara { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); box-shadow: var(--sombra); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.45rem; }
+.camara h3 { margin: 0; font-size: 1.05rem; }
+.camara .escanos { font-size: 2rem; font-weight: 760; letter-spacing: -0.02em; color: var(--contraste-texto); line-height: 1; }
+.camara .escanos small { font-size: 0.85rem; font-weight: 600; color: var(--tinta-2); letter-spacing: 0; margin-left: 0.35rem; }
+.camara p, .camara ul { margin: 0; font-size: 0.88rem; line-height: 1.5; }
+.camara ul { padding-left: 1.1rem; }
+.camara .cita { margin-top: auto; }
+
+/* Ruta de una propuesta o de una moción: pasos numerados unidos por una línea */
+.ruta { list-style: none; max-width: none; margin: 1.7rem 0 0.6rem; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.8rem; counter-reset: paso; }
+.ruta > li { position: relative; counter-increment: paso; background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; box-shadow: var(--sombra);
+  padding: 2.1rem 0.85rem 0.8rem; display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.ruta > li::before { content: counter(paso); position: absolute; top: -0.95rem; left: 0.85rem; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  background: var(--contraste); color: #ffffff; font-weight: 750; font-size: 0.9rem; display: grid; place-items: center; box-shadow: 0 0 0 4px var(--plano); }
+.ruta > li:not(:last-child)::after { content: ""; position: absolute; top: 0; left: calc(0.85rem + 1.9rem + 6px); right: -0.8rem; height: 2px; background: var(--acento-borde); transform: translateY(-1px); }
+.ruta h4 { margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--tinta); }
+.ruta p { margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--tinta); }
+.ruta .cita { margin-top: auto; padding-top: 0.25rem; }
+.ruta .conteo { align-self: flex-start; font-size: 0.78rem; font-weight: 650; color: var(--acento); background: var(--acento-suave); border: 1px solid var(--acento-borde); border-radius: 999px; padding: 0.05rem 0.55rem; text-decoration: none; }
+a.conteo:hover { border-color: var(--acento); }
+@media (max-width: 1100px) {
+  .ruta { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; margin-left: 0.4rem; }
+  .ruta > li:not(:last-child)::after { top: auto; bottom: -1.4rem; left: 1.75rem; right: auto; width: 2px; height: 1.4rem; transform: none; }
+}
+.salidas { background: var(--plano); border: 1px dashed var(--eje); border-radius: 12px; padding: 0.6rem 0.9rem; font-size: 0.86rem; margin: 0.4rem 0 0.6rem; max-width: none; }
+.salidas strong { color: var(--tinta); }
+
+/* Tipos de moción y reglas de control político */
+.tipos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; margin: 0.6rem 0 0.8rem; }
+.tipos.cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .tipos.cuatro { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .tipos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .tipos, .tipos.cuatro { grid-template-columns: minmax(0, 1fr); } }
+/* Reglas de firmas y votos: cifra grande, unidad y norma. */
+.regla { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: 0.6rem; align-items: start; padding: 0.45rem 0; border-top: 1px solid var(--borde); }
+.tipos > div > .regla:first-of-type { border-top: 0; padding-top: 0.2rem; }
+.regla-n { font-size: 1.6rem; font-weight: 760; line-height: 1; color: var(--contraste-texto); letter-spacing: -0.02em; text-align: right; }
+.regla b { color: var(--tinta); font-weight: 650; }
+.regla small { display: block; color: var(--tinta-2); font-size: 0.78rem; line-height: 1.4; margin-top: 0.1rem; }
+.regla small a { color: inherit; text-decoration: underline; text-decoration-color: var(--eje); }
+.tipos > div { background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px; padding: 0.65rem 0.85rem; font-size: 0.85rem; line-height: 1.45; }
+.tipos strong { display: block; color: var(--tinta); font-size: 0.9rem; margin-bottom: 0.15rem; }
+.tipos .n { color: var(--acento); font-weight: 700; }
+
+/* Cómo se elaboró: tarjetas compactas */
+.metodo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0.6rem 0 0; }
+@media (max-width: 860px) { .metodo { grid-template-columns: minmax(0, 1fr); } }
+.metodo .tarjeta { margin: 0; font-size: 0.9rem; }
+.metodo .tarjeta ul, .metodo .tarjeta ol { margin: 0; padding-left: 1.15rem; line-height: 1.5; }
+.metodo .tarjeta li { margin: 0.15rem 0; }
+.metodo .tarjeta p { margin: 0; line-height: 1.5; }
+.metodo dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.3rem 0.9rem; margin: 0; }
+.metodo dt { font-weight: 650; color: var(--tinta); }
+.metodo dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--tinta); }
+.metodo dl > span { display: contents; }
+@media (max-width: 560px) { .metodo dl { grid-template-columns: minmax(0, 1fr); } .metodo dd { margin-bottom: 0.4rem; } }
+.metodo blockquote { margin: 0; padding: 0.4rem 0.8rem; border-left: 3px solid var(--acento-borde); background: var(--plano); border-radius: 0 8px 8px 0; font-size: 0.86rem; }
+.bases { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 /* Tablas dentro de tarjetas */
 .tarjeta form.observablehq--table, .tarjeta .observablehq--table { max-width: none; }
 
-/* ------------------------------------------------------------------ */
-/* Metodología                                                         */
-/* ------------------------------------------------------------------ */
-.metodologia h2 { scroll-margin-top: 5rem; }
-.metodologia > p, .metodologia > ul, .metodologia > ol { max-width: 860px; }
-.metodologia dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; max-width: 960px; }
-.metodologia dt { color: var(--tinta-2); }
-.metodologia dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-/* Las filas que se agregan solo si hay datos llegan envueltas en un <span>: que no ocupe una celda de la rejilla. */
-.metodologia dl > span { display: contents; }
-@media (max-width: 700px) {
-  .metodologia dl { grid-template-columns: 1fr; gap: 0.15rem; }
-  .metodologia dd { margin-bottom: 0.6rem; }
-}
-.metodologia blockquote { max-width: 860px; }
+#observablehq-main h2[id] { scroll-margin-top: 5rem; }
 
-/* Umbrales de firmas y votos (Metodología) y su mención en cada caso de control político */
+/* Umbrales de firmas y votos (Control político) y su mención en cada caso */
 .tabla-umbrales { overflow-x: auto; }
 .tabla-umbrales table { border-collapse: collapse; width: 100%; max-width: none; font-size: 0.9em; }
 .tabla-umbrales th, .tabla-umbrales td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--theme-foreground-faintest); }
@@ -338,3 +404,5 @@ table { font-variant-numeric: tabular-nums; }
 
 /* Textos completos: las direcciones web largas del PDF se parten para no desbordar en el celular. */
 .documento { overflow-wrap: anywhere; }
+.documento .observablehq-pre-container { max-width: 100%; margin-left: 0; margin-right: 0; }
+.documento pre { white-space: pre-wrap; overflow-wrap: anywhere; }

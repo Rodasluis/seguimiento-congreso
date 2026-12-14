@@ -3,10 +3,10 @@ title: Comparación con 2021-2026
 ---
 
 ```js
-import {tarjeta, cifra, tablaDatos, pieFuente, comoLeer} from "./components/tarjeta.js";
+import {tarjeta, cifra, tablaDatos, cabecera} from "./components/tarjeta.js";
 import {lineasComparadas} from "./components/graficos.js";
 import {tinta} from "./components/paleta.js";
-import {entero, decimal, pct, fecha, fechaHora, fechaHoraCorta} from "./components/formato.js";
+import {entero, decimal, pct, fecha} from "./components/formato.js";
 const base = FileAttachment("data/indicadores.json").json();
 const oscuro = Generators.dark();
 ```
@@ -20,18 +20,22 @@ const azul = oscuro ? "#338ced" : "#2370cd", gris = oscuro ? "#9c9c9c" : "#66666
 const itemsLineas = [{etiqueta: "2026-2031", color: azul}, {etiqueta: "2021-2026", color: gris, punteada: true}];
 ```
 
-<div class="cabecera">
-  <h1>Comparación con el Congreso 2021-2026</h1>
-  <p>Cada cifra de este Congreso junto a la del anterior, contada el mismo número de días después de su instalación del 27 de julio. Ambos periodos se miden con el mismo método y las mismas fuentes.</p>
-  <div class="chips">${P ? html`<span class="chip">Día ${P.dia}: ${fecha(P.fecha_2026)} frente a ${fecha(P.fecha_2021)}</span>` : ""}${D1 ? html`<span class="chip">Datos al ${fechaHoraCorta(D1.fecha_corte)}</span>` : ""}</div>
-</div>
+```js
+display(cabecera({
+  titulo: "Comparación con el Congreso 2021-2026",
+  texto: P ? `Cifras del Congreso actual frente a las del anterior, contadas el mismo número de días después de la instalación del 27 de julio, con el mismo método y las mismas fuentes. Día ${P.dia} del periodo: ${fecha(P.fecha_2026)} frente a ${fecha(P.fecha_2021)}.`
+    : "Cifras del Congreso actual frente a las del anterior, contadas el mismo número de días después de la instalación del 27 de julio.",
+  corte: D1?.fecha_corte,
+  enlaces: [{href: "./descargas/comparacion-2021-2026.xlsx", texto: "Base de la comparación (Excel)", descarga: true}]
+}));
+```
 
 ```js
 if (!D1) display(html`<div class="aviso" role="note">La comparación aún no está disponible: falta la línea base 2021-2026 (<code>uv run python -m pipeline historico</code>).</div>`);
 ```
 
 ```js
-if (D1) display(html`<div class="aviso" role="note"><strong>Dos Congresos distintos.</strong> ${D1.notas[0]} Por eso aquí solo se compara el Congreso total, y las cifras "por escaño" dividen entre 130 escaños (2021-2026) y 190 (2026-2031: 130 diputados y 60 senadores).</div>`);
+if (D1) display(html`<div class="aviso" role="note"><strong>Congresos de estructura distinta.</strong> ${D1.notas[0]} La comparación se limita al Congreso total, y las cifras por escaño dividen entre 130 escaños (2021-2026) y 190 (2026-2031: 130 diputados y 60 senadores).</div>`);
 ```
 
 ```js
@@ -51,34 +55,34 @@ if (D1) display(html`<div class="cifras cifras-3">${D1.resumen.map((r) => cifra(
   detalle: detalleCifra(r.medida),
   comparacion: `2021-2026 al día ${P.dia}: ${fmtMedida(r.medida)(r.valor_2021)}`,
   definicion: D1.medidas[r.medida],
-  fuente: D1.fuentes_medida[r.medida][0], url: D1.fuentes_medida[r.medida][1], corte: D1.fecha_corte, ancla: "D1"
+  fuente: D1.fuentes_medida[r.medida][0], url: D1.fuentes_medida[r.medida][1], corte: D1.fecha_corte
 }))}</div>`);
 ```
 
-## Todas las medidas de un vistazo
+## Evolución acumulada de cada medida
+
+<p class="bajada">Valores acumulados desde la instalación, por día del periodo: línea continua para 2026-2031 y punteada para 2021-2026.</p>
 
 ```js
-if (D1) display(comoLeer(html`En cada gráfico, la línea azul acumula la cifra de 2026-2031 desde el 27 de julio y la gris punteada, la de 2021-2026 desde su propio 27 de julio. El eje horizontal cuenta los días desde la instalación. Si la azul va por encima, este Congreso lleva más; pasa el cursor para ver las dos fechas de cada día.`));
-```
-
-```js
-if (D1) display(html`<div class="rejilla rejilla-3" style="margin-top:1rem">${D1.resumen.map((r) => {
+if (D1) display(html`<div class="rejilla rejilla-3">${D1.resumen.map((r) => {
   const f = fmtMedida(r.medida);
   const comp = r.valor_2026 === r.valor_2021 ? "igual" : r.valor_2026 > r.valor_2021 ? "más" : "menos";
   return tarjeta({
-    id: `D1-${r.medida}`, ancla: "D1", nombre: `D1_${r.medida}`,
+    id: `D1-${r.medida}`, nombre: `D1_${r.medida}`,
     titulo: r.etiqueta,
-    subtitulo: html`<strong>${f(r.valor_2026)}</strong> ahora frente a ${f(r.valor_2021)} en 2021-2026 (${comp}).`,
+    subtitulo: html`<strong>${f(r.valor_2026)}</strong> en el periodo actual frente a ${f(r.valor_2021)} en 2021-2026 (${comp}).`,
     items: itemsLineas,
     grafico: resize((w) => lineasComparadas(D1.datos, {oscuro, ancho: w, campo: r.medida, diaCorte: P.dia, xMax: P.dia, formato: f, compacto: true,
       ariaLabel: `${r.etiqueta}: 2026-2031 frente a 2021-2026`})),
     definicion: D1.medidas[r.medida],
-    fuente: D1.fuentes_medida[r.medida][0], url: D1.fuentes_medida[r.medida][1], corte: D1.fecha_corte, colores
+    filas: D1.datos.filter((d) => d.dia <= P.dia).map((d) => ({dia: d.dia, fecha_2026: d.fecha_2026, valor_2026: d[`${r.medida}_2026`], fecha_2021: d.fecha_2021, valor_2021: d[`${r.medida}_2021`]})),
+    columnas: ["dia", "fecha_2026", "valor_2026", "fecha_2021", "valor_2021"],
+    fuente: D1.fuentes_medida[r.medida][0], url: D1.fuentes_medida[r.medida][1], corte: D1.fecha_corte
   });
 })}</div>`);
 ```
 
-## Día a día, en detalle
+## Detalle diario
 
 <div class="filtros">
 
@@ -93,7 +97,7 @@ const escala = view(Inputs.radio(new Map([["Total", "total"], ["Por escaño", "e
 ```
 
 ```js
-const anioCompleto = view(Inputs.toggle({label: "Ver el primer año completo de 2021-2026", value: false}));
+const anioCompleto = view(Inputs.toggle({label: "Primer año completo de 2021-2026", value: false}));
 ```
 
 </div>
@@ -114,11 +118,8 @@ const filasTabla = D1.datos.filter((d) => d.dia <= xMax).map((d) => ({
 
 ```js
 display(tarjeta({
-  id: "D1", titulo: `${etiqueta}${porEscano ? " por escaño" : ""}, sumadas desde la instalación`,
-  subtitulo: `2026-2031 hasta el día ${P.dia} frente a 2021-2026 ${anioCompleto ? "durante su primer año completo" : "hasta el mismo día"}.`,
-  explicacion: anioCompleto
-    ? "La línea gris continúa hasta el final del primer año de 2021-2026: muestra hacia dónde fue el Congreso anterior. La azul se detiene en el día de hoy."
-    : "La línea azul es este Congreso y la gris punteada, el anterior. La raya vertical marca el día de hoy. Pasa el cursor sobre el gráfico para ver ambas cifras en cada día.",
+  id: "D1", titulo: `${etiqueta}${porEscano ? " por escaño" : ""}: acumulado desde la instalación`,
+  subtitulo: `2026-2031 hasta el día ${P.dia} frente a 2021-2026 ${anioCompleto ? "durante su primer año completo, como referencia de la trayectoria del periodo anterior" : "hasta el mismo día"}. La marca vertical señala el día del corte.`,
   definicion: D1.medidas[medida],
   grafico: resize((w) => lineasComparadas(D1.datos, {
     oscuro, ancho: Math.min(w, 1100), campo: medida, diaCorte: P.dia, xMax, formato, escala21: e21, escala26: e26,
@@ -127,14 +128,12 @@ display(tarjeta({
   items: itemsLineas,
   nota: porEscano ? `Por escaño: total entre ${D1.escanos["2026"]} escaños en 2026-2031 y entre ${D1.escanos["2021"]} en 2021-2026.` : null,
   filas: filasTabla, columnas: ["dia", "fecha_2026", "valor_2026", "fecha_2021", "valor_2021"],
-  formatos: {valor_2021: formato, valor_2026: formato},
   nombre: `D1_${medida}${porEscano ? "_por_escano" : ""}`,
-  fuente: D1.fuentes_medida[medida][0], url: D1.fuentes_medida[medida][1], corte: D1.fecha_corte, colores,
-  contexto: `Día ${P.dia} del periodo: ${fecha(P.fecha_2026)} (2026-2031) y ${fecha(P.fecha_2021)} (2021-2026)`
+  fuente: D1.fuentes_medida[medida][0], url: D1.fuentes_medida[medida][1], corte: D1.fecha_corte
 }));
 ```
 
-## ¿Las cifras de 2021-2026 son confiables?
+## Contraste con los informes oficiales
 
 ```js
 const V = D1?.validacion ?? [];
@@ -145,25 +144,25 @@ const filasV = V.map((v) => ({...v, medida: ({
   mociones_saludo: "Mociones de saludo"
 })[v.medida] ?? v.medida, documento: `${v.documento.replace("Funcionamiento del Congreso", "Funcionamiento").replace("Resumen Estadístico Mensual", "Resumen mensual")} (p. ${v.pagina})`, periodo: `${fecha(v.desde)} a ${fecha(v.hasta)}`}));
 if (D1) display(tarjeta({
-  id: "D1-validacion", ancla: "D1", titulo: "Conteos del tablero frente a los informes oficiales del Congreso",
-  subtitulo: html`<strong>${nOk} de ${V.length}</strong> cifras oficiales coinciden exactamente; las diferencias se explican abajo.`,
-  explicacion: "Antes de publicar la comparación, los conteos de 2021-2026 se compararon con el informe anual «Funcionamiento del Congreso 2021-2022» y con los resúmenes estadísticos mensuales del Área de Estadística, para las mismas fechas.",
-  definicion: "Los meses se cuentan por fecha de presentación. Diferencia = cifra del tablero menos cifra oficial.",
+  id: "D1-validacion", titulo: "Conteos de 2021-2026 frente a los informes del Área de Estadística",
+  subtitulo: html`<strong>${nOk} de ${V.length}</strong> cifras oficiales coinciden exactamente con los conteos del tablero para las mismas fechas.`,
+  definicion: "Contraste con el informe anual «Funcionamiento del Congreso 2021-2022» y con los resúmenes estadísticos mensuales del Área de Estadística del Congreso. Los meses se cuentan por fecha de presentación; diferencia = cifra del tablero menos cifra oficial.",
+  grafico: tablaDatos(filasV, {columnas: ["documento", "periodo", "medida", "valor_oficial", "valor_tablero", "diferencia", "url"], filasVisibles: 25}),
   filas: filasV, columnas: ["documento", "periodo", "medida", "valor_oficial", "valor_tablero", "diferencia", "url"],
   nota: html`<strong>Diferencias y notas de comparabilidad.</strong><ul>${filasV.filter((v) => v.nota).map((v) =>
     html`<li>${v.documento}, ${v.medida} (${v.diferencia === 0 ? "coincide" : `diferencia ${v.diferencia > 0 ? "+" : ""}${v.diferencia}`}): ${v.nota}</li>`)}</ul>`,
-  tablaAbierta: true, filasVisibles: 25, nombre: "D1_validacion",
+  nombre: "D1_validacion",
   fuente: "Área de Estadística del Congreso de la República (informes citados en cada fila)", url: null, corte: D1.fecha_corte
 }));
 ```
 
-## Cómo se compara
+## Método de la comparación
 
 ```js
 if (D1) display(html`<section class="tarjeta">
   <p class="mensaje">${D1.definicion}</p>
   <ul>${Object.entries(D1.medidas).map(([k, v]) => html`<li><strong>${R[k]?.etiqueta ?? k}.</strong> ${v}</li>`)}</ul>
   <ul>${D1.notas.slice(1).map((n) => html`<li>${n}</li>`)}</ul>
-  <div class="pie"><p>Fuentes de 2021-2026: <a href=${D1.url_2021.propuestas} target="_blank" rel="noopener">SPLEY (periodo 2021-2026)</a>, <a href=${D1.url_2021.mociones} target="_blank" rel="noopener">portal de mociones (periodo 2021-2026)</a> y <a href="https://wb2server.congreso.gob.pe/adlp-visor/#/" target="_blank" rel="noopener">Archivo Digital de la Legislación</a> · <a href="./metodologia#D1">¿Cómo se calcula?</a></p></div>
+  <div class="pie"><p>Fuentes de 2021-2026: <a href=${D1.url_2021.propuestas} target="_blank" rel="noopener">SPLEY (periodo 2021-2026)</a>, <a href=${D1.url_2021.mociones} target="_blank" rel="noopener">portal de mociones (periodo 2021-2026)</a> y <a href="https://wb2server.congreso.gob.pe/adlp-visor/#/" target="_blank" rel="noopener">Archivo Digital de la Legislación</a> · <a href="./#metodologia">Cómo se elaboró el tablero</a></p></div>
 </section>`);
 ```

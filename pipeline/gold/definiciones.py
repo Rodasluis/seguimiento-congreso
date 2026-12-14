@@ -1,7 +1,7 @@
 """Registro único de indicadores: definición exacta, fuente y notas.
 
-Este archivo es la fuente de verdad: el tablero muestra estas definiciones en
-"¿Cómo se calcula?" y `docs/indicadores.md` se genera desde aquí. Cambiar una
+Este archivo es la fuente de verdad: el tablero muestra estas definiciones en el
+recuadro de cada gráfico y `docs/indicadores.md` se genera desde aquí. Cambiar una
 definición ya publicada requiere consultarlo antes (regla 9) y subir `version`.
 """
 from __future__ import annotations
@@ -17,7 +17,7 @@ FUENTE_ACTAS = ("Actas de asistencia y votación del Pleno adjuntas a las mocion
                 "Congreso de la República")
 AVISO_MUESTRA_ACTAS = ("Cubre solo las votaciones y pasadas de lista cuyas actas el portal de mociones adjunta a una moción; no es el "
                        "total de votaciones del Pleno. El registro completo (\"Asistencias y votaciones del Pleno\") no fue accesible "
-                       "desde este proyecto (ver Metodología). Hasta el corte, solo hay actas de la Cámara de Diputados.")
+                       "desde este proyecto (ver «Cómo se elaboró este tablero» en la página de inicio). Hasta el corte, solo hay actas de la Cámara de Diputados.")
 
 AVISO_BICAMERAL = ("El Congreso 2021-2026 era unicameral y el actual es bicameral: las cifras por cámara no son "
                    "directamente comparables con el periodo anterior. El comparativo usa \"Congreso total\".")

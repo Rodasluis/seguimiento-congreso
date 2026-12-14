@@ -9,10 +9,7 @@ const MENU = [
   {name: "Control político", path: "/control-politico"},
   {name: "Votaciones", path: "/votaciones"},
   {name: "Diputados y senadores", path: "/congresistas"},
-  {name: "Comparación 2021-2026", path: "/comparacion"},
-  {name: "Buscar", path: "/buscar"},
-  {name: "Descargas", path: "/descargas"},
-  {name: "Metodología", path: "/metodologia"}
+  {name: "Comparación 2021-2026", path: "/comparacion"}
 ].filter((p) => existsSync(new URL(`./src${p.path}.md`, import.meta.url)));
 
 const LOGO = `<svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><rect x="1" y="9" width="3" height="6" rx="1" fill="currentColor" opacity="0.55"/><rect x="6.5" y="5" width="3" height="10" rx="1" fill="currentColor" opacity="0.8"/><rect x="12" y="1" width="3" height="14" rx="1" fill="currentColor"/></svg>`;
@@ -21,7 +18,9 @@ const LOGO = `<svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"
 function encabezado({path}) {
   const actual = path === "/" ? "/index" : path;
   const enlaces = MENU.map((p) => {
-    const activo = actual === p.path || (p.path === "/buscar" && actual.startsWith("/textos/"));
+    // Los textos completos cuelgan de Mociones (mociones) y de Propuestas (leyes publicadas).
+    const activo = actual === p.path || (p.path === "/mociones" && actual.startsWith("/textos/mociones/"))
+      || (p.path === "/propuestas" && actual.startsWith("/textos/leyes/"));
     return `<a href="${p.href ?? `.${p.path}`}"${activo ? ` aria-current="page"` : ""}>${p.name}</a>`;
   }).join("");
   return `<div class="barra">
@@ -51,6 +50,6 @@ export default {
   footer: `<div class="pie-sitio">
   <p><strong>Tablero del Congreso 2026-2031.</strong> Proyecto independiente: no está afiliado al Congreso de la República ni habla en su nombre.</p>
   <p>Datos públicos del Congreso (SPLEY, portal de mociones y Archivo Digital de la Legislación). Cada cifra indica su fecha de corte. Código bajo licencia MIT; datos derivados bajo CC BY 4.0.</p>
-  <p><a href="./metodologia">Metodología</a> · <a href="./descargas">Descargas</a> · <a href="https://github.com/Rodasluis/seguimiento-congreso" target="_blank" rel="noopener">Código y datos</a></p>
+  <p><a href="./#metodologia">Cómo se elaboró</a> · <a href="./descargas/propuestas-legislativas-2026-2031.xlsx">Base de propuestas (Excel)</a> · <a href="./descargas/mociones-2026-2031.xlsx">Base de mociones (Excel)</a> · <a href="https://github.com/Rodasluis/seguimiento-congreso" target="_blank" rel="noopener">Código y datos</a></p>
 </div>`
 };

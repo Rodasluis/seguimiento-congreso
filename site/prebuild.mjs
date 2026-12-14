@@ -96,7 +96,7 @@ toc: false
 
 <p><strong>${esLey ? "Título" : "Sumilla"}:</strong> <span data-pagefind-meta="sumilla">${esc(d.titulo)}</span></p>
 
-<p class="corte"><span class="${ocr ? "marca-ocr" : "etiqueta-metodo"}">${esc(METODO[d.metodo] ?? d.metodo)}</span> · ${d.paginas} página${d.paginas === 1 ? "" : "s"}${d.paginas_ocr ? ` (${d.paginas_ocr} con OCR)` : ""} · <a href="${esc(d.url_registro)}" target="_blank" rel="noopener">${esLey ? "Ver en el Archivo Digital de la Legislación" : "Ver en el portal de mociones"}</a> · <a href="${esc(d.url_pdf)}" target="_blank" rel="noopener">PDF oficial</a> · <a href="../../buscar#calidad">Cómo se extrajo</a></p>
+<p class="corte"><span class="${ocr ? "marca-ocr" : "etiqueta-metodo"}">${esc(METODO[d.metodo] ?? d.metodo)}</span> · ${d.paginas} página${d.paginas === 1 ? "" : "s"}${d.paginas_ocr ? ` (${d.paginas_ocr} con OCR)` : ""} · <a href="${esc(d.url_registro)}" target="_blank" rel="noopener">${esLey ? "Ver en el Archivo Digital de la Legislación" : "Ver en el portal de mociones"}</a> · <a href="${esc(d.url_pdf)}" target="_blank" rel="noopener">PDF oficial</a> · <a href="../../#metodologia">Cómo se extrajo</a></p>
 
 <span hidden data-pagefind-filter="tipo">${esLey ? "Ley" : "Moción"}</span>
 <span hidden data-pagefind-filter="metodo">${esc(METODO[d.metodo] ?? d.metodo)}</span>

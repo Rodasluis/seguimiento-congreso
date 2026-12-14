@@ -230,3 +230,16 @@ Pedido del usuario: las bases en Excel son exportaciones públicas de los sistem
 - **Validación contra el reporte oficial:** en una corrida semanal sin reporte Excel del mes, la prueba que compara el total de mociones con ese reporte se omite (tres de cada cuatro semanas). Las demás pruebas corren siempre.
 - **Umbrales del Senado:** no se cargaron, porque al corte no hay actas de votación del Senado.
 - **Primera publicación** (aprobada por el usuario el 11/12/2026): repositorio público https://github.com/Rodasluis/seguimiento-congreso, con `main` y la rama `datos` subidas desde este equipo; GitHub Pages con origen "GitHub Actions" y sitio en https://rodasluis.github.io/seguimiento-congreso/. Antes de subir se reemplazaron en todo el historial las rutas de carpetas locales que aparecían en CLAUDE.md y en el anexo de fuentes.
+
+## Segunda revisión del sitio (14/12/2026)
+
+Pedido del usuario: redacción menos básica y sin explicaciones de lectura; la definición exacta en el recuadro azul; solo un botón "Exportar datos"; menos pestañas (búsqueda dentro de los filtros, sin Descargas); Inicio sin gráficos repetidos, con la explicación de las propuestas y mociones y la metodología resumida.
+
+**Hecho**
+
+- Componentes: la tarjeta muestra la definición y las notas en el recuadro, sin tabla plegable ni botón de imagen; "Exportar datos" descarga el CSV. Nuevo `components/busqueda.js` (Pagefind con depuración de coincidencias difusas).
+- Propuestas y Mociones: el campo "Buscar" filtra toda la página por título, número o autor y por el texto completo de las leyes publicadas (Propuestas) o de las mociones (Mociones), con la lista de coincidencias resaltadas.
+- Inicio: bicameralidad (Constitución, arts. 90, 102-A y 102-B), ruta de seis pasos de una propuesta y de cinco de una moción, tipos de moción, reglas de firmas y votos, y "Cómo se elaboró este tablero". Cada paso cita artículo y página y muestra su conteo al corte.
+- Se eliminaron las páginas Buscar, Descargas y Metodología. La tabla de umbrales pasó a Control político; las bases en Excel se enlazan desde las cabeceras, Inicio y el pie.
+- Textos del pipeline y del README que remitían a esas páginas actualizados (sin cambio de definiciones); `docs/indicadores.md` regenerado.
+- Verificación: 18 revisiones (9 páginas a 1360 px en modo claro y 390 px en oscuro) sin errores ni desborde; búsquedas de prueba en ambas páginas sin errores, incluida una sin resultados; las tres bases responden; 92 pruebas aprobadas.

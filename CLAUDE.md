@@ -29,8 +29,16 @@ Proyecto del Observatorio de la Función Congresal (OFC). El encargo completo es
 
 - El nombre "Observatorio de la Función Congresal" no aparece en el sitio, en las bases en Excel, en las imágenes exportadas ni en el `User-Agent`: el tablero se presenta como proyecto independiente.
 - En 2026-2031 el texto visible dice "diputados" y "senadores" (o "diputados y senadores"); "congresistas" solo para el Congreso unicameral 2021-2026. Las cifras divididas entre los integrantes se llaman "por escaño".
-- Redacción sencilla: títulos en forma de pregunta, una frase con el hallazgo, un recuadro "Cómo leer este gráfico" en cada gráfico y la definición exacta plegada en "Definición exacta y notas".
-- Maqueta: menú superior sin barra lateral, cifras principales en tarjetas azul marino de contraste, tarjetas en rejillas de dos o tres columnas. Los gráficos siguen la guía de visualización (paleta categórica fija, tooltip y tabla en cada uno) y se revisan también a 390 px de ancho.
+- Maqueta: menú superior sin barra lateral, cifras principales en tarjetas azul marino de contraste, tarjetas en rejillas de dos o tres columnas. Los gráficos siguen la guía de visualización (paleta categórica fija, tooltip en cada uno) y se revisan también a 390 px de ancho.
+
+## Decisiones adoptadas (14/12/2026, segunda revisión del sitio)
+
+- Redacción formal y analítica, sin explicaciones de lectura ("Cómo leer este gráfico", "Se actualiza cada lunes" y similares no se usan). Títulos declarativos, no preguntas; una frase con el hallazgo.
+- Cada tarjeta muestra la definición exacta y sus notas a la vista, en el recuadro sombreado de azul (sin el rótulo "Definición exacta y notas"). No hay tabla plegable ni botón de imagen: un solo botón "Exportar datos" (CSV con los datos del gráfico).
+- Siete pestañas: Inicio, Propuestas, Mociones, Control político, Votaciones, Diputados y senadores, Comparación 2021-2026. No hay páginas Buscar, Descargas ni Metodología.
+- La búsqueda (título, número, autor y texto completo con Pagefind) es un filtro más de Propuestas y Mociones y afecta a toda la página; los resultados del índice se depuran para descartar emparejamientos difusos con ruido de OCR.
+- Inicio es una guía explicativa sin gráficos repetidos: bicameralidad, ruta de una propuesta y de una moción (líneas de tiempo con artículo y página de la norma, y conteos al corte), control político con las firmas y votos exigidos, y "Cómo se elaboró este tablero" (`#metodologia`) con fuentes, términos, limitaciones, cita y licencias resumidos.
+- Las bases en Excel se enlazan desde la cabecera de cada página, desde Inicio y desde el pie; `postbuild.mjs` las copia a `dist/descargas/` con nombre estable. La tabla de firmas y votos que exige la norma está en Control político (`#umbrales`).
 
 ## Reglas del proyecto
 

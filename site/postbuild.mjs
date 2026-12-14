@@ -1,5 +1,5 @@
 // Ajustes al HTML generado: idioma español y textos de interfaz que Framework trae en inglés.
-import {readdirSync, readFileSync, writeFileSync, statSync} from "node:fs";
+import {readdirSync, readFileSync, writeFileSync, statSync, mkdirSync, copyFileSync, existsSync} from "node:fs";
 import {join} from "node:path";
 
 const DIST = new URL("./dist/", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
@@ -25,3 +25,13 @@ function recorrer(dir) {
 }
 recorrer(DIST);
 console.log(`postbuild: ${n} páginas ajustadas (lang="es").`);
+
+// Bases en Excel: se publican con su nombre estable en descargas/, porque las enlazan la cabecera
+// de cada página, la página de inicio y el pie (enlaces que Framework no detecta por sí solo).
+const ORIGEN = new URL("./src/descargas/", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+if (existsSync(ORIGEN)) {
+  const libros = readdirSync(ORIGEN).filter((f) => f.endsWith(".xlsx"));
+  mkdirSync(join(DIST, "descargas"), {recursive: true});
+  for (const f of libros) copyFileSync(join(ORIGEN, f), join(DIST, "descargas", f));
+  console.log(`postbuild: ${libros.length} bases en Excel publicadas en descargas/.`);
+}

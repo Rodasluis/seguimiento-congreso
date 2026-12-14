@@ -205,7 +205,7 @@ Cada indicador del tablero tiene una definición exacta, una fuente y un enlace 
 - **Fuente:** Actas de asistencia y votación del Pleno adjuntas a las mociones en el portal de mociones (SMOCIONES), Congreso de la República (https://wb2server.congreso.gob.pe/smociones-portal/)
 - **Desagregaciones:** cámara; bancada (según el acta); tipo de asunto
 - **Notas:**
-  - Cubre solo las votaciones y pasadas de lista cuyas actas el portal de mociones adjunta a una moción; no es el total de votaciones del Pleno. El registro completo ("Asistencias y votaciones del Pleno") no fue accesible desde este proyecto (ver Metodología). Hasta el corte, solo hay actas de la Cámara de Diputados.
+  - Cubre solo las votaciones y pasadas de lista cuyas actas el portal de mociones adjunta a una moción; no es el total de votaciones del Pleno. El registro completo ("Asistencias y votaciones del Pleno") no fue accesible desde este proyecto (ver «Cómo se elaboró este tablero» en la página de inicio). Hasta el corte, solo hay actas de la Cámara de Diputados.
   - Las actas escaneadas se leen con reconocimiento óptico de caracteres (OCR) y las digitales desde su capa de texto. Cada acta se valida contra los cuadros impresos en ella (totales y conteo por bancada); solo se publican votos de actas que cuadran.
   - Quien preside la sesión no vota; el sistema del Pleno lo cuenta como "sin respuesta" en el cuadro por bancada. Aquí figura como "Preside".
   - El acta no indica si la votación aprobó o rechazó el asunto: el resultado, cuando existe, está en el movimiento de la moción (B4).
@@ -224,7 +224,7 @@ Cada indicador del tablero tiene una definición exacta, una fuente y un enlace 
 - **Fuente:** Actas de asistencia y votación del Pleno adjuntas a las mociones en el portal de mociones (SMOCIONES), Congreso de la República (https://wb2server.congreso.gob.pe/smociones-portal/)
 - **Desagregaciones:** diputado o senador; bancada actual
 - **Notas:**
-  - Cubre solo las votaciones y pasadas de lista cuyas actas el portal de mociones adjunta a una moción; no es el total de votaciones del Pleno. El registro completo ("Asistencias y votaciones del Pleno") no fue accesible desde este proyecto (ver Metodología). Hasta el corte, solo hay actas de la Cámara de Diputados.
+  - Cubre solo las votaciones y pasadas de lista cuyas actas el portal de mociones adjunta a una moción; no es el total de votaciones del Pleno. El registro completo ("Asistencias y votaciones del Pleno") no fue accesible desde este proyecto (ver «Cómo se elaboró este tablero» en la página de inicio). Hasta el corte, solo hay actas de la Cámara de Diputados.
   - Por bancada, la tasa se calcula sobre el total de registros de sus integrantes (no es el promedio de las tasas individuales).
   - No es un ranking: una ausencia puede deberse a una comisión, una representación u otra tarea que el acta no registra como licencia.
 - **Versión:** 1
@@ -238,7 +238,7 @@ Cada indicador del tablero tiene una definición exacta, una fuente y un enlace 
 - **Fuente:** Actas de asistencia y votación del Pleno adjuntas a las mociones en el portal de mociones (SMOCIONES), Congreso de la República (https://wb2server.congreso.gob.pe/smociones-portal/)
 - **Desagregaciones:** bancada; votación
 - **Notas:**
-  - Cubre solo las votaciones y pasadas de lista cuyas actas el portal de mociones adjunta a una moción; no es el total de votaciones del Pleno. El registro completo ("Asistencias y votaciones del Pleno") no fue accesible desde este proyecto (ver Metodología). Hasta el corte, solo hay actas de la Cámara de Diputados.
+  - Cubre solo las votaciones y pasadas de lista cuyas actas el portal de mociones adjunta a una moción; no es el total de votaciones del Pleno. El registro completo ("Asistencias y votaciones del Pleno") no fue accesible desde este proyecto (ver «Cómo se elaboró este tablero» en la página de inicio). Hasta el corte, solo hay actas de la Cámara de Diputados.
   - Las abstenciones y los "sin respuesta" no entran en el índice, como en su definición original (Rice, 1925).
   - Con pocas votaciones el promedio es inestable: léase junto al número de votaciones de cada bancada.
 - **Versión:** 1

@@ -17,9 +17,9 @@ Cada cifra visible tiene tres cosas: su **definición exacta**, su **fuente con 
 
 Además:
 
-- ficha por congresista y buscador de texto completo sobre las mociones y las leyes publicadas;
+- ficha de cada diputado y senador, y búsqueda en el texto completo de las mociones y de las leyes publicadas desde los filtros de las páginas Propuestas legislativas y Mociones;
 - para cada interpelación y censura, los votos que exige la norma (Constitución, arts. 131 y 132; Reglamento de la Cámara de Diputados), calculados con los diputados hábiles de cada acta;
-- tres **bases en Excel** para descargar (página Descargas): propuestas legislativas, mociones y comparación 2021-2026. Traen hojas de datos con filtros, resúmenes con fórmulas auditables y un diccionario de columnas.
+- tres **bases en Excel** para descargar (enlazadas desde la cabecera de cada página, la página de inicio y el pie): propuestas legislativas, mociones y comparación 2021-2026. Traen hojas de datos con filtros, resúmenes con fórmulas auditables y un diccionario de columnas.
 
 Las definiciones completas están en [`docs/indicadores.md`](docs/indicadores.md), que se genera desde [`pipeline/gold/definiciones.py`](pipeline/gold/definiciones.py). Esa es la única fuente de verdad de cada definición.
 
@@ -43,7 +43,7 @@ El tablero no usa servicios que piden verificación anti-robots, credenciales o 
 - **Textos y actas.** Los PDF se convierten a Markdown (`content/`) con su capa de texto o, si son imágenes, con OCR en español (Tesseract). Cada acta de votación se valida contra los cuadros de totales que ella misma imprime, y una muestra se revisó a mano.
 - **Verificación.** Las pruebas comparan los totales con las bases de referencia del OFC y con los informes oficiales del Área de Estadística. Cada corrida registra el conteo de filas por tabla en `data/logs/`.
 
-Las limitaciones están en la página **Metodología** del sitio. Lo hecho y lo pendiente de cada fase está en [`docs/fases.md`](docs/fases.md).
+Las fuentes, los términos y las limitaciones se resumen en la sección **Cómo se elaboró este tablero** de la página de inicio. Lo hecho y lo pendiente de cada fase está en [`docs/fases.md`](docs/fases.md).
 
 ## Cómo reproducirlo
 

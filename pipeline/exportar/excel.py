@@ -6,7 +6,7 @@ del Congreso, a partir de las capas silver y gold del pipeline (mismas cifras qu
     uv run python -m pipeline excel    # solo genera los libros desde silver y gold
     uv run python -m pipeline bases    # descarga lo nuevo, recalcula y genera los libros
 
-Los libros quedan en data/exportes/ y el sitio los publica en la página Descargas.
+Los libros quedan en data/exportes/ y el sitio los enlaza desde la página de inicio, la cabecera de cada página y el pie.
 """
 from __future__ import annotations
 
@@ -93,7 +93,7 @@ def _comun(corte: str, fuentes: list[tuple], hojas: list[tuple], advertencias: l
         ("Cómo auditar las cifras", [("", AUDITAR)]),
         ("Cómo se elaboró", [("", "Generado automáticamente por el pipeline del tablero (comando: uv run python -m pipeline bases), "
                                   f"versión del código {_version_codigo()}. Los datos descargados no se modifican: las columnas calculadas "
-                                  "se definen en la hoja Diccionario y en la página Metodología del tablero.")]),
+                                  "se definen en la hoja Diccionario y en la sección «Cómo se elaboró este tablero» de la página de inicio del tablero.")]),
         ("Cómo citar", [("", f"{SITIO}. Datos al {_corte_legible(corte)}. https://rodasluis.github.io/seguimiento-congreso/")]),
         ("Licencia", [("", LICENCIA)]),
     ]
