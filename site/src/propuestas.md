@@ -3,10 +3,11 @@ title: Propuestas legislativas
 ---
 
 ```js
-import {tarjeta, tablaDatos, cifra, pieFuente, cabecera, botonExportar} from "./components/tarjeta.js";
+import {tarjeta, tablaDatos, cifra, pieFuente, cabecera, botonExportar, encabezadoTarjeta} from "./components/tarjeta.js";
 import {barrasH, columnasTiempo, embudo, curvaConcentracion, columnas, segmentada, fijar} from "./components/graficos.js";
-import {serie, categorica, TEXTO_SOBRE} from "./components/paleta.js";
-import {entero, pct, fecha, aFecha, mes as nombreMes} from "./components/formato.js";
+import {serie, neutro, categorica} from "./components/paleta.js";
+import {filtrosActivos} from "./components/filtros.js";
+import {entero, pct, aFecha, mes as nombreMes} from "./components/formato.js";
 import {buscarEnTextos, listaCoincidencias, normalizar} from "./components/busqueda.js";
 const base = FileAttachment("data/indicadores.json").json();
 const lista = FileAttachment("data/propuestas.json").json();
@@ -41,51 +42,70 @@ const GRUPOS = new Map([
 const enGrupo = (g) => (d) =>
   g === "T" ? !d.es_remitida : g === "S-propias" ? d.camara === "S" && !d.es_remitida : g === "S-remitidas" ? d.camara === "S" && d.es_remitida : d.camara === g;
 const nombreGrupo = (g) => [...GRUPOS].find(([, v]) => v === g)?.[0];
+const fmtDia = d3.utcFormat("%d/%m/%Y");
 ```
 
 ```js
 display(cabecera({
   titulo: "Propuestas legislativas",
-  texto: "Proyectos de ley y de resolución legislativa presentados por diputados, senadores, el Poder Ejecutivo y otras instituciones con iniciativa: volumen, autoría, etapa del trámite y leyes publicadas.",
+  texto: "Proyectos de ley y de resolución legislativa: volumen, autoría, etapa del trámite y leyes publicadas.",
   corte,
-  enlaces: [{href: "./descargas/propuestas-legislativas-2026-2031.xlsx", texto: "Base de propuestas (Excel)", descarga: true}]
+  enlaces: [{href: "./descargas/propuestas-legislativas-2026-2031.xlsx", texto: "Base en Excel", descarga: true}]
 }));
 ```
 
-<div class="filtros">
-
 ```js
-const consulta = view(Inputs.text({label: "Buscar", placeholder: "Título, número, autor o texto de la ley", type: "search", width: 260}));
-```
-
-```js
-const grupo = view(Inputs.select(GRUPOS, {label: "Cámara", value: "T"}));
-```
-
-```js
-const bancadaSel = view(Inputs.select(new Map([["Todas", null], ...ORDEN_BANCADAS.map((b) => [b.nombre, b.id]), ["Sin bancada asignada", "__sin"]]), {label: "Bancada"}));
-```
-
-```js
-const tipoSel = view(Inputs.select(["Todos", ...new Set(filas.map((d) => d.tipo))], {label: "Tipo"}));
-```
-
-```js
-const proponenteSel = view(Inputs.select(["Todos", ...new Set(filas.map((d) => d.tipo_proponente))], {label: "Proponente", format: (t) => (t === "Todos" ? t : nombreProponente(t))}));
-```
-
-```js
+// Controles de filtro; cada uno se muestra en su celda de la barra y la fila de filtros
+// aplicados puede restablecerlos.
+const consultaInput = Inputs.text({label: "Buscar", placeholder: "Título, número, autor o texto de la ley", type: "search"});
+const consulta = Generators.input(consultaInput);
+const grupoInput = Inputs.select(GRUPOS, {label: "Cámara", value: "T"});
+const grupo = Generators.input(grupoInput);
+const bancadaInput = Inputs.select(new Map([["Todas", null], ...ORDEN_BANCADAS.map((b) => [b.nombre, b.id]), ["Sin bancada asignada", "__sin"]]), {label: "Bancada"});
+const bancadaSel = Generators.input(bancadaInput);
+const tipoInput = Inputs.select(["Todos", ...new Set(filas.map((d) => d.tipo))], {label: "Tipo"});
+const tipoSel = Generators.input(tipoInput);
+const proponenteInput = Inputs.select(["Todos", ...new Set(filas.map((d) => d.tipo_proponente))], {label: "Proponente", format: (t) => (t === "Todos" ? t : nombreProponente(t))});
+const proponenteSel = Generators.input(proponenteInput);
 const desdeInput = Inputs.date({label: "Desde", value: INICIO, min: INICIO, max: FIN});
 const hastaInput = Inputs.date({label: "Hasta", value: FIN, min: INICIO, max: FIN});
 const desde = Generators.input(desdeInput);
 const hasta = Generators.input(hastaInput);
-display(desdeInput);
-display(hastaInput);
+```
+
+<div class="filtros principal">
+
+```js
+display(consultaInput);
 ```
 
 ```js
-display(Inputs.button("Restablecer fechas", {reduce: () => (fijar(desdeInput, INICIO), fijar(hastaInput, FIN))}));
+display(grupoInput);
 ```
+
+```js
+display(bancadaInput);
+```
+
+```js
+display(tipoInput);
+```
+
+```js
+display(proponenteInput);
+```
+
+<div class="rango">
+
+```js
+display(desdeInput);
+```
+
+```js
+display(hastaInput);
+```
+
+</div>
 
 </div>
 
@@ -107,27 +127,35 @@ const filtradasSinFecha = filas.filter(enGrupo(grupo))
 const hastaFin = hasta ? new Date(+hasta + 864e5 - 1) : null;
 const sel = filtradasSinFecha.filter((d) => (!desde || d.fecha >= desde) && (!hastaFin || d.fecha <= hastaFin));
 const fuente = I.A1.fuente;
-const descripcion = `${nombreGrupo(grupo)}${bancadaSel ? `, ${bancadaSel === "__sin" ? "sin bancada asignada" : NOMBRES[bancadaSel]}` : ""}${tipoSel !== "Todos" ? `, ${tipoSel.toLowerCase()}` : ""}${proponenteSel !== "Todos" ? `, ${nombreProponente(proponenteSel).toLowerCase()}` : ""}${q ? `, «${consulta.trim()}»` : ""}`;
 const supera = (d) => d.etapa >= 3 && d.etapa <= 5;
 const nSupera = sel.filter(supera).length;
 const nPublicadas = sel.filter((d) => d.etapa === 5).length;
 const nReingresos = sel.filter((d) => d.es_reingreso).length;
+const fechasCambiadas = !desde || !hasta || fmtDia(desde) !== fmtDia(INICIO) || fmtDia(hasta) !== fmtDia(FIN);
+display(filtrosActivos([
+  q && {etiqueta: `«${consulta.trim()}»`, quitar: () => fijar(consultaInput, "")},
+  grupo !== "T" && {etiqueta: nombreGrupo(grupo), quitar: () => fijar(grupoInput, "T")},
+  bancadaSel != null && {etiqueta: bancadaSel === "__sin" ? "Sin bancada asignada" : NOMBRES[bancadaSel], quitar: () => fijar(bancadaInput, null)},
+  tipoSel !== "Todos" && {etiqueta: tipoSel, quitar: () => fijar(tipoInput, "Todos")},
+  proponenteSel !== "Todos" && {etiqueta: nombreProponente(proponenteSel), quitar: () => fijar(proponenteInput, "Todos")},
+  fechasCambiadas && {etiqueta: `${desde ? fmtDia(desde) : "…"} – ${hasta ? fmtDia(hasta) : "…"}`, quitar: () => (fijar(desdeInput, INICIO), fijar(hastaInput, FIN))}
+]));
 if (q) {
   const porTexto = filas.filter((d) => idsTexto.has(d.propuesta_id) && !d._texto.includes(q)).length;
-  display(html`<p class="estado-busqueda">«${consulta.trim()}» reúne <strong>${entero(filas.filter(coincide).length)}</strong> propuestas en todo el periodo${porTexto ? `, ${entero(porTexto)} de ellas solo por el texto completo de la ley que originaron` : ""}. Los demás filtros se aplican sobre ese resultado.${enTexto.disponible ? "" : " El índice de texto completo no está disponible en esta vista: se busca solo en títulos, números y autores."}</p>`);
+  display(html`<p class="estado-busqueda">«${consulta.trim()}»: <strong>${entero(filas.filter(coincide).length)}</strong> propuestas en todo el periodo${porTexto ? `; ${entero(porTexto)} solo por el texto de la ley que originaron` : ""}.${enTexto.disponible ? "" : " El índice de texto completo no está disponible en esta vista: se busca en títulos, números y autores."}</p>`);
   display(listaCoincidencias(enTexto, {consulta: consulta.trim(), nombre: "leyes publicadas"}));
 }
 ```
 
 ```js
 display(html`<div class="cifras">
-  ${cifra({etiqueta: "Propuestas en la selección", valor: entero(sel.length), detalle: descripcion,
+  ${cifra({etiqueta: "Propuestas", valor: entero(sel.length), detalle: nombreGrupo(grupo),
     definicion: I.A1.definicion, fuente, url: I.A1.url, corte})}
-  ${cifra({etiqueta: "Superaron la etapa de comisión", valor: pct(sel.length ? nSupera / sel.length : 0), detalle: `${entero(nSupera)} de ${entero(sel.length)} con dictamen, en el Pleno o aprobadas`,
+  ${cifra({etiqueta: "Superaron la comisión", valor: pct(sel.length ? nSupera / sel.length : 0), detalle: `${entero(nSupera)} de ${entero(sel.length)}`,
     definicion: I.A3.definicion, fuente, url: I.A3.url, corte})}
-  ${cifra({etiqueta: "Publicadas en El Peruano", valor: entero(nPublicadas), detalle: "Estado «Publicada en el Diario Oficial El Peruano»",
+  ${cifra({etiqueta: "Publicadas en El Peruano", valor: entero(nPublicadas), detalle: `${pct(sel.length ? nPublicadas / sel.length : 0)} de la selección`,
     definicion: "Propuestas de la selección que están en la etapa 5 al corte: su estado en el sistema de proposiciones legislativas es «Publicada en el Diario Oficial El Peruano».", fuente, url: I.A6.url, corte})}
-  ${cifra({etiqueta: "Reingresos del periodo 2021-2026", valor: entero(nReingresos), detalle: `${pct(sel.length ? nReingresos / sel.length : 0)} de la selección`,
+  ${cifra({etiqueta: "Reingresos de 2021-2026", valor: entero(nReingresos), detalle: `${pct(sel.length ? nReingresos / sel.length : 0)} de la selección`,
     definicion: I.A4.definicion, fuente, url: I.A4.url, corte})}
 </div>`);
 ```
@@ -148,22 +176,22 @@ const porProponente = d3.rollups(sel, (v) => v.length, (d) => d.tipo_proponente)
   .sort((a, b) => d3.descending(a.valor, b.valor));
 const CAT = categorica(oscuro);
 const porTipo = d3.rollups(sel, (v) => v.length, (d) => d.tipo).sort((a, b) => d3.descending(a[1], b[1]))
-  .map(([nombre, valor], i) => ({nombre, valor, color: CAT[i % 3], texto: TEXTO_SOBRE[CAT[i % 3]]}));
+  .map(([nombre, valor], i) => ({nombre, valor, color: CAT[i % 3]}));
 const semanas = d3.utcWeek.count(desde ?? INICIO, hastaFin ?? FIN) || 1;
 display(html`<div class="rejilla rejilla-2-1">
   ${tarjeta({
     id: "A1", titulo: "Propuestas presentadas por semana",
-    subtitulo: html`<strong>${entero(sel.length)}</strong> propuestas en el periodo elegido, un promedio de ${entero(Math.round(sel.length / semanas))} por semana. Al seleccionar un tramo del gráfico se ajustan las fechas de toda la página.`,
-    definicion: I.A1.definicion, nota: "Semanas de lunes a domingo según la fecha de presentación registrada en el sistema.",
+    subtitulo: html`<strong>${entero(sel.length)}</strong> en el periodo elegido; ${entero(Math.round(sel.length / semanas))} por semana en promedio.`,
+    definicion: I.A1.definicion, nota: "Semanas de lunes a domingo según la fecha de presentación. Al arrastrar sobre el gráfico se acotan las fechas de toda la página.",
     grafico: semanal, filas: porMes, columnas: ["mes", "tipo_proponente", "propuestas"],
     nombre: "propuestas_por_mes", fuente, url: I.A1.url, corte
   })}
   ${tarjeta({
     id: "A1-proponente", nombre: "propuestas_por_proponente", titulo: "Proponente y tipo de propuesta",
-    subtitulo: porProponente[0] ? html`${pct(porProponente[0].valor / sel.length)} de la selección proviene de <strong>${porProponente[0].categoria.toLowerCase()}</strong>.` : null,
+    subtitulo: porProponente[0] ? html`<strong>${pct(porProponente[0].valor / sel.length)}</strong> proviene de ${porProponente[0].categoria.toLowerCase()}.` : null,
     definicion: "Tipo de proponente según el campo Proponente del listado: diputados y senadores (parlamentario), Poder Ejecutivo, otras instituciones con iniciativa o propuesta llegada de la otra cámara. La barra inferior reparte la selección por tipo de propuesta (proyecto de ley, de resolución legislativa u otro).",
-    grafico: sel.length ? html`${resize((width) => barrasH(porProponente, {oscuro, ancho: width, colorFijo: serie(oscuro), formato: entero, ariaLabel: "Propuestas por tipo de proponente"}))}
-      <p class="definicion" style="margin:0.4rem 0 0"><strong>Por tipo de propuesta</strong></p>${segmentada(porTipo, {unidad: "propuestas", ariaLabel: "Propuestas por tipo"})}` : "",
+    grafico: sel.length ? html`${resize((width) => barrasH(porProponente, {oscuro, ancho: width, formato: entero, ariaLabel: "Propuestas por tipo de proponente"}))}
+      <p class="definicion"><strong>Por tipo de propuesta</strong></p>${segmentada(porTipo, {unidad: "propuestas", ariaLabel: "Propuestas por tipo"})}` : "",
     filas: porProponente.map(({categoria, valor}) => ({tipo_proponente: categoria, propuestas: valor})),
     fuente, url: I.A1.url, corte
   })}
@@ -190,27 +218,26 @@ const re = tipos.map((t) => {
   return {categoria: nombreProponente(t), clave: t, presentadas: de.length, cumplen: n, valor: de.length ? n / de.length : 0,
     etiqueta: `${pct(de.length ? n / de.length : 0)} (${n} de ${de.length})`};
 });
-const reMax = re.filter((d) => d.presentadas >= 5).sort((x, y) => d3.descending(x.valor, y.valor))[0];
-const gris = oscuro ? "#5a5a5a" : "#c9c9c9";
+const notaEtapa = grupo === "S" ? "El Senado reúne propuestas propias y las que llegaron de la Cámara de Diputados, que ya completaron un trámite; las opciones «Senado: propias» y «Senado: llegadas de Diputados» las separan."
+  : grupo === "T" ? notaTotal : "";
 display(html`<div class="rejilla rejilla-2">
   ${tarjeta({
-    id: "A2", titulo: "Propuestas según su etapa en el trámite",
-    subtitulo: html`<strong>${pct(sel.length ? enComision / sel.length : 0)}</strong> de la selección sigue en comisión, a la espera de dictamen. Al elegir una etapa, el registro inferior muestra sus propuestas.`,
+    id: "A2", titulo: "Propuestas según su etapa",
+    subtitulo: html`<strong>${pct(sel.length ? enComision / sel.length : 0)}</strong> sigue en comisión, a la espera de dictamen.`,
     definicion: I.A2.definicion,
     grafico: resize((width) => embudo(conteoEtapas, {oscuro, ancho: width, seleccion: etapaSel, ariaLabel: "Propuestas por etapa",
       alElegir: (k) => fijar(etapaInput, k === etapaSel ? null : k)})),
     filas: conteoEtapas.map((d) => ({etapa_nombre: d.nombre, propuestas: d.valor})),
-    nota: grupo === "S" ? "El Senado reúne propuestas propias y las que llegaron de la Cámara de Diputados, que ya completaron un trámite; las opciones «Senado: propias» y «Senado: llegadas de Diputados» las separan."
-      : grupo === "T" ? notaTotal : null,
+    nota: `${notaEtapa} Al elegir una etapa, el registro inferior muestra sus propuestas.`.trim(),
     fuente, url: I.A2.url, corte
   })}
   ${tarjeta({
     id: "A4", titulo: "Reingresos del Congreso 2021-2026",
-    subtitulo: html`<strong>${entero(nReingresos)}</strong> de ${entero(sel.length)} propuestas retoman un proyecto del periodo anterior.${reMax ? ` La proporción más alta corresponde a ${reMax.categoria.toLowerCase()} (${pct(reMax.valor)}).` : ""}`,
+    subtitulo: html`<strong>${entero(nReingresos)}</strong> de ${entero(sel.length)} retoman un proyecto del periodo anterior.`,
     definicion: I.A4.definicion, nota: "La barra superior separa propuestas nuevas y reingresos; las inferiores dan la proporción de reingresos por tipo de proponente.",
-    grafico: sel.length ? html`${segmentada([{nombre: "Nuevas", valor: sel.length - nReingresos, color: serie(oscuro), texto: oscuro ? "#0b0b0b" : "#ffffff"},
-      {nombre: "Reingresos", valor: nReingresos, color: gris, texto: oscuro ? "#efefef" : "#191919"}], {unidad: "propuestas", ariaLabel: "Propuestas nuevas y reingresos"})}
-      ${re.length ? resize((width) => barrasH(re, {oscuro, ancho: width, colorFijo: serie(oscuro), xMax: Math.max(0.01, d3.max(re, (d) => d.valor)), ariaLabel: "Proporción de reingresos por tipo de proponente"})) : ""}` : "",
+    grafico: sel.length ? html`${segmentada([{nombre: "Nuevas", valor: sel.length - nReingresos, color: neutro(oscuro)},
+      {nombre: "Reingresos", valor: nReingresos, color: serie(oscuro)}], {unidad: "propuestas", ariaLabel: "Propuestas nuevas y reingresos"})}
+      ${re.length ? resize((width) => barrasH(re, {oscuro, ancho: width, xMax: Math.max(0.01, d3.max(re, (d) => d.valor)), ariaLabel: "Proporción de reingresos por tipo de proponente"})) : ""}` : "",
     filas: re.map((d) => ({tipo_proponente: d.categoria, presentadas: d.presentadas, reingresos: d.cumplen, proporcion: Math.round(d.valor * 1000) / 1000})),
     fuente, url: I.A4.url, corte
   })}
@@ -223,8 +250,9 @@ const registros = sel
   .sort((a, b) => d3.descending(a.fecha_presentacion, b.fecha_presentacion));
 const COLUMNAS = ["propuesta_id", "fecha_presentacion", "titulo", "tipo", "tipo_proponente", "bancada", "autor_principal", "etapa_nombre", "estado_spley", "url_expediente"];
 display(html`<section class="tarjeta" id="registros">
-  <h3>Registro de propuestas${etapaSel == null ? "" : ` en la etapa «${ETAPAS.get(etapaSel)}»`}</h3>
-  <p class="mensaje"><strong>${entero(registros.length)}</strong> propuestas, de la más reciente a la más antigua. Cada fila enlaza a su expediente oficial.</p>
+  ${encabezadoTarjeta(`Registro de propuestas${etapaSel == null ? "" : `: ${ETAPAS.get(etapaSel).replace(/^\d\. /, "").toLowerCase()}`}`,
+    {definicion: "Propuestas de la selección, de la más reciente a la más antigua, con su estado en el sistema de proposiciones legislativas y el enlace a su expediente oficial.", fuente, corte, url: I.A1.url})}
+  <p class="mensaje"><strong>${entero(registros.length)}</strong> propuestas, de la más reciente a la más antigua.</p>
   <div class="filtros">${etapaInput}</div>
   ${tablaDatos(registros.map((d) => ({...d, tipo_proponente: nombreProponente(d.tipo_proponente)})), {columnas: COLUMNAS, filasVisibles: 12, formatos: {titulo: (t) => html`<span title=${t}>${t.length > 110 ? t.slice(0, 110) + "…" : t}</span>`}})}
   <div class="pie">${pieFuente({fuente, corte, url: I.A1.url})}<div class="acciones">${botonExportar(registros.map((d) => ({...d, tipo_proponente: nombreProponente(d.tipo_proponente)})), `propuestas_${corte.slice(0, 10)}`, COLUMNAS)}</div></div>
@@ -233,35 +261,33 @@ display(html`<section class="tarjeta" id="registros">
 
 ## Bancadas
 
-<p class="bajada">Solo las propuestas de diputados y senadores, que son las que tienen bancada asignada. Las bancadas siguen el orden del catálogo, no el de su resultado.</p>
-
 ```js
 function porBancada(filasBase, condicion) {
   return ORDEN_BANCADAS.map((b) => {
     const de = filasBase.filter((d) => d.bancada_id === b.id);
     const si = de.filter(condicion).length;
     return {categoria: b.nombre, clave: b.id, presentadas: de.length, cumplen: si, valor: de.length ? si / de.length : 0,
-      etiqueta: de.length ? `${pct(si / de.length)} (${si} de ${de.length})` : "sin propuestas",
-      color: oscuro ? b.color_oscuro : b.color_claro};
+      etiqueta: de.length ? `${pct(si / de.length)} (${si} de ${de.length})` : "sin propuestas"};
   }).filter((d) => d.presentadas > 0);
 }
 const tasaBancada = porBancada(sel, supera);
 const cuentaBancada = tasaBancada.map((d) => ({...d, valor: d.presentadas, etiqueta: entero(d.presentadas)}));
 const sinDatos = html`<p class="definicion">Ninguna propuesta con bancada cumple los filtros.</p>`;
+const notaBancadas = "Solo las propuestas de diputados y senadores tienen bancada asignada. Las bancadas siguen el orden del catálogo, no el de su resultado; tienen tamaños distintos, y la cantidad de propuestas no mide su calidad ni su importancia.";
 display(html`<div class="rejilla rejilla-2">
   ${tarjeta({
-    id: "A1-bancada", nombre: "propuestas_por_bancada", titulo: "Propuestas presentadas por bancada",
+    id: "A1-bancada", nombre: "propuestas_por_bancada", titulo: "Propuestas presentadas, por bancada",
     subtitulo: html`<strong>${entero(d3.sum(cuentaBancada, (d) => d.presentadas))}</strong> propuestas con bancada en la selección.`,
     grafico: cuentaBancada.length ? resize((width) => barrasH(cuentaBancada, {oscuro, ancho: width, ariaLabel: "Propuestas por bancada"})) : sinDatos,
     definicion: "Propuestas de la selección según la bancada que el sistema de proposiciones legislativas asigna a cada una. Las cifras no se dividen entre el número de integrantes de la bancada.",
-    nota: "Las bancadas tienen tamaños distintos, y la cantidad de propuestas no mide su calidad ni su importancia.",
+    nota: notaBancadas,
     filas: cuentaBancada.map((d) => ({bancada: d.categoria, presentadas: d.presentadas})),
     fuente, url: I.A1.url, corte
   })}
   ${tarjeta({
-    id: "A3", titulo: "Proporción que superó la etapa de comisión, por bancada",
-    subtitulo: html`En el conjunto de la selección, <strong>${pct(sel.length ? nSupera / sel.length : 0)}</strong> (${entero(nSupera)} de ${entero(sel.length)}).`,
-    definicion: I.A3.definicion, nota: "En las bancadas con pocas propuestas, un solo caso modifica de forma notable el porcentaje.",
+    id: "A3", titulo: "Proporción que superó la comisión, por bancada",
+    subtitulo: html`<strong>${pct(sel.length ? nSupera / sel.length : 0)}</strong> en el conjunto de la selección.`,
+    definicion: I.A3.definicion, nota: `En las bancadas con pocas propuestas, un solo caso modifica de forma notable el porcentaje. ${notaBancadas}`,
     grafico: tasaBancada.length ? resize((width) => barrasH(tasaBancada, {oscuro, ancho: width, xMax: Math.max(0.01, d3.max(tasaBancada, (d) => d.valor)), ariaLabel: "Porcentaje que superó la comisión, por bancada"})) : sinDatos,
     filas: tasaBancada.map((d) => ({bancada: d.categoria, presentadas: d.presentadas, superaron: d.cumplen, tasa: Math.round(d.valor * 1000) / 1000})),
     fuente, url: I.A3.url, corte
@@ -271,7 +297,7 @@ display(html`<div class="rejilla rejilla-2">
 
 ## Concentración de la autoría
 
-<p class="bajada">Todas las propuestas con autor principal de cada cámara hasta el corte; los filtros no se aplican.</p>
+<p class="bajada">Todo el periodo; los filtros no se aplican.</p>
 
 ```js
 const a5 = I.A5;
@@ -294,7 +320,7 @@ display(html`<div class="rejilla rejilla-2">${curvas}</div>`);
 
 ## Leyes publicadas y tiempos de trámite
 
-<p class="bajada">Todo el periodo y las tres instancias (Diputados, Senado y sesión conjunta); los filtros no se aplican.</p>
+<p class="bajada">Todo el periodo y las tres instancias; los filtros no se aplican.</p>
 
 ```js
 const a6 = I.A6, a7 = I.A7;
@@ -308,7 +334,7 @@ const COLS_LEYES = ["propuesta_id", "camara", "titulo", "tipo", "origen", "fecha
 const leyes = a6.datos.map((d) => ({...d, camara: d.camara === "D" ? "Diputados" : d.camara === "S" ? "Senado" : "Congreso"}));
 display(html`<div class="rejilla rejilla-2">
   ${tarjeta({
-    id: "A6", nombre: "publicadas_por_mes", titulo: "Propuestas publicadas en El Peruano, por mes",
+    id: "A6", nombre: "publicadas_por_mes", titulo: "Publicadas en El Peruano, por mes",
     subtitulo: html`<strong>${a6.datos.length}</strong> propuestas publicadas desde el inicio del periodo.`,
     grafico: resize((width) => columnas(pubMes, {oscuro, ancho: width, formatoX: nombreMes, ariaLabel: "Propuestas publicadas por mes"})),
     definicion: a6.definicion, nota: a6.notas.join(" "),
@@ -316,18 +342,17 @@ display(html`<div class="rejilla rejilla-2">
     fuente: a6.fuente, url: a6.url, corte: a6.fecha_corte
   })}
   ${tarjeta({
-    id: "A7", titulo: "Tiempo hasta el primer dictamen",
-    subtitulo: "Mediana de días entre la presentación y el primer dictamen, por cámara.",
+    id: "A7", titulo: "Días hasta el primer dictamen",
+    subtitulo: "Mediana desde la presentación, por cámara.",
     definicion: a7.definicion,
-    grafico: resize((width) => barrasH(tiempos, {oscuro, ancho: width, colorFijo: serie(oscuro), ariaLabel: "Mediana de días hasta el primer dictamen"})),
+    grafico: resize((width) => barrasH(tiempos, {oscuro, ancho: width, ariaLabel: "Mediana de días hasta el primer dictamen"})),
     filas: a7.datos.map(({grupo, ...resto}) => resto),
     nota: a7.notas.join(" "), fuente: a7.fuente, url: a7.url, corte: a7.fecha_corte
   })}
 </div>`);
 display(tarjeta({
   id: "A6-lista", nombre: "leyes_publicadas", titulo: "Leyes y resoluciones legislativas publicadas",
-  subtitulo: "Número de ley, fecha de publicación y enlace al texto oficial de cada propuesta publicada.",
-  definicion: a6.definicion,
+  definicion: a6.definicion, nota: a6.notas.join(" "),
   grafico: tablaDatos(leyes, {columnas: COLS_LEYES, filasVisibles: 12, formatos: {titulo: (t) => html`<span title=${t}>${t && t.length > 90 ? t.slice(0, 90) + "…" : t}</span>`}}),
   filas: leyes, columnas: COLS_LEYES,
   fuente: a6.fuente, url: a6.url, corte: a6.fecha_corte

@@ -128,3 +128,4 @@ Indica siempre la fecha de corte que aparece debajo de cada gráfico: las cifras
 - **Código:** MIT ([`LICENSE`](LICENSE)).
 - **Datos derivados:** tablas, indicadores y textos en Markdown que produce este repositorio, bajo Creative Commons Atribución 4.0 Internacional ([`LICENSE-DATOS.md`](LICENSE-DATOS.md)).
 - **Datos de origen:** pertenecen al Congreso de la República.
+- **Tipografía del sitio:** Geist, bajo SIL Open Font License 1.1 ([`site/fuentes/LICENCIA-Geist.txt`](site/fuentes/LICENCIA-Geist.txt)).

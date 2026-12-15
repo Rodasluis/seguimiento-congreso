@@ -243,3 +243,19 @@ Pedido del usuario: redacción menos básica y sin explicaciones de lectura; la 
 - Se eliminaron las páginas Buscar, Descargas y Metodología. La tabla de umbrales pasó a Control político; las bases en Excel se enlazan desde las cabeceras, Inicio y el pie.
 - Textos del pipeline y del README que remitían a esas páginas actualizados (sin cambio de definiciones); `docs/indicadores.md` regenerado.
 - Verificación: 18 revisiones (9 páginas a 1360 px en modo claro y 390 px en oscuro) sin errores ni desborde; búsquedas de prueba en ambas páginas sin errores, incluida una sin resultados; las tres bases responden; 92 pruebas aprobadas.
+
+## Tercera revisión del sitio (15/12/2026)
+
+Pedido del usuario: un estilo propio (la tipografía y los colores anteriores se parecían a los de un documento generado), menos texto en todas las pestañas y sobre todo en Inicio, página minimalista y moderna, y filtros modernos.
+
+**Hecho**
+
+- Identidad visual: tipografía Geist servida desde el propio sitio (`site/fuentes/`, licencia OFL), interfaz en blanco, negro y grises con un único acento verde esmeralda en los datos; tarjetas planas con borde fino. Paletas validadas con el validador de la guía de visualización en modo claro y oscuro.
+- Texto: Inicio pasó a 658 palabras, con las cámaras en cifras, las rutas como pasos numerados y la metodología en apartados plegados. En las demás pestañas la definición exacta, las notas y la fuente completa se abren con el botón ⓘ de cada tarjeta y cifra; a la vista queda una línea corta de fuente, corte y registro oficial.
+- Filtros: rejilla con etiqueta sobre cada campo, buscador con icono, control segmentado para Cámara, interruptor en Comparación y fichas de filtros aplicados con "Limpiar filtros".
+- Gráficos: un solo color de serie; etiquetas con halo donde cruzan una línea; rótulos de columna inclinados en el mapa de calor cuando no caben; más espacio para los nombres en tarjetas angostas.
+- Verificación: 18 revisiones (9 páginas a 1360 px en claro y 390 px en oscuro) sin errores de consola, celdas rotas ni desborde; búsqueda, fichas de filtros, panel ⓘ (también en celular) y controles probados sin errores; las tres bases en Excel responden; 92 pruebas aprobadas.
+
+**Cambia respecto de la segunda revisión**
+
+- La definición ya no está a la vista en un recuadro: se abre con ⓘ. Las barras por bancada ya no llevan un color por bancada.

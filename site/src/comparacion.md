@@ -16,17 +16,17 @@ const D1 = base.indicadores.D1 ?? null;
 const colores = tinta(oscuro);
 const P = D1?.portada;
 const R = Object.fromEntries((D1?.resumen ?? []).map((r) => [r.medida, r]));
-const azul = oscuro ? "#338ced" : "#2370cd", gris = oscuro ? "#9c9c9c" : "#666666";
+const azul = colores.acento, gris = colores.secundario;
 const itemsLineas = [{etiqueta: "2026-2031", color: azul}, {etiqueta: "2021-2026", color: gris, punteada: true}];
 ```
 
 ```js
 display(cabecera({
   titulo: "Comparación con el Congreso 2021-2026",
-  texto: P ? `Cifras del Congreso actual frente a las del anterior, contadas el mismo número de días después de la instalación del 27 de julio, con el mismo método y las mismas fuentes. Día ${P.dia} del periodo: ${fecha(P.fecha_2026)} frente a ${fecha(P.fecha_2021)}.`
-    : "Cifras del Congreso actual frente a las del anterior, contadas el mismo número de días después de la instalación del 27 de julio.",
+  texto: P ? `El Congreso actual frente al anterior, al mismo día del periodo: día ${P.dia} (${fecha(P.fecha_2026)} y ${fecha(P.fecha_2021)}).`
+    : "El Congreso actual frente al anterior, al mismo día del periodo.",
   corte: D1?.fecha_corte,
-  enlaces: [{href: "./descargas/comparacion-2021-2026.xlsx", texto: "Base de la comparación (Excel)", descarga: true}]
+  enlaces: [{href: "./descargas/comparacion-2021-2026.xlsx", texto: "Base en Excel", descarga: true}]
 }));
 ```
 
@@ -35,7 +35,7 @@ if (!D1) display(html`<div class="aviso" role="note">La comparación aún no est
 ```
 
 ```js
-if (D1) display(html`<div class="aviso" role="note"><strong>Congresos de estructura distinta.</strong> ${D1.notas[0]} La comparación se limita al Congreso total, y las cifras por escaño dividen entre 130 escaños (2021-2026) y 190 (2026-2031: 130 diputados y 60 senadores).</div>`);
+if (D1) display(html`<div class="aviso" role="note"><strong>Congresos de estructura distinta.</strong> El de 2021-2026 era unicameral (${D1.escanos["2021"]} escaños) y el actual es bicameral (${D1.escanos["2026"]}): se compara el Congreso total, y las cifras por escaño dividen entre esos totales.</div>`);
 ```
 
 ```js
@@ -61,8 +61,6 @@ if (D1) display(html`<div class="cifras cifras-3">${D1.resumen.map((r) => cifra(
 
 ## Evolución acumulada de cada medida
 
-<p class="bajada">Valores acumulados desde la instalación, por día del periodo: línea continua para 2026-2031 y punteada para 2021-2026.</p>
-
 ```js
 if (D1) display(html`<div class="rejilla rejilla-3">${D1.resumen.map((r) => {
   const f = fmtMedida(r.medida);
@@ -70,7 +68,7 @@ if (D1) display(html`<div class="rejilla rejilla-3">${D1.resumen.map((r) => {
   return tarjeta({
     id: `D1-${r.medida}`, nombre: `D1_${r.medida}`,
     titulo: r.etiqueta,
-    subtitulo: html`<strong>${f(r.valor_2026)}</strong> en el periodo actual frente a ${f(r.valor_2021)} en 2021-2026 (${comp}).`,
+    subtitulo: html`<strong>${f(r.valor_2026)}</strong> frente a ${f(r.valor_2021)} en 2021-2026 (${comp}).`,
     items: itemsLineas,
     grafico: resize((w) => lineasComparadas(D1.datos, {oscuro, ancho: w, campo: r.medida, diaCorte: P.dia, xMax: P.dia, formato: f, compacto: true,
       ariaLabel: `${r.etiqueta}: 2026-2031 frente a 2021-2026`})),
@@ -119,7 +117,7 @@ const filasTabla = D1.datos.filter((d) => d.dia <= xMax).map((d) => ({
 ```js
 display(tarjeta({
   id: "D1", titulo: `${etiqueta}${porEscano ? " por escaño" : ""}: acumulado desde la instalación`,
-  subtitulo: `2026-2031 hasta el día ${P.dia} frente a 2021-2026 ${anioCompleto ? "durante su primer año completo, como referencia de la trayectoria del periodo anterior" : "hasta el mismo día"}. La marca vertical señala el día del corte.`,
+  subtitulo: `2026-2031 hasta el día ${P.dia} frente a 2021-2026 ${anioCompleto ? "en su primer año completo" : "hasta el mismo día"}.`,
   definicion: D1.medidas[medida],
   grafico: resize((w) => lineasComparadas(D1.datos, {
     oscuro, ancho: Math.min(w, 1100), campo: medida, diaCorte: P.dia, xMax, formato, escala21: e21, escala26: e26,
@@ -144,7 +142,7 @@ const filasV = V.map((v) => ({...v, medida: ({
   mociones_saludo: "Mociones de saludo"
 })[v.medida] ?? v.medida, documento: `${v.documento.replace("Funcionamiento del Congreso", "Funcionamiento").replace("Resumen Estadístico Mensual", "Resumen mensual")} (p. ${v.pagina})`, periodo: `${fecha(v.desde)} a ${fecha(v.hasta)}`}));
 if (D1) display(tarjeta({
-  id: "D1-validacion", titulo: "Conteos de 2021-2026 frente a los informes del Área de Estadística",
+  id: "D1-validacion", titulo: "Conteos de 2021-2026 frente a los informes del Área de Estadística del Congreso",
   subtitulo: html`<strong>${nOk} de ${V.length}</strong> cifras oficiales coinciden exactamente con los conteos del tablero para las mismas fechas.`,
   definicion: "Contraste con el informe anual «Funcionamiento del Congreso 2021-2022» y con los resúmenes estadísticos mensuales del Área de Estadística del Congreso. Los meses se cuentan por fecha de presentación; diferencia = cifra del tablero menos cifra oficial.",
   grafico: tablaDatos(filasV, {columnas: ["documento", "periodo", "medida", "valor_oficial", "valor_tablero", "diferencia", "url"], filasVisibles: 25}),
@@ -156,13 +154,13 @@ if (D1) display(tarjeta({
 }));
 ```
 
-## Método de la comparación
-
 ```js
-if (D1) display(html`<section class="tarjeta">
-  <p class="mensaje">${D1.definicion}</p>
-  <ul>${Object.entries(D1.medidas).map(([k, v]) => html`<li><strong>${R[k]?.etiqueta ?? k}.</strong> ${v}</li>`)}</ul>
-  <ul>${D1.notas.slice(1).map((n) => html`<li>${n}</li>`)}</ul>
+if (D1) display(html`<section class="tarjeta metodo">
+  <details><summary>Método de la comparación</summary>
+    <p>${D1.definicion}</p>
+    <ul>${Object.entries(D1.medidas).map(([k, v]) => html`<li><strong>${R[k]?.etiqueta ?? k}.</strong> ${v}</li>`)}</ul>
+    <ul>${[D1.notas[0], ...D1.notas.slice(1)].map((n) => html`<li>${n}</li>`)}</ul>
+  </details>
   <div class="pie"><p>Fuentes de 2021-2026: <a href=${D1.url_2021.propuestas} target="_blank" rel="noopener">SPLEY (periodo 2021-2026)</a>, <a href=${D1.url_2021.mociones} target="_blank" rel="noopener">portal de mociones (periodo 2021-2026)</a> y <a href="https://wb2server.congreso.gob.pe/adlp-visor/#/" target="_blank" rel="noopener">Archivo Digital de la Legislación</a> · <a href="./#metodologia">Cómo se elaboró el tablero</a></p></div>
 </section>`);
 ```

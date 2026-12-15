@@ -35,3 +35,12 @@ if (existsSync(ORIGEN)) {
   for (const f of libros) copyFileSync(join(ORIGEN, f), join(DIST, "descargas", f));
   console.log(`postbuild: ${libros.length} bases en Excel publicadas en descargas/.`);
 }
+
+// Tipografía: se publica con nombre estable en fuentes/ (la declara el <head> de cada página).
+const FUENTES = new URL("./fuentes/", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+if (existsSync(FUENTES)) {
+  const archivos = readdirSync(FUENTES).filter((f) => f.endsWith(".woff2") || f.endsWith(".txt"));
+  mkdirSync(join(DIST, "fuentes"), {recursive: true});
+  for (const f of archivos) copyFileSync(join(FUENTES, f), join(DIST, "fuentes", f));
+  console.log(`postbuild: tipografía publicada en fuentes/ (${archivos.length} archivos).`);
+}

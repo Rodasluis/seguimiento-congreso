@@ -3,9 +3,9 @@ title: Diputados y senadores
 ---
 
 ```js
-import {tablaDatos, tarjeta, pieFuente, cabecera, botonExportar} from "./components/tarjeta.js";
+import {tablaDatos, tarjeta, pieFuente, cabecera, botonExportar, encabezadoTarjeta, info} from "./components/tarjeta.js";
 import {segmentada, histograma} from "./components/graficos.js";
-import {tinta, ordinal, categorica, textoSobre} from "./components/paleta.js";
+import {ordinal, categorica} from "./components/paleta.js";
 import {entero} from "./components/formato.js";
 import {ETIQUETAS} from "./components/etiquetas.js";
 const base = FileAttachment("data/indicadores.json").json();
@@ -19,17 +19,17 @@ const oscuro = Generators.dark();
 ```js
 display(cabecera({
   titulo: "Diputados y senadores",
-  texto: "Ficha de cada uno de los 130 diputados y 60 senadores: propuestas que presentó como autor principal, mociones que firmó y, en el caso de los diputados, su voto y asistencia en las actas disponibles.",
+  texto: "Propuestas, mociones y votos de cada uno de los 130 diputados y 60 senadores.",
   corte: fichas.fecha_corte,
   enlaces: [
-    {href: "./descargas/propuestas-legislativas-2026-2031.xlsx", texto: "Base de propuestas (Excel)", descarga: true},
-    {href: "./descargas/mociones-2026-2031.xlsx", texto: "Base de mociones (Excel)", descarga: true}
+    {href: "./descargas/propuestas-legislativas-2026-2031.xlsx", texto: "Propuestas (Excel)", descarga: true},
+    {href: "./descargas/mociones-2026-2031.xlsx", texto: "Mociones (Excel)", descarga: true}
   ]
 }));
 ```
 
 ```js
-html`<div class="aviso" role="note">${fichas.aviso.replace(/^No es un ranking:\s*/, "").replace(/^./, (l) => l.toUpperCase())} El número de propuestas o mociones depende también del cargo, de la presidencia de comisiones, de la agenda de la bancada y de otros factores que estos registros no recogen.</div>`
+html`<div class="aviso" role="note">${fichas.aviso.replace(/^No es un ranking:\s*/, "").replace(/^./, (l) => l.toUpperCase())}</div>`
 ```
 
 ```js
@@ -43,13 +43,12 @@ const CARGO = {D: "Diputado", S: "Senador"};
 const lista = fichas.datos.map((d) => ({...d, camara_nombre: CAMARA[d.camara]}))
   .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
 const inicial = new URLSearchParams(location.search).get("id");
-const colores = tinta(oscuro);
 ```
 
 <div class="filtros">
 
 ```js
-const camara = view(Inputs.select(new Map([["Ambas cámaras", null], ["Diputados", "D"], ["Senado", "S"]]), {label: "Cámara"}));
+const camara = view(Inputs.radio(new Map([["Ambas", "T"], ["Diputados", "D"], ["Senado", "S"]]), {label: "Cámara", value: "T"}));
 ```
 
 ```js
@@ -57,7 +56,7 @@ const bancada = view(Inputs.select(new Map([["Todas", null], ...ORDEN_BANCADAS.m
 ```
 
 ```js
-const candidatos = lista.filter((d) => (!camara || d.camara === camara) && (!bancada || d.bancada_id === bancada));
+const candidatos = lista.filter((d) => (camara === "T" || d.camara === camara) && (!bancada || d.bancada_id === bancada));
 const elegido = view(Inputs.select(candidatos, {
   label: "Persona",
   format: (d) => `${d.nombre} (${CARGO[d.camara].toLowerCase()}, ${d.bancada})`,
@@ -78,17 +77,21 @@ const enlaceFicha = c ? `${location.origin}${location.pathname}?id=${c.congresis
 ```
 
 ```js
-c ? display(html`<section class="tarjeta ficha">
-  <h2>${c.nombre}</h2>
-  <p class="meta">${CARGO[c.camara]}${c.sexo === "F" ? "a" : ""} · Bancada: ${c.bancada} · <a href=${enlaceFicha}>Enlace a esta ficha</a></p>
+const MEDIDAS = c ? [
+  ["Propuestas como autor principal", c.propuestas_como_autor_principal, "Rol «Autor principal» en el sistema de proposiciones."],
+  ["Superaron la comisión", c.propuestas_principal_superaron_comision, "De las anteriores, las que están en las etapas 3, 4 o 5 al corte."],
+  ["Propuestas como autor o coautor", c.propuestas_como_firmante, "Figura entre los autores, con cualquier rol."],
+  ["Mociones firmadas", c.mociones_firmadas, "Firmas no retiradas en el portal de mociones."],
+  ["Distintas de saludos", c.mociones_firmadas_no_saludo, "De las mociones firmadas, las de cualquier categoría distinta de Saludo."]
+] : [];
+c ? display(html`<section class="tarjeta ficha-persona">
+  <div class="tarjeta-cab"><h2>${c.nombre}</h2>${info({
+    definicion: html`<dl>${MEDIDAS.map(([e, , d]) => html`<dt>${e}</dt><dd>${d}</dd>`)}</dl>`,
+    nota: "El número de propuestas o mociones depende también del cargo, de la presidencia de comisiones, de la agenda de la bancada y de otros factores que estos registros no recogen.",
+    fuente: `${base.indicadores.A1.fuente}; ${base.indicadores.B1.fuente}`, corte: fichas.fecha_corte})}</div>
+  <p class="meta">${CARGO[c.camara]}${c.sexo === "F" ? "a" : ""} · ${c.bancada} · <a href=${enlaceFicha}>Enlace a esta ficha</a></p>
   <div class="cifras-claras">
-    ${[
-      ["Propuestas como autor principal", c.propuestas_como_autor_principal, "Rol «Autor principal» en el sistema de proposiciones."],
-      ["De ellas, superaron la comisión", c.propuestas_principal_superaron_comision, "En las etapas 3, 4 o 5 al corte."],
-      ["Propuestas como autor o coautor", c.propuestas_como_firmante, "Figura entre los autores, con cualquier rol."],
-      ["Mociones firmadas", c.mociones_firmadas, "Firmas no retiradas en el portal de mociones."],
-      ["De ellas, distintas de saludos", c.mociones_firmadas_no_saludo, "Cualquier categoría distinta de Saludo."]
-    ].map(([e, v, d]) => html`<div><p class="cifra-etiqueta">${e}</p><p class="cifra-valor">${entero(v)}</p><p class="definicion">${d}</p></div>`)}
+    ${MEDIDAS.map(([e, v]) => html`<div><p class="cifra-etiqueta">${e}</p><p class="cifra-valor">${entero(v)}</p></div>`)}
   </div>
   <div class="pie">${pieFuente({fuente: `${base.indicadores.A1.fuente}; ${base.indicadores.B1.fuente}`, corte: fichas.fecha_corte})}</div>
 </section>`) : display(html`<p>No hay diputados ni senadores con esos filtros.</p>`)
@@ -98,10 +101,10 @@ c ? display(html`<section class="tarjeta ficha">
 if (c) {
   const etapas = [...ETAPAS_P].map(([k, nombre]) => ({nombre: nombre.replace(/^\d\. /, ""), valor: susPropuestas.filter((d) => d.etapa === k).length}));
   const tonos = ordinal(etapas.length, oscuro);
-  const partesEtapa = etapas.map((d, i) => ({...d, color: tonos[i], texto: textoSobre(tonos[i])}));
+  const partesEtapa = etapas.map((d, i) => ({...d, color: tonos[i]}));
   const CAT = categorica(oscuro);
   const cats = d3.rollups(susMociones, (v) => v.length, (d) => d.categoria).sort((a, b) => d3.descending(a[1], b[1]));
-  const partesMoc = cats.map(([nombre, valor], i) => ({nombre, valor, color: CAT[i % 8], texto: textoSobre(CAT[i % 8])}));
+  const partesMoc = cats.map(([nombre, valor], i) => ({nombre, valor, color: CAT[i % 8]}));
   const companeros = fichas.datos.filter((d) => d.camara === c.camara);
   const quienes = c.camara === "D" ? "diputados" : "senadores";
   display(html`<div class="rejilla rejilla-2">
@@ -120,7 +123,7 @@ if (c) {
     ${tarjeta({
       id: "ficha-distribucion", nombre: `distribucion_${c.camara}`,
       titulo: `Propuestas como autor principal entre los ${companeros.length} ${quienes}`,
-      subtitulo: html`La columna resaltada corresponde a <strong>${c.nombre.split(",")[0]}</strong>, con ${entero(c.propuestas_como_autor_principal)} propuestas.`,
+      subtitulo: html`La columna resaltada es la de <strong>${c.nombre.split(",")[0]}</strong>: ${entero(c.propuestas_como_autor_principal)} propuestas.`,
       grafico: resize((width) => histograma(companeros.map((d) => d.propuestas_como_autor_principal), {oscuro, ancho: width, alto: 210, marca: c.propuestas_como_autor_principal,
         etiquetaX: "Propuestas como autor principal", unidad: quienes, ariaLabel: `Distribución de propuestas como autor principal entre los ${quienes}`})),
       definicion: `Distribución del número de propuestas en las que el sistema de proposiciones registra a cada uno de los ${companeros.length} ${quienes} con el rol «Autor principal».`,
@@ -158,10 +161,11 @@ if (c) {
     const colsV = ["fecha", "hora", "tipo_asunto", "mociones", "significado", "bancada_acta", "url_pdf"];
     const bV = botonExportar(susVotos, `votos_${c.congresista_id}_${C1.fecha_corte.slice(0, 10)}`, colsV);
     display(html`<section class="tarjeta">
-      <h3>Voto en el Pleno (${susVotos.length} votaciones con acta)</h3>
+      ${encabezadoTarjeta(`Voto en el Pleno (${susVotos.length} votaciones con acta)`, {
+        definicion: "Comprende solo las actas que el portal de mociones adjunta a una moción; no es el total de votaciones del Pleno. Las licencias no cuentan como ausencias.",
+        fuente: C1.fuente, corte: C1.fecha_corte, url: C1.url})}
       <p class="mensaje">Presente en <strong>${asis.presente} de ${asis.pasadas_de_lista}</strong> pasadas de lista (ausente en ${asis.ausente}, con licencia en ${asis.licencia}).
         Votó en <strong>${asis.votos_emitidos} de ${asis.votaciones - asis.preside}</strong> votaciones${asis.preside ? ` (presidió ${asis.preside})` : ""}.</p>
-      <div class="recuadro"><p>Comprende solo las actas que el portal de mociones adjunta a una moción; no es el total de votaciones del Pleno. Las licencias no cuentan como ausencias.</p></div>
       ${tablaDatos(susVotos, {columnas: colsV, filasVisibles: 11})}
       <div class="pie">${pieFuente({fuente: C1.fuente, corte: C1.fecha_corte, url: C1.url, extra: html` · <a href="./votaciones">Todas las votaciones</a>`})}<div class="acciones">${bV}</div></div>
     </section>`);
@@ -173,12 +177,14 @@ if (c) {
 
 ## Todos los diputados y senadores
 
-<p class="bajada">En orden alfabético, según los filtros de cámara y bancada. Ordenar por una cantidad no produce una clasificación: las cifras cuentan registros y no miden calidad ni importancia. <em>Autor principal</em> es el rol que registra el sistema de proposiciones; <em>autor o coautor</em> incluye cualquier rol; <em>mociones firmadas</em> excluye las firmas retiradas.</p>
-
 ```js
 const colsT = ["nombre", "camara_nombre", "bancada", "propuestas_como_autor_principal", "propuestas_principal_superaron_comision", "propuestas_como_firmante", "mociones_firmadas", "mociones_firmadas_no_saludo"];
 const bT = botonExportar(candidatos, `diputados_senadores_${fichas.fecha_corte.slice(0, 10)}`, colsT, {...ETIQUETAS, camara_nombre: "Cámara"});
 display(html`<section class="tarjeta">
+  ${encabezadoTarjeta(`${entero(candidatos.length)} en orden alfabético`, {
+    definicion: "Autor principal es el rol que registra el sistema de proposiciones; autor o coautor incluye cualquier rol; mociones firmadas excluye las firmas retiradas.",
+    nota: "Según los filtros de cámara y bancada. Ordenar por una cantidad no produce una clasificación: las cifras cuentan registros y no miden calidad ni importancia.",
+    fuente: `${base.indicadores.A1.fuente}; ${base.indicadores.B1.fuente}`, corte: fichas.fecha_corte})}
   ${tablaDatos(candidatos, {columnas: colsT, filasVisibles: 15, formatos: {camara_nombre: (x) => x,
     nombre: (n, i, datos) => html`<a href=${`./congresistas?id=${datos[i].congresista_id}`}>${n}</a>`}})}
   <div class="pie">${pieFuente({fuente: `${base.indicadores.A1.fuente}; ${base.indicadores.B1.fuente}`, corte: fichas.fecha_corte})}<div class="acciones">${bT}</div></div>

@@ -3,7 +3,7 @@ title: Votaciones
 ---
 
 ```js
-import {tarjeta, cifra, tablaDatos, pieFuente, cabecera, recuadro, botonExportar} from "./components/tarjeta.js";
+import {tarjeta, cifra, tablaDatos, pieFuente, cabecera, botonExportar, encabezadoTarjeta} from "./components/tarjeta.js";
 import {barrasH, votosApilados, coloresVoto, OPCIONES_VOTO, columnas, fijar} from "./components/graficos.js";
 import {tinta, bancadas as escalaBancadas} from "./components/paleta.js";
 import {entero, pct, fecha} from "./components/formato.js";
@@ -28,9 +28,9 @@ const itemsVoto = OPCIONES_VOTO.map((o) => ({etiqueta: o.etiqueta, color: CV[o.c
 ```js
 display(cabecera({
   titulo: "Votaciones del Pleno",
-  texto: "Votación nominal por bancada y por diputado, asistencia, participación y cohesión, a partir de las actas de votación y asistencia que el portal de mociones adjunta a las mociones votadas. Al corte solo hay actas de la Cámara de Diputados.",
+  texto: "Voto nominal, asistencia y cohesión de las bancadas, según las actas del Pleno de la Cámara de Diputados.",
   corte: C1?.fecha_corte,
-  enlaces: [{href: "./descargas/mociones-2026-2031.xlsx", texto: "Base de mociones y votaciones (Excel)", descarga: true}]
+  enlaces: [{href: "./descargas/mociones-2026-2031.xlsx", texto: "Base en Excel", descarga: true}]
 }));
 ```
 
@@ -39,7 +39,7 @@ if (!hayDatos) display(html`<div class="aviso" role="note">Aún no hay actas de 
 ```
 
 ```js
-if (hayDatos) display(html`<div class="aviso" role="note"><strong>Cobertura.</strong> ${C1.notas[0]}</div>`);
+if (hayDatos) display(html`<div class="aviso" role="note"><strong>Cobertura.</strong> ${C1.notas[0].split(". ")[0].replace(/\.$/, "")}.</div>`);
 ```
 
 ```js
@@ -48,11 +48,11 @@ const rev = base.revision_votos;
 if (hayDatos) display(html`<div class="cifras">
   ${cifra({etiqueta: "Votaciones con acta", valor: entero(r.votaciones), detalle: `Sesiones del ${r.fechas.map((f) => fecha(f).slice(0, 5)).join(", ")}`,
     definicion: C1.definicion, fuente: C1.fuente, url: C1.url, corte: C1.fecha_corte})}
-  ${cifra({etiqueta: "Pasadas de lista con acta", valor: entero(r.pasadas_de_lista), detalle: `${entero(r.actas_pdf)} PDF distintos; un mismo PDF puede corresponder a varias mociones`,
+  ${cifra({etiqueta: "Pasadas de lista con acta", valor: entero(r.pasadas_de_lista), detalle: `${entero(r.actas_pdf)} PDF distintos`,
     definicion: C2.definicion, fuente: C2.fuente, url: C2.url, corte: C2.fecha_corte})}
   ${cifra({etiqueta: "Actas conciliadas", valor: `${entero(r.votaciones + r.pasadas_de_lista)} de ${entero(r.votaciones + r.pasadas_de_lista + C1.actas_excluidas.length)}`,
-    detalle: "El conteo fila por fila coincide con los totales impresos", definicion: C1.notas[1], fuente: C1.fuente, url: C1.url, corte: C1.fecha_corte})}
-  ${rev ? cifra({etiqueta: "Verificación manual", valor: `${rev.resumen.coinciden} de ${rev.resumen.revisados}`, detalle: "Votos leídos que coinciden con la imagen del acta",
+    detalle: "Cuadran con sus totales impresos", definicion: C1.notas[1], fuente: C1.fuente, url: C1.url, corte: C1.fecha_corte})}
+  ${rev ? cifra({etiqueta: "Verificación manual", valor: `${rev.resumen.coinciden} de ${rev.resumen.revisados}`, detalle: "Votos que coinciden con la imagen del acta",
     definicion: rev.definicion, fuente: C1.fuente, url: C1.url, corte: C1.fecha_corte}) : ""}
 </div>`);
 ```
@@ -68,9 +68,9 @@ const votacionSel = Generators.input(votacionInput);
 ```js
 if (hayDatos) display(tarjeta({
   id: "C1", nombre: "C1_votaciones", titulo: "Votos a favor, abstenciones y votos en contra",
-  subtitulo: html`<strong>${entero(votaciones.filter((d) => d.umbral?.alcanza).length)} de ${entero(votaciones.filter((d) => d.umbral).length)}</strong> votaciones con regla conocida alcanzaron los votos a favor que exige la norma. Al elegir una barra se muestra el voto de cada bancada.`,
+  subtitulo: html`<strong>${entero(votaciones.filter((d) => d.umbral?.alcanza).length)} de ${entero(votaciones.filter((d) => d.umbral).length)}</strong> votaciones con regla conocida alcanzaron los votos que exige la norma.`,
   definicion: C1.definicion,
-  nota: `Escala de 130 diputados. La marca vertical indica los votos a favor exigidos; las cifras a la derecha de cada barra son a favor · abstención · en contra. ${C1.notas.slice(2).join(" ")}`,
+  nota: `Al elegir una barra se muestra el voto de cada bancada. Escala de 130 diputados. La marca vertical indica los votos a favor exigidos; las cifras a la derecha de cada barra son a favor · abstención · en contra. ${C1.notas.slice(2).join(" ")}`,
   items: [...itemsVoto, {etiqueta: "Votos requeridos", color: colores.texto}],
   grafico: resize((width) => votosApilados(votaciones.map((d) => ({...d,
     detalle: `No votaron: ${d.ausentes} ausentes, ${d.licencias} con licencia, ${d.sin_respuesta} sin respuesta y quien preside`})),
@@ -100,7 +100,7 @@ const nombres = Object.fromEntries((C2?.datos ?? []).map((d) => [d.congresista_i
 const lista = nominal.votos.filter((d) => d.votacion_id === votacionSel)
   .map((d) => ({nombre: nombres[d.congresista_id] ?? "", bancada_acta: d.bancada_acta, significado: d.significado, congresista_id: d.congresista_id}))
   .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
-const buscaInput = Inputs.search(lista, {placeholder: "Nombre del diputado", label: "Buscar"});
+const buscaInput = Inputs.search(lista, {placeholder: "Nombre del diputado", label: "Buscar", format: (n) => `${n} de ${lista.length}`});
 const busqueda = Generators.input(buscaInput);
 ```
 
@@ -108,16 +108,16 @@ const busqueda = Generators.input(buscaInput);
 if (vSel) display(html`<div class="rejilla rejilla-2">
   ${tarjeta({
     id: "C1-bancada", nombre: `C1_${vSel.votacion_id}_bancadas`, titulo: "Voto por bancada en la votación elegida",
-    subtitulo: html`${vSel.asunto ? vSel.asunto.slice(0, 160) + (vSel.asunto.length > 160 ? "…" : "") : etiquetaVot(vSel)}`,
-    definicion: html`Resultado: ${vSel.a_favor} a favor, ${vSel.en_contra} en contra y ${vSel.abstencion} abstenciones. Bancada de cada diputado según el acta. <a href=${vSel.url_pdf} target="_blank" rel="noopener">Acta oficial (PDF)</a>.`,
+    subtitulo: html`<strong>${vSel.a_favor}</strong> a favor, <strong>${vSel.en_contra}</strong> en contra y <strong>${vSel.abstencion}</strong> abstenciones. <a href=${vSel.url_pdf} target="_blank" rel="noopener">Acta oficial</a>`,
+    definicion: `${vSel.asunto ? `${vSel.asunto} ` : ""}Bancada de cada diputado según el acta.`,
     nota: `Mociones: ${vSel.mociones.join(", ")}. El índice de Rice de cada bancada (1 = voto unánime) figura al pasar el cursor.`,
     items: itemsVoto,
     grafico: resize((width) => votosApilados(porBancada, {oscuro, ancho: width, ariaLabel: "Votos por bancada en la votación elegida"})),
     filas: porBancada, columnas: ["bancada", "a_favor", "en_contra", "abstencion", "sin_respuesta", "preside", "ausentes", "licencias", "rice"],
     fuente: C1.fuente, url: vSel.url_pdf, corte: C1.fecha_corte
   })}
-  <section class="tarjeta"><h3>Voto nominal</h3>
-    <p class="mensaje">Voto de cada diputado según el acta, en orden alfabético. Cada nombre enlaza a su ficha.</p>
+  <section class="tarjeta">
+    ${encabezadoTarjeta("Voto nominal", {definicion: "Voto de cada diputado según el acta, en orden alfabético. Cada nombre enlaza a su ficha.", fuente: C1.fuente, corte: C1.fecha_corte, url: vSel.url_pdf})}
     <div class="filtros">${buscaInput}</div>
     ${Inputs.table(busqueda, {columns: ["nombre", "bancada_acta", "significado"], header: {nombre: "Diputado", bancada_acta: "Bancada en el acta", significado: "Voto"},
       format: {nombre: (n, i, datos) => html`<a href=${`./congresistas?id=${datos[i].congresista_id}`}>${n}</a>`}, rows: 11, layout: "auto", select: false})}
@@ -134,16 +134,17 @@ if (hayDatos) display(html`<div class="aviso" role="note">${C2.notas[2].replace(
 
 ```js
 const banc2 = hayDatos ? [...C2.por_bancada].sort((a, b) => B.ids.indexOf(a.bancada_id) - B.ids.indexOf(b.bancada_id)) : [];
-const barrasTasa = (campo) => banc2.map((d) => ({categoria: d.bancada, clave: d.bancada_id, valor: d[campo], color: B.color[d.bancada_id],
+const barrasTasa = (campo) => banc2.map((d) => ({categoria: d.bancada, clave: d.bancada_id, valor: d[campo],
   etiqueta: pct(d[campo]), detalle: `${d.congresistas} diputados; ${d.ausencias} ausencias y ${d.licencias} licencias en pasadas de lista`}));
 if (hayDatos) display(html`<div class="rejilla rejilla-2">
-  ${tarjeta({id: "C2", nombre: "C2_bancadas", titulo: "Asistencia a las pasadas de lista, por bancada", subtitulo: html`Proporción de presencias en <strong>${r.pasadas_de_lista}</strong> pasadas de lista con acta, según la bancada actual de cada diputado.`,
-    definicion: C2.definicion, nota: C2.notas[1],
+  ${tarjeta({id: "C2", nombre: "C2_bancadas", titulo: "Asistencia a las pasadas de lista, por bancada", subtitulo: html`Presencias en <strong>${r.pasadas_de_lista}</strong> pasadas de lista con acta.`,
+    definicion: C2.definicion, nota: `${C2.notas[1]} Bancada actual de cada diputado.`,
     grafico: resize((width) => barrasH(barrasTasa("tasa_asistencia"), {oscuro, ancho: width, xMax: 1, formato: pct, ariaLabel: "Asistencia por bancada"})),
     filas: banc2, columnas: ["bancada", "congresistas", "tasa_asistencia", "tasa_participacion", "ausencias", "licencias"],
     fuente: C2.fuente, url: C2.url, corte: C2.fecha_corte})}
-  ${tarjeta({id: "C2-participacion", nombre: "C2_participacion", titulo: "Participación en las votaciones, por bancada", subtitulo: html`Proporción de votos emitidos en <strong>${r.votaciones}</strong> votaciones con acta, según la bancada actual de cada diputado.`,
+  ${tarjeta({id: "C2-participacion", nombre: "C2_participacion", titulo: "Participación en las votaciones, por bancada", subtitulo: html`Votos emitidos en <strong>${r.votaciones}</strong> votaciones con acta.`,
     definicion: "Votos a favor, en contra o abstenciones entre las votaciones disponibles para cada diputado, sin contar aquellas en que presidía la sesión.",
+    nota: `${C2.notas[1]} Bancada actual de cada diputado.`,
     grafico: resize((width) => barrasH(barrasTasa("tasa_participacion"), {oscuro, ancho: width, xMax: 1, formato: pct, ariaLabel: "Participación en votaciones por bancada"})),
     filas: banc2, columnas: ["bancada", "congresistas", "tasa_participacion"],
     fuente: C2.fuente, url: C2.url, corte: C2.fecha_corte})}
@@ -159,15 +160,15 @@ const bancadaC2 = view(Inputs.select(ordenB, {label: "Bancada"}));
 
 ```js
 const personas = hayDatos ? C2.datos.filter((d) => bancadaC2 == null || d.bancada_id === bancadaC2) : [];
-const buscaPersona = view(Inputs.search(personas, {placeholder: "Nombre del diputado", label: "Buscar"}));
+const buscaPersona = view(Inputs.search(personas, {placeholder: "Nombre del diputado", label: "Buscar", format: (n) => `${n} de ${personas.length}`}));
 ```
 
 </div>
 
 ```js
-if (hayDatos) display(html`<section class="tarjeta"><h3>Asistencia y participación de cada diputado</h3>
-  <p class="mensaje">En orden alfabético; cada nombre enlaza a su ficha.</p>
-  ${recuadro(`${C2.definicion} Las licencias no cuentan como ausencias.`)}
+if (hayDatos) display(html`<section class="tarjeta">
+  ${encabezadoTarjeta("Asistencia y participación de cada diputado", {definicion: `${C2.definicion} Las licencias no cuentan como ausencias.`,
+    nota: "En orden alfabético; cada nombre enlaza a su ficha.", fuente: C2.fuente, corte: C2.fecha_corte, url: C2.url})}
   ${tablaDatos(buscaPersona, {columnas: ["nombre", "bancada", "pasadas_de_lista", "presente", "ausente", "licencia", "tasa_asistencia", "votaciones", "votos_emitidos", "a_favor", "en_contra", "abstencion", "preside", "tasa_participacion"],
     formatos: {nombre: (n, i, datos) => html`<a href=${`./congresistas?id=${datos[i].congresista_id}`}>${n}</a>`}, filasVisibles: 12})}
   <div class="pie">${pieFuente({fuente: C2.fuente, corte: C2.fecha_corte, url: C2.url})}
@@ -185,9 +186,9 @@ const pasadas = hayDatos ? C1.pasadas_de_lista.map((d) => ({...d, categoria: `${
 if (hayDatos) display(html`<div class="rejilla rejilla-2">
   ${tarjeta({
     id: "C3", nombre: "C3_cohesion", titulo: "Cohesión de cada bancada (índice de Rice)",
-    subtitulo: html`Promedio sobre <strong>${r.votaciones}</strong> votaciones. El índice vale 1 cuando todos los integrantes que votaron lo hicieron en el mismo sentido y 0 cuando la bancada se dividió por mitades.`,
+    subtitulo: html`Promedio sobre <strong>${r.votaciones}</strong> votaciones: 1 es voto unánime y 0, bancada dividida por mitades.`,
     definicion: C3.definicion,
-    grafico: resize((width) => barrasH(coh.map((d) => ({categoria: d.bancada, clave: d.bancada_id, valor: d.rice_promedio, color: B.color[d.bancada_id],
+    grafico: resize((width) => barrasH(coh.map((d) => ({categoria: d.bancada, clave: d.bancada_id, valor: d.rice_promedio,
       etiqueta: `${d.rice_promedio.toFixed(2)} · ${d.votaciones} votaciones`, detalle: `Sin división en ${d.votaciones_unanimes} de ${d.votaciones}; mínimo ${d.rice_minimo.toFixed(2)}`})),
       {oscuro, ancho: width, xMax: 1, ariaLabel: "Índice de Rice promedio por bancada"})),
     nota: C3.notas.slice(1).join(" "),
@@ -209,10 +210,11 @@ if (hayDatos) display(html`<div class="rejilla rejilla-2">
 
 ```js
 const COLS_REV = ["acta", "congresista", "lectura", "metodo", "resultado", "observacion"];
-if (hayDatos) display(html`<section class="tarjeta" id="validacion"><h3>Conciliación y verificación manual</h3>
-  <p class="mensaje">Cada acta se lee fila por fila y se concilia con los dos cuadros que imprime: el de totales y el de conteo por bancada. Solo se usan las actas que cuadran.</p>
-  ${recuadro(html`Los escaneos se leen con reconocimiento óptico de caracteres (OCR) y los PDF digitales, desde su capa de texto. ${C1.actas_excluidas.length ? `Actas excluidas: ${C1.actas_excluidas.map((d) => `${d.votacion_id} (${d.diferencias})`).join("; ")}.` : "Ninguna acta quedó excluida en este corte."}`,
-    rev ? `Verificación manual del ${fecha(rev.fecha)}: ${rev.definicion}` : null)}
+if (hayDatos) display(html`<section class="tarjeta" id="validacion">
+  ${encabezadoTarjeta("Conciliación y verificación manual", {
+    definicion: "Cada acta se lee fila por fila y se concilia con los dos cuadros que imprime: el de totales y el de conteo por bancada. Solo se usan las actas que cuadran. Los escaneos se leen con reconocimiento óptico de caracteres (OCR) y los PDF digitales, desde su capa de texto.",
+    nota: rev ? `Verificación manual del ${fecha(rev.fecha)}: ${rev.definicion}` : null, fuente: C1.fuente, corte: C1.fecha_corte, url: C1.url})}
+  <p class="mensaje">${C1.actas_excluidas.length ? `Actas excluidas: ${C1.actas_excluidas.map((d) => `${d.votacion_id} (${d.diferencias})`).join("; ")}.` : "Ninguna acta quedó excluida en este corte."}</p>
   ${rev ? tablaDatos(rev.datos, {columnas: COLS_REV, filasVisibles: 10}) : ""}
   <div class="pie">${pieFuente({fuente: C1.fuente, corte: C1.fecha_corte, url: C1.url})}<div class="acciones">${rev ? botonExportar(rev.datos, "verificacion_manual_actas", COLS_REV) : ""}</div></div>
 </section>`);

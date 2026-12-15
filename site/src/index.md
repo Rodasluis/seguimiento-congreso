@@ -4,8 +4,8 @@ toc: false
 ---
 
 ```js
-import {cabecera} from "./components/tarjeta.js";
-import {entero, pct, fecha, fechaHora} from "./components/formato.js";
+import {pieFuente} from "./components/tarjeta.js";
+import {entero, pct, fechaHora, fechaHoraCorta} from "./components/formato.js";
 const base = FileAttachment("data/indicadores.json").json();
 const T = FileAttachment("data/textos.json").json();
 const libros = FileAttachment("descargas/indice.json").json();
@@ -30,174 +30,114 @@ const LEY = "https://www.leyes.congreso.gob.pe/Documentos/2021_2026/ADLP/Texto_C
 const REGL = U.quorum?.url ?? "https://www.congreso.gob.pe/wp-content/uploads/2026/07/Reglamento-de-la-Camara-de-Diputados.pdf";
 const cons = (texto, pag) => html`<a href=${`${LEY}#page=${pag}`} target="_blank" rel="noopener">${texto}</a>`;
 const regl = (texto, pag) => html`<a href=${`${REGL}#page=${pag}`} target="_blank" rel="noopener">${texto}</a>`;
-const fuenteP = I.A1.fuente, fuenteM = I.B1.fuente;
+// Un paso de la ruta: cuántos registros están hoy en esa etapa, nombre, una frase y la norma.
+const paso = (n, nombre, texto, cita, destino) => html`<li>
+  ${n == null ? html`<span class="conteo vacio" aria-hidden="true">—</span>` : html`<a class="conteo" href=${destino} title="Registros en esta etapa al corte">${entero(n)}</a>`}
+  <h4>${nombre}</h4><p>${texto}</p><p class="cita">${cita}</p></li>`;
 ```
-
-```js
-display(cabecera({
-  titulo: "Congreso de la República 2026-2031",
-  texto: "Seguimiento independiente de la actividad legislativa y de control político del Congreso bicameral, elaborado con los registros públicos de la Cámara de Diputados y del Senado. Esta página explica qué son las propuestas legislativas y las mociones, qué trámite siguen y cómo se construyen las cifras; cada sección remite a la pestaña donde están sus datos.",
-  corte
-}));
-```
-
-<h2 id="camaras">Un Congreso con dos cámaras</h2>
 
 ```js
 const sp = inicio?.senado_propias;
-const tipoSp = sp?.por_tipo?.length === 1 ? `todas de ${sp.por_tipo[0].tipo.toLowerCase()}` : sp?.por_tipo?.map((t) => `${t.n} de ${t.tipo.toLowerCase()}`).join(", ");
-display(html`<div class="guia">
-  <p>La Ley 31988 reformó la Constitución en 2024 y restableció la bicameralidad. Desde el 27 de julio de 2026${dia ? ` (el corte corresponde al día ${dia} del periodo)` : ""}, el Congreso está formado por la Cámara de Diputados y el Senado, cuyos integrantes se eligen por cinco años. La presidencia del Congreso se alterna entre los presidentes de ambas cámaras y, durante el receso, funciona la Comisión Permanente <span class="cita">(${cons("Constitución, art. 90", 5)})</span>.</p>
-  <div class="camaras">
-    <section class="camara">
-      <h3>Cámara de Diputados</h3>
-      <p class="escanos">130<small>diputados</small></p>
-      <p>Inicia el procedimiento legislativo: aprueba las propuestas que luego revisa el Senado. Es también la cámara del control político: interpela y censura a los ministros, otorga o rehúsa la confianza y conforma comisiones investigadoras.</p>
-      <p><strong>${entero(R.D.propuestas_presentadas)}</strong> propuestas y <strong>${entero(R.D.mociones_presentadas)}</strong> mociones registradas al corte.</p>
-      <p class="cita">${cons("Constitución, arts. 90 y 102-B", 18)}</p>
-    </section>
-    <section class="camara">
-      <h3>Senado</h3>
-      <p class="escanos">60<small>senadores</small></p>
-      <p>Aprueba, modifica o rechaza las propuestas que le remite la Cámara de Diputados. Además elige al defensor del pueblo y a los magistrados del Tribunal Constitucional, autoriza los viajes del presidente de la República y el ingreso de tropas extranjeras, y controla los decretos legislativos, los decretos de urgencia y los tratados.</p>
-      <p><strong>${entero(totalGrupo("S-remitidas"))}</strong> propuestas recibidas de Diputados${sp ? html`, <strong>${entero(sp.total)}</strong> propias (${tipoSp})` : ""} y <strong>${entero(R.S.mociones_presentadas)}</strong> mociones al corte.</p>
-      <p class="cita">${cons("Constitución, arts. 90 y 102-A", 17)}</p>
-    </section>
-    <section class="camara">
-      <h3>Congreso en sesión conjunta</h3>
-      <p class="escanos">190<small>escaños en total</small></p>
-      <p>Ambas cámaras reunidas. En el sistema de propuestas figura como un registro aparte, con las iniciativas que se tramitan ante el Congreso en su conjunto.</p>
-      <p><strong>${entero(a1.C?.presentadas ?? totalGrupo("C"))}</strong> propuestas registradas al corte.</p>
-      <p class="cita">${cons("Constitución, art. 90", 5)}</p>
-    </section>
-  </div>
-  <div class="irs"><a class="ir" href="./congresistas">Fichas de diputados y senadores</a><a class="ir" href="./comparacion">Comparación con el Congreso 2021-2026</a></div>
-  <p class="cita">Cifras: ${fuenteP} y ${fuenteM}. Corte: ${fechaHora(corte)}.</p>
-</div>`);
+display(html`<header class="portada">
+  <span class="corte" title=${fechaHora(corte)}>Corte: ${fechaHoraCorta(corte)}${dia ? ` · día ${dia} del periodo` : ""}</span>
+  <h1>Congreso de la República 2026-2031</h1>
+  <p class="entrada">Seguimiento independiente de las propuestas legislativas, las mociones y el control político del Congreso bicameral, con los registros públicos de ambas cámaras.</p>
+</header>
+<div class="camaras" id="camaras">
+  <section class="camara">
+    <h3>Cámara de Diputados</h3>
+    <p class="escanos">130<small>diputados</small></p>
+    <p>Inicia el trámite de las leyes y ejerce el control político.</p>
+    <p class="registros"><strong>${entero(R.D.propuestas_presentadas)}</strong> propuestas · <strong>${entero(R.D.mociones_presentadas)}</strong> mociones</p>
+  </section>
+  <section class="camara">
+    <h3>Senado</h3>
+    <p class="escanos">60<small>senadores</small></p>
+    <p>Revisa lo que aprueba la Cámara de Diputados: lo aprueba, lo modifica o lo rechaza.</p>
+    <p class="registros"><strong>${entero(totalGrupo("S-remitidas"))}</strong> recibidas de Diputados${sp ? html` · <strong>${entero(sp.total)}</strong> propias` : ""} · <strong>${entero(R.S.mociones_presentadas)}</strong> mociones</p>
+  </section>
+  <section class="camara">
+    <h3>Congreso en sesión conjunta</h3>
+    <p class="escanos">190<small>escaños en total</small></p>
+    <p>Ambas cámaras reunidas, con un registro de propuestas propio.</p>
+    <p class="registros"><strong>${entero(a1.C?.presentadas ?? totalGrupo("C"))}</strong> propuestas</p>
+  </section>
+</div>
+<p class="cita">Bicameral desde el 27 de julio de 2026 (${cons("Constitución, arts. 90, 102-A y 102-B, según la Ley 31988", 5)}). Cifras: SPLEY y portal de mociones, al corte.
+  <a href="./congresistas">Diputados y senadores</a> · <a href="./comparacion">Comparación con 2021-2026</a></p>`);
 ```
-
-<h2 id="propuestas">Propuestas legislativas: de la presentación a la ley</h2>
 
 ```js
 const tot = a1.T;
-display(html`<div class="guia guia-texto">
-  <p>Una propuesta legislativa es un proyecto de ley o de resolución legislativa. Tienen iniciativa el presidente de la República y los diputados —en la Cámara, por medio de su grupo parlamentario y con el respaldo de al menos cinco de sus integrantes— y, en las materias que les son propias, otras instituciones públicas y los ciudadanos <span class="cita">(${cons("Constitución, art. 107", 10)}; ${regl("Reglamento de la Cámara de Diputados, art. 107", 74)})</span>.</p>
-  <p>Desde la instalación se registraron <strong>${entero(tot.presentadas)}</strong> propuestas en el Congreso total: ${pct(tot.de_parlamentarios / tot.presentadas)} de diputados y senadores, ${pct(tot.de_ejecutivo / tot.presentadas)} del Poder Ejecutivo y ${pct(tot.de_otras / tot.presentadas)} de otras instituciones. <strong>${entero(R.T.reingresos)}</strong> retoman proyectos del Congreso 2021-2026. El trámite ordinario de una ley sigue estos pasos; el número de cada paso indica cuántas propuestas están hoy en esa etapa.</p>
-</div>`);
+display(html`<section class="tarjeta guia" id="propuestas">
+  <div class="tarjeta-cab"><h2>Ruta de una propuesta legislativa</h2><a class="ir" href="./propuestas">Ver propuestas</a></div>
+  <p>Proyecto de ley o de resolución legislativa. Se presentaron <strong>${entero(tot.presentadas)}</strong>: ${pct(tot.de_parlamentarios / tot.presentadas)} de diputados y senadores, ${pct(tot.de_ejecutivo / tot.presentadas)} del Poder Ejecutivo y ${pct(tot.de_otras / tot.presentadas)} de otras instituciones. Cada paso indica cuántas están hoy en esa etapa.</p>
+  <ol class="ruta" aria-label="Trámite de una propuesta legislativa">
+    ${paso(etapaP.get(1), "Presentación", "Se registra y recibe un número.", regl("Reglamento, arts. 111-112", 78), "./propuestas")}
+    ${paso(etapaP.get(2), "Comisión", "Tiene hasta 60 días hábiles para dictaminar.", regl("Reglamento, arts. 113-114", 79), "./propuestas")}
+    ${paso(etapaP.get(3), "Dictamen y Pleno", "El dictamen se debate y se vota.", html`${regl("Reglamento, art. 104", 72)}; ${cons("Constitución, art. 105", 9)}`, "./propuestas")}
+    ${paso(etapaP.get(4), "Aprobación", "Lo aprobado por Diputados pasa a revisión del Senado.", cons("Constitución, arts. 105 y 102-A", 9), "./propuestas")}
+    ${paso(null, "Promulgación", "El presidente de la República tiene 15 días.", cons("Constitución, art. 108", 10))}
+    ${paso(R.T.propuestas_publicadas, "Publicación", "La ley se publica en El Peruano.", cons("Constitución, art. 108", 10), "./propuestas")}
+  </ol>
+  <p class="fuera">Fuera de la ruta: <strong>${entero(etapaP.get(6))}</strong> archivadas o retiradas · <strong>${entero(R.T.reingresos)}</strong> retoman proyectos de 2021-2026.</p>
+  <div class="pie">${pieFuente({fuente: I.A1.fuente, corte, url: I.A1.url})}</div>
+</section>`);
 ```
-
-```js
-const conteo = (n, texto) => html`<a class="conteo" href="./propuestas">${entero(n)} ${texto}</a>`;
-display(html`<ol class="ruta" aria-label="Trámite de una propuesta legislativa">
-  <li><h4>Presentación</h4>
-    <p>Se registra en la mesa de partes y se publica en el sistema de proposiciones legislativas con un número propio. El autor puede retirarla mientras no tenga dictamen.</p>
-    ${conteo(etapaP.get(1), "recién presentadas")}
-    <p class="cita">${regl("Reglamento, arts. 111 y 112", 78)}</p></li>
-  <li><h4>Comisión</h4>
-    <p>Se deriva a una o dos comisiones, según la materia. Cada comisión tiene hasta sesenta días hábiles para dictaminar y puede rechazarla de plano o archivarla.</p>
-    ${conteo(etapaP.get(2), "en comisión")}
-    <p class="cita">${regl("Reglamento, arts. 113 y 114", 79)}</p></li>
-  <li><h4>Dictamen y Pleno</h4>
-    <p>El dictamen se publica siete días en el portal de la Cámara y pasa al Pleno para su debate. Ninguna ley se aprueba sin dictamen, salvo las excepciones que fija el reglamento.</p>
-    ${conteo(etapaP.get(3), "con dictamen o en el Pleno")}
-    <p class="cita">${regl("Reglamento, art. 104", 72)}; ${cons("Constitución, art. 105", 9)}</p></li>
-  <li><h4>Revisión en el Senado</h4>
-    <p>Lo que aprueba la Cámara de Diputados pasa al Senado, que lo aprueba o lo modifica; si lo rechaza, se archiva. Vencido su plazo de revisión, se envía la autógrafa aprobada por Diputados.</p>
-    ${conteo(etapaP.get(4), "aprobadas por una cámara")}
-    <p class="cita">${cons("Constitución, arts. 105 y 102-A", 9)}</p></li>
-  <li><h4>Promulgación</h4>
-    <p>La autógrafa va al presidente de la República, que tiene quince días para promulgarla u observarla. Si no la promulga, lo hace el presidente del Congreso; una ley observada se reconsidera con más de la mitad del número legal de cada cámara.</p>
-    <p class="cita">${cons("Constitución, art. 108", 10)}</p></li>
-  <li><h4>Publicación</h4>
-    <p>La ley se publica con su número en el diario oficial El Peruano. Las resoluciones legislativas siguen el mismo camino, sin la revisión del Senado cuando son propias de una cámara.</p>
-    ${conteo(R.T.propuestas_publicadas, "publicadas")}
-    <p class="cita">${cons("Constitución, art. 108", 10)}</p></li>
-</ol>
-<p class="salidas"><strong>Salidas del procedimiento.</strong> El autor puede retirar la propuesta antes del dictamen, la comisión puede rechazarla de plano o archivarla y cualquiera de las cámaras puede rechazarla. Hoy hay <strong>${entero(etapaP.get(6))}</strong> propuestas archivadas o retiradas. <span class="cita">(${regl("Reglamento, arts. 111 y 114", 78)}; ${cons("Constitución, art. 105", 9)})</span></p>
-<div class="irs"><a class="ir" href="./propuestas">Ver las propuestas: etapas, bancadas, autoría y leyes publicadas</a></div>
-<p class="cita">Cifras del Congreso total (Diputados, Senado y sesión conjunta, sin contar dos veces las propuestas remitidas entre cámaras). Fuente: ${fuenteP}. Corte: ${fechaHora(corte)}. <a href=${I.A1.url} target="_blank" rel="noopener">Registro oficial</a></p>`);
-```
-
-<h2 id="mociones">Mociones: los acuerdos que se piden al Pleno</h2>
 
 ```js
 const totalM = R.T.mociones_presentadas;
 const TIPOS = [
-  ["Saludo", "Felicitan o reconocen a personas, instituciones o localidades. Se tramitan directamente ante la Junta de Portavoces, sin debate en el Pleno.", regl("Reglamento, art. 100", 69)],
-  ["Declaración de interés nacional o necesidad pública", "Piden que el Pleno se pronuncie sobre un asunto de interés nacional o declare de necesidad pública una obra o actividad.", regl("Reglamento, art. 99 f) y h)", 68)],
-  ["Invitación a ministros", "Piden que el Consejo de Ministros o un ministro acuda a informar ante el Pleno o una comisión.", regl("Reglamento, art. 99 c)", 68)],
-  ["Interpelación o censura", "La interpelación obliga a los ministros a responder ante la Cámara las preguntas que esta les formula por escrito; la censura hace efectiva su responsabilidad política.", cons("Constitución, arts. 131 y 132", 11)],
-  ["Comisión de investigación", "Piden crear una comisión que investigue un asunto de interés público; comparecer ante ella es obligatorio.", cons("Constitución, art. 97", 7)],
-  ["Comisión especial", "Piden crear una comisión con un encargo determinado, propuesta a través de los grupos parlamentarios.", regl("Reglamento, art. 99 b)", 68)]
+  ["Saludo", "Saludo", "Felicitan o reconocen a personas, instituciones o localidades; las resuelve la Junta de Portavoces, sin debate en el Pleno (Reglamento, art. 100)."],
+  ["Declaración de interés nacional o necesidad pública", "Interés nacional o necesidad pública", "Piden que el Pleno se pronuncie sobre un asunto de interés nacional o declare de necesidad pública una obra o actividad (Reglamento, art. 99)."],
+  ["Invitación a ministros", "Invitación a ministros", "Piden que un ministro acuda a informar ante el Pleno o una comisión (Reglamento, art. 99)."],
+  ["Interpelación o censura", "Interpelación o censura", "La interpelación obliga a los ministros a responder ante la Cámara; la censura hace efectiva su responsabilidad política (Constitución, arts. 131 y 132)."],
+  ["Comisión de investigación", "Comisión de investigación", "Piden crear una comisión que investigue un asunto de interés público (Constitución, art. 97)."],
+  ["Comisión especial", "Comisión especial", "Piden crear una comisión con un encargo determinado (Reglamento, art. 99)."]
 ];
-display(html`<div class="guia guia-texto">
-  <p>Las mociones de orden del día son las propuestas con las que los diputados piden al Pleno que adopte un acuerdo sobre asuntos importantes para el país o sobre sus relaciones con el Gobierno <span class="cita">(${regl("Reglamento de la Cámara de Diputados, art. 99", 68)})</span>. No crean normas: sirven para pronunciarse, invitar o interpelar a los ministros, censurarlos o crear comisiones. El Senado las tramita según su propio reglamento; el tablero agrupa las de ambas cámaras en las mismas categorías.</p>
-  <p>Hasta el corte se presentaron <strong>${entero(totalM)}</strong> mociones, y el <strong>${pct(R.T.proporcion_saludos)}</strong> son saludos.</p>
-</div>
-<div class="tipos">${TIPOS.map(([nombre, texto, cita]) => html`<div><strong>${nombre} · <span class="n">${entero(catM.get(nombre) ?? 0)}</span></strong>${texto} <span class="cita">(${cita})</span></div>`)}</div>`);
+const leidas = etapaM.get("Leída") ?? 0, enAgenda = etapaM.get("En agenda") ?? 0;
+display(html`<section class="tarjeta guia" id="mociones">
+  <div class="tarjeta-cab"><h2>Ruta de una moción</h2><a class="ir" href="./mociones">Ver mociones</a></div>
+  <p>Pedido para que el Pleno adopte un acuerdo; no crea normas. Se presentaron <strong>${entero(totalM)}</strong> y el <strong>${pct(R.T.proporcion_saludos)}</strong> son saludos.</p>
+  <div class="tipos" role="list" aria-label="Mociones por tipo">${TIPOS.map(([clave, nombre, texto]) => html`<span role="listitem" title=${texto}>${nombre} <b>${entero(catM.get(clave) ?? 0)}</b></span>`)}</div>
+  <ol class="ruta" aria-label="Trámite de una moción">
+    ${paso(etapaM.get("Presentada") ?? 0, "Presentación", "Con las firmas que exige cada tipo.", regl("Reglamento, art. 99", 68), "./mociones")}
+    ${paso(etapaM.get("Tramitada") ?? 0, "Junta de Portavoces", "Fija la agenda del Pleno y resuelve los saludos.", regl("Reglamento, arts. 33 y 100", 23), "./mociones")}
+    ${paso(leidas + enAgenda, "Cuenta y agenda", `${entero(leidas)} leídas en el Pleno y ${entero(enAgenda)} en su agenda.`, regl("Reglamento, art. 33 b)", 23), "./mociones")}
+    ${paso(null, "Admisión a debate", "El Pleno vota si la debate.", regl("Reglamento, art. 100", 69))}
+    ${paso(etapaM.get("Aprobada") ?? 0, "Votación", "Se debate y se vota el acuerdo.", regl("Reglamento, art. 100", 69), "./mociones")}
+  </ol>
+  <p class="fuera">Fuera de la ruta: <strong>${entero(etapaM.get("Archivada") ?? 0)}</strong> archivadas · <strong>${entero(etapaM.get("Retirada") ?? 0)}</strong> retiradas.</p>
+  <div class="pie">${pieFuente({fuente: I.B1.fuente, corte: corteM, url: I.B1.url})}</div>
+</section>`);
 ```
-
-```js
-const conteoM = (n, texto) => html`<a class="conteo" href="./mociones">${entero(n ?? 0)} ${texto}</a>`;
-display(html`<ol class="ruta" aria-label="Trámite de una moción">
-  <li><h4>Presentación</h4>
-    <p>Se presenta en la mesa de partes con las firmas que exige cada tipo y se publica en el portal de mociones.</p>
-    ${conteoM(etapaM.get("Presentada"), "sin trámite aún")}
-    <p class="cita">${regl("Reglamento, art. 99", 68)}</p></li>
-  <li><h4>Junta de Portavoces</h4>
-    <p>La integran la Mesa Directiva y un portavoz por grupo parlamentario, con voto proporcional a su tamaño. Aprueba la agenda del Pleno y resuelve directamente los saludos.</p>
-    ${conteoM(etapaM.get("Tramitada"), "tramitadas")}
-    <p class="cita">${regl("Reglamento, arts. 33 y 100", 23)}</p></li>
-  <li><h4>Cuenta y agenda</h4>
-    <p>Se da cuenta de la moción en el Pleno y pasa a su agenda, que se comunica a los diputados veinticuatro horas antes de la sesión.</p>
-    ${conteoM(etapaM.get("Leída"), "leídas")} ${conteoM(etapaM.get("En agenda"), "en agenda")}
-    <p class="cita">${regl("Reglamento, art. 33 b)", 23)}</p></li>
-  <li><h4>Admisión a debate</h4>
-    <p>El autor la fundamenta y el Pleno vota su admisión: por regla general, con la mayoría de los diputados hábiles. Las interpelaciones, censuras y comisiones de investigación tienen reglas propias.</p>
-    <p class="cita">${regl("Reglamento, art. 100", 69)}</p></li>
-  <li><h4>Votación</h4>
-    <p>Admitida, se debate y se vota. Si se aprueba, se ejecuta el acuerdo: se cita al ministro, se instala la comisión o se comunica el pronunciamiento.</p>
-    ${conteoM(etapaM.get("Aprobada"), "aprobadas")}
-    <p class="cita">${regl("Reglamento, art. 100", 69)}</p></li>
-</ol>
-<p class="salidas"><strong>Salidas del procedimiento.</strong> Una moción puede archivarse (por no ser admitida, por rechazo o por retiro de firmas) o ser retirada por sus autores. Hoy hay <strong>${entero(etapaM.get("Archivada") ?? 0)}</strong> archivadas y <strong>${entero(etapaM.get("Retirada") ?? 0)}</strong> retiradas.</p>
-<div class="irs"><a class="ir" href="./mociones">Ver las mociones: tipos, etapas, bancadas y tiempos de espera</a></div>
-<p class="cita">Cifras de ambas cámaras. Fuente: ${fuenteM}. Corte: ${fechaHora(corteM)}. <a href=${I.B1.url} target="_blank" rel="noopener">Registro oficial</a></p>`);
-```
-
-<h2 id="control">Control político y votaciones</h2>
 
 ```js
 const b4 = I.B4, b5 = I.B5, b6 = I.B6, c1 = I.C1;
 const admitidas = b4.datos.filter((c) => /^Admitida/.test(c.resultado)).length;
-const invit = d3.sum(b6.resumen, (d) => d.invitaciones), concurrio = d3.sum(b6.resumen, (d) => d.concurrio);
-const pedidosCom = d3.sum(b5.resumen, (d) => d.mociones), aprobadasCom = d3.sum(b5.resumen, (d) => d.aprobadas);
-const UNIDAD = {"Presentación": "firmas", "Sesión": "diputados presentes"};
-const regla = (clave) => {
+const invit = d3.sum(b6.resumen, (d) => d.invitaciones);
+const pedidosCom = d3.sum(b5.resumen, (d) => d.mociones);
+const normaCorta = (u) => u.norma.split("; ").at(-1).replace("Reglamento de la Cámara de Diputados,", "Reglamento,").replace(" (Ley 31988)", "");
+const regla = (clave, texto) => {
   const u = U[clave];
   if (!u) return "";
-  return html`<div class="regla"><span class="regla-n">${u.requeridos_con_todos ?? "—"}</span><div><b>${u.momento}</b> · ${UNIDAD[u.momento] ?? "votos a favor"}
-    <small>${u.regla.split(". ")[0].replace(/\.$/, "").replace(/(\d) %/g, "$1\u00a0%")}. <a href=${`${u.url}#page=${u.pagina_pdf}`} target="_blank" rel="noopener">${u.norma.replace(" (Ley 31988)", "")}</a>${u.interpretacion ? " (lectura del tablero)" : ""}</small></div></div>`;
+  return html`<div class="regla"><span class="regla-n">${u.requeridos_con_todos ?? "—"}</span><span>${texto}${u.interpretacion ? "*" : ""}
+    <a href=${`${u.url}#page=${u.pagina_pdf}`} target="_blank" rel="noopener">${normaCorta(u)}, p. ${u.pagina_pdf}</a></span></div>`;
 };
-display(html`<div class="guia guia-texto">
-  <p>La Cámara de Diputados controla al Gobierno: puede interpelar y censurar a los ministros, otorgar o rehusar la confianza que plantea el Consejo de Ministros y conformar comisiones para investigar cualquier asunto de interés público <span class="cita">(${cons("Constitución, arts. 97, 102-B, 131 y 132", 7)})</span>. Cualquier diputado o senador puede, además, pedir por escrito informes a los ministros y a otras entidades públicas <span class="cita">(${cons("art. 96", 7)})</span>. Cada procedimiento exige un número mínimo de firmas para presentarse y de votos para avanzar.</p>
-</div>
-<div class="tipos cuatro">
-  <div><strong>Interpelación</strong>${regla("interpelacion_firmas")}${regla("interpelacion_admision")}</div>
-  <div><strong>Censura a ministros</strong>${regla("censura_firmas")}${regla("censura_aprobacion")}</div>
-  <div><strong>Comisión de investigación</strong>${regla("comision_investigacion_admision")}${regla("comision_investigacion_aprobacion")}</div>
-  <div><strong>Demás mociones de orden del día</strong>${regla("mocion_orden_dia_admision")}${regla("quorum")}</div>
-</div>
-<p class="cita">Cifras con los 130 escaños hábiles; en cada votación se usan los hábiles de su propia acta. <a href="./control-politico#umbrales">Tabla completa con su contraste frente a las votaciones</a>.</p>
-<div class="guia guia-texto">
-  <p>Hasta el corte se presentaron <strong>${entero(b4.datos.length)}</strong> mociones de interpelación o censura (<strong>${entero(admitidas)}</strong> admitidas a debate), <strong>${entero(invit)}</strong> invitaciones a ministros (el ministro asistió en ${entero(concurrio)}) y <strong>${entero(pedidosCom)}</strong> pedidos de comisión investigadora o especial (${entero(aprobadasCom)} aprobados).</p>
-  ${c1?.resumen ? html`<p>Las votaciones nominales disponibles son las actas que el portal de mociones adjunta a las mociones votadas: <strong>${entero(c1.resumen.votaciones)}</strong> votaciones y <strong>${entero(c1.resumen.pasadas_de_lista)}</strong> pasadas de lista, todas de la Cámara de Diputados. Con ellas se calcula cómo votó cada bancada, la asistencia y la participación de cada diputado y la cohesión de las bancadas, y se contrasta cada resultado con los votos que exige la norma.</p>` : ""}
-</div>
-<div class="irs"><a class="ir" href="./control-politico">Ver el control político</a><a class="ir" href="./votaciones">Ver las votaciones del Pleno</a></div>
-<p class="cita">Fuente: ${b4.fuente}. Corte: ${fechaHora(b4.fecha_corte)}. <a href=${b4.url} target="_blank" rel="noopener">Registro oficial</a></p>`);
+display(html`<section class="tarjeta guia" id="control">
+  <div class="tarjeta-cab"><h2>Control político</h2><div class="irs"><a class="ir" href="./control-politico">Ver control político</a><a class="ir" href="./votaciones">Ver votaciones</a></div></div>
+  <p>La Cámara de Diputados interpela y censura a los ministros y crea comisiones de investigación. Cada paso exige un mínimo de firmas o de votos.</p>
+  <div class="reglas">
+    <div><h4>Interpelación</h4>${regla("interpelacion_firmas", "firmas para presentarla")}${regla("interpelacion_admision", "votos para admitirla")}</div>
+    <div><h4>Censura a ministros</h4>${regla("censura_firmas", "firmas para presentarla")}${regla("censura_aprobacion", "votos para aprobarla")}</div>
+    <div><h4>Comisión de investigación</h4>${regla("comision_investigacion_admision", "votos para admitirla")}${regla("comision_investigacion_aprobacion", "votos para aprobarla")}</div>
+    <div><h4>Demás mociones</h4>${regla("mocion_orden_dia_admision", "votos para admitirla")}${regla("quorum", "diputados para sesionar")}</div>
+  </div>
+  <p class="cita">Con los 130 diputados hábiles; cada votación usa los hábiles de su acta. * La norma no precisa la base del cálculo: <a href="./control-politico#umbrales">lectura adoptada y tabla completa</a>.</p>
+  <p class="fuera"><strong>${entero(b4.datos.length)}</strong> interpelaciones o censuras (${entero(admitidas)} admitidas) · <strong>${entero(invit)}</strong> invitaciones a ministros · <strong>${entero(pedidosCom)}</strong> pedidos de comisión${c1?.resumen ? html` · <strong>${entero(c1.resumen.votaciones)}</strong> votaciones con acta` : ""}</p>
+  <div class="pie">${pieFuente({fuente: b4.fuente, corte: b4.fecha_corte, url: b4.url})}</div>
+</section>`);
 ```
-
-<h2 id="metodologia">Cómo se elaboró este tablero</h2>
 
 ```js
 const docs = T.documentos ?? [];
@@ -206,61 +146,56 @@ const porMetodo = Object.fromEntries((T.calidad ?? []).map((d) => [d.metodo, d.d
 const conOcr = (porMetodo.ocr ?? 0) + (porMetodo.mixto ?? 0);
 const peso = (archivo) => {
   const b = libros.find((d) => d.archivo === archivo)?.bytes;
-  return b == null ? "" : b >= 1048576 ? ` (${(b / 1048576).toFixed(1)} MB)` : ` (${Math.round(b / 1024)} KB)`;
+  return b == null ? "" : b >= 1048576 ? ` · ${(b / 1048576).toFixed(1)} MB` : ` · ${Math.round(b / 1024)} KB`;
 };
-const ADLP = "https://www.leyes.congreso.gob.pe/";
-display(html`<div class="metodo">
-  <section class="tarjeta">
-    <h3>Fuentes y fecha de corte</h3>
-    <dl>
-      <dt>Propuestas</dt><dd>${I.A1.fuente}. <a href=${I.A1.url} target="_blank" rel="noopener">Portal</a></dd>
-      <dt>Mociones</dt><dd>${I.B1.fuente}. <a href=${I.B1.url} target="_blank" rel="noopener">Portal</a></dd>
-      <dt>Leyes</dt><dd>Archivo Digital de la Legislación del Perú (ADLP), con el número de ley y el texto publicado en El Peruano. <a href=${ADLP} target="_blank" rel="noopener">Portal</a></dd>
-      <dt>Votaciones</dt><dd>Actas de asistencia y votación del Pleno adjuntas a las mociones en el portal de mociones.</dd>
-    </dl>
-    <p>Los datos se descargan una vez por semana de los servicios públicos de esos portales, con un máximo de cuatro conexiones simultáneas. La fecha de corte, que acompaña a cada cifra, es el momento de la descarga: los portales cambian durante el día.</p>
-  </section>
-  <section class="tarjeta">
-    <h3>Tratamiento de los datos</h3>
-    <p>Lo descargado se conserva sin modificar. Los estados y tipos, que cambian de nombre entre cámaras, se agrupan con catálogos versionados, y cada cifra se puede reproducir con un solo comando a partir del código abierto del proyecto.</p>
-    <p>El texto completo de ${entero(nMoc)} mociones (todas salvo los saludos) y de ${entero(nLey)} leyes se extrajo de los PDF oficiales: ${entero(porMetodo.texto ?? 0)} directamente de su capa de texto y ${entero(conOcr)} con reconocimiento óptico de caracteres (OCR), que puede confundir letras. Esos textos se pueden buscar desde los filtros de Propuestas y Mociones.</p>
-    <p>Las actas de votación se leen fila por fila y solo se usan las que cuadran con los totales impresos en ellas.</p>
-  </section>
-  <section class="tarjeta">
-    <h3>Términos</h3>
-    <dl>
-      <dt>Congreso total</dt><dd>Diputados, Senado y sesión conjunta, sin contar dos veces las propuestas que una cámara remite a la otra.</dd>
-      <dt>Etapa</dt><dd>Agrupación del estado que registra el portal al corte. Es una fotografía, no un historial: una propuesta archivada después de tener dictamen figura solo como archivada.</dd>
-      <dt>Bancada</dt><dd>La que el portal asigna a cada propuesta o moción; puede diferir de la del primer firmante.</dd>
-      <dt>Por escaño</dt><dd>Cifra dividida entre los escaños legales: 130 en el Congreso unicameral 2021-2026 y 190 en el actual. "Congresistas" se usa solo para el periodo anterior.</dd>
-      <dt>Hábiles</dt><dd>Número legal de diputados menos los que tienen licencia o están suspendidos según el acta de cada sesión.</dd>
-    </dl>
-  </section>
-  <section class="tarjeta">
-    <h3>Limitaciones</h3>
-    <ul>
-      <li>El sistema de propuestas no enlaza el registro de Diputados con el que abre el Senado al recibir lo aprobado: en el Congreso total, esas propuestas quedan en la etapa 4 según su registro de origen.</li>
-      <li>Las votaciones cubren solo las actas que el portal de mociones adjunta a una moción; el registro completo de asistencias y votaciones del Pleno no fue accesible de forma automatizada.</li>
-      <li>El resultado de las mociones se lee del texto libre de sus movimientos; cuando no se puede leer, queda vacío.</li>
-      <li>Los textos de las propuestas legislativas no se descargan: el portal exige una verificación anti-robots que el proyecto no elude.</li>
-      <li>El Congreso 2021-2026 era unicameral: la comparación usa el Congreso total, el mismo día del periodo y, cuando corresponde, valores por escaño.</li>
-    </ul>
-  </section>
-  <section class="tarjeta">
-    <h3>Neutralidad, cita y licencias</h3>
-    <p>El tablero describe y no califica: ningún indicador evalúa a diputados, senadores o bancadas, y la cantidad de propuestas o mociones no mide su calidad ni su importancia. Los ordenamientos son alfabéticos o siguen el catálogo de bancadas.</p>
-    <blockquote><em>Tablero del Congreso bicameral 2026-2031.</em> Datos del Congreso de la República (SPLEY, SMOCIONES y Archivo Digital de la Legislación), corte del [fecha de la cifra citada]. https://rodasluis.github.io/seguimiento-congreso/</blockquote>
-    <p>Código bajo licencia MIT; datos derivados bajo CC BY 4.0, citando el tablero y la fuente oficial. Los datos de origen pertenecen al Congreso de la República.</p>
-  </section>
-  <section class="tarjeta">
-    <h3>Bases de datos completas</h3>
-    <p>Tres libros de Excel con las mismas cifras del tablero: una hoja Léeme con el corte, las fuentes y la licencia; hojas de datos con una fila por registro y enlace a su fuente oficial; resúmenes con fórmulas que se pueden auditar, y un diccionario de columnas.</p>
-    <div class="bases">
-      <a class="ir" href="./descargas/propuestas-legislativas-2026-2031.xlsx" download>Propuestas legislativas${peso("propuestas-legislativas-2026-2031.xlsx")}</a>
-      <a class="ir" href="./descargas/mociones-2026-2031.xlsx" download>Mociones, control político y votaciones${peso("mociones-2026-2031.xlsx")}</a>
-      <a class="ir" href="./descargas/comparacion-2021-2026.xlsx" download>Comparación 2021-2026${peso("comparacion-2021-2026.xlsx")}</a>
-    </div>
-    <p class="cita">Cada gráfico del tablero también permite exportar sus datos en CSV.</p>
-  </section>
-</div>`);
+const descarga = html`<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8M4.8 7.6 8 10.8l3.2-3.2M3 13.2h10"/></svg>`;
+const base_ = (archivo, nombre) => html`<a class="boton" href=${`./descargas/${archivo}`} download>${descarga.cloneNode(true)}${nombre}${peso(archivo)}</a>`;
+display(html`<section class="tarjeta guia" id="metodologia">
+  <div class="tarjeta-cab"><h2>Cómo se elaboró este tablero</h2></div>
+  <p>Datos públicos del Congreso, conservados sin modificar y procesados con código abierto. Cada cifra indica su fuente y su fecha de corte.</p>
+  <div class="acordeon">
+    <details><summary>Fuentes y fecha de corte</summary><div class="cuerpo">
+      <dl>
+        <dt>Propuestas</dt><dd>${I.A1.fuente}. <a href=${I.A1.url} target="_blank" rel="noopener">Portal</a></dd>
+        <dt>Mociones</dt><dd>${I.B1.fuente}. <a href=${I.B1.url} target="_blank" rel="noopener">Portal</a></dd>
+        <dt>Leyes</dt><dd>Archivo Digital de la Legislación del Perú (ADLP): número de ley y texto publicado en El Peruano. <a href="https://www.leyes.congreso.gob.pe/" target="_blank" rel="noopener">Portal</a></dd>
+        <dt>Votaciones</dt><dd>Actas de asistencia y votación del Pleno adjuntas a las mociones en el portal de mociones.</dd>
+      </dl>
+      <p>La descarga es semanal, con un máximo de cuatro conexiones simultáneas. La fecha de corte es el momento de la descarga: los portales cambian durante el día.</p>
+    </div></details>
+    <details><summary>Tratamiento de los datos</summary><div class="cuerpo">
+      <p>Los estados y tipos, que cambian de nombre entre cámaras, se agrupan con catálogos versionados; cada cifra se reproduce con un solo comando.</p>
+      <p>El texto de ${entero(nMoc)} mociones (todas salvo los saludos) y de ${entero(nLey)} leyes se extrajo de los PDF oficiales: ${entero(porMetodo.texto ?? 0)} de su capa de texto y ${entero(conOcr)} con reconocimiento óptico de caracteres (OCR), que puede confundir letras. Se busca desde los filtros de Propuestas y Mociones.</p>
+      <p>Las actas de votación se leen fila por fila y solo se usan las que cuadran con sus totales impresos.</p>
+    </div></details>
+    <details><summary>Términos</summary><div class="cuerpo">
+      <dl>
+        <dt>Congreso total</dt><dd>Diputados, Senado y sesión conjunta, sin contar dos veces lo que una cámara remite a la otra.</dd>
+        <dt>Etapa</dt><dd>Agrupación del estado que registra el portal al corte: una fotografía, no un historial.</dd>
+        <dt>Bancada</dt><dd>La que el portal asigna a cada propuesta o moción; puede diferir de la del primer firmante.</dd>
+        <dt>Por escaño</dt><dd>Cifra dividida entre los escaños legales: 130 en 2021-2026 y 190 en el Congreso actual. «Congresistas» se usa solo para el periodo anterior.</dd>
+        <dt>Hábiles</dt><dd>Número legal de diputados menos los que tienen licencia o están suspendidos según el acta de cada sesión.</dd>
+      </dl>
+    </div></details>
+    <details><summary>Limitaciones</summary><div class="cuerpo">
+      <ul>
+        <li>El sistema no enlaza el registro de Diputados con el que abre el Senado al recibir lo aprobado: en el Congreso total esas propuestas quedan en la etapa 4.</li>
+        <li>Las votaciones cubren solo las actas adjuntas a una moción; el registro completo del Pleno no fue accesible de forma automatizada.</li>
+        <li>El resultado de las mociones se lee del texto libre de sus movimientos; cuando no se puede leer, queda vacío.</li>
+        <li>Los textos de las propuestas no se descargan: el portal exige una verificación anti-robots que el proyecto no elude.</li>
+        <li>El Congreso 2021-2026 era unicameral: la comparación usa el Congreso total, el mismo día del periodo y valores por escaño.</li>
+      </ul>
+    </div></details>
+    <details><summary>Neutralidad, cita y licencias</summary><div class="cuerpo">
+      <p>El tablero describe y no califica: la cantidad de propuestas o mociones no mide su calidad ni su importancia, y los ordenamientos son alfabéticos o siguen el catálogo de bancadas.</p>
+      <blockquote><em>Tablero del Congreso bicameral 2026-2031.</em> Datos del Congreso de la República (SPLEY, SMOCIONES y Archivo Digital de la Legislación), corte del [fecha de la cifra citada]. https://rodasluis.github.io/seguimiento-congreso/</blockquote>
+      <p>Código bajo licencia MIT; datos derivados bajo CC BY 4.0. Los datos de origen pertenecen al Congreso de la República.</p>
+    </div></details>
+  </div>
+  <div class="bases" aria-label="Bases de datos en Excel">
+    ${base_("propuestas-legislativas-2026-2031.xlsx", "Propuestas (Excel)")}
+    ${base_("mociones-2026-2031.xlsx", "Mociones y votaciones (Excel)")}
+    ${base_("comparacion-2021-2026.xlsx", "Comparación 2021-2026 (Excel)")}
+  </div>
+</section>`);
 ```

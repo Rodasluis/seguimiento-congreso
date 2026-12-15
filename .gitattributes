@@ -3,3 +3,4 @@
 *.png binary
 *.parquet binary
 *.gz binary
+*.woff2 binary

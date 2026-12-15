@@ -1,9 +1,10 @@
 // Gráficos reutilizables (Observable Plot) con las reglas de la guía de visualización:
 // barras de máximo 24 px con extremo de dato redondeado (4 px), líneas de 2 px,
 // rejilla fina y recesiva, etiquetas en tinta de texto y tooltip en cada marca.
+// Un solo color de serie (el acento de paleta.js); la tipografía es la del sitio.
 import * as Plot from "npm:@observablehq/plot";
 import * as d3 from "npm:d3";
-import {tinta} from "./paleta.js";
+import {tinta, secuencial, textoSobre} from "./paleta.js";
 
 const ALTO_BANDA = 34; // con padding 0.35 deja barras de unos 22 px
 const anchoTexto = (textos, min = 40, max = 340) =>
@@ -29,7 +30,7 @@ const recortar = (margen) => (t) => {
 };
 
 function estilo(t) {
-  return {fontSize: "12px", fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif', color: t.texto, background: "transparent"};
+  return {fontSize: "12px", fontFamily: "var(--sans-serif)", color: t.texto, background: "transparent"};
 }
 
 // Notifica a un input de Observable que su valor cambió.
@@ -41,11 +42,12 @@ export function fijar(input, valor) {
 // Barras horizontales por categoría (una barra por fila de datos).
 // datos: [{categoria, valor, etiqueta, color?, detalle?}]
 export function barrasH(datos, {oscuro, ancho = 640, dominio, formato = (v) => v, colorFijo, xMax, xEtiqueta = null,
-  seleccion = null, ariaLabel = "Gráfico de barras", margenIzq = null, porcentaje = false} = {}) {
+  seleccion = null, ariaLabel = "Gráfico de barras", margenIzq = null, porcentaje = false, tope = null} = {}) {
   const t = tinta(oscuro);
   const cats = dominio ?? datos.map((d) => d.categoria);
   const max = xMax ?? d3.max(datos, (d) => d.valor) ?? 1;
-  const [izq, der] = margenes(ancho, margenIzq ?? anchoTexto(cats, 60, 300), anchoTexto(datos.map((d) => d.etiqueta ?? formato(d.valor)), 40, 260));
+  const [izq, der] = margenes(ancho, margenIzq ?? anchoTexto(cats, 60, 300), anchoTexto(datos.map((d) => d.etiqueta ?? formato(d.valor)), 40, 260),
+    {tope: tope ?? (ancho < 420 ? 0.76 : 0.62)}); // en tarjetas angostas pesa más leer el nombre que el largo de la barra
   return Plot.plot({
     width: ancho,
     height: cats.length * ALTO_BANDA + 30,
@@ -58,7 +60,7 @@ export function barrasH(datos, {oscuro, ancho = 640, dominio, formato = (v) => v
     marks: [
       Plot.barX(datos, {
         x: "valor", y: "categoria", rx2: 4,
-        fill: (d) => (seleccion != null && d.clave !== seleccion ? (oscuro ? "#3a3a3a" : "#d4d4d4") : d.color ?? colorFijo),
+        fill: (d) => (seleccion != null && d.clave !== seleccion ? t.tenue : d.color ?? colorFijo ?? t.acento),
         ariaLabel: (d) => `${d.categoria}: ${d.etiqueta ?? formato(d.valor)}`
       }),
       Plot.ruleX([0], {stroke: t.eje}),
@@ -77,8 +79,8 @@ export function barrasH(datos, {oscuro, ancho = 640, dominio, formato = (v) => v
 export function columnasTiempo(filas, {oscuro, ancho = 640, campo = "fecha", intervalo = d3.utcWeek, desde, hasta,
   dominio, alElegir, etiquetaY = "Propuestas por semana", ariaLabel = "Columnas por semana"} = {}) {
   const t = tinta(oscuro);
-  const color = oscuro ? "#338ced" : "#2370cd";
-  const tenue = oscuro ? "#3a3a3a" : "#d4d4d4";
+  const color = t.acento;
+  const tenue = t.tenue;
   const fmt = d3.utcFormat("%d/%m/%Y");
   const periodos = d3.rollups(filas, (v) => v.length, (d) => +intervalo.floor(d[campo]))
     .map(([inicio, n]) => {
@@ -131,8 +133,8 @@ export function columnasTiempo(filas, {oscuro, ancho = 640, campo = "fecha", int
 // Embudo: una barra por etapa; el clic elige la etapa (alElegir recibe la clave).
 export function embudo(etapas, {oscuro, ancho = 640, seleccion = null, alElegir, ariaLabel = "Embudo por etapa", unidad = "propuestas"} = {}) {
   const t = tinta(oscuro);
-  const color = oscuro ? "#338ced" : "#2370cd";
-  const tenue = oscuro ? "#3a3a3a" : "#d4d4d4";
+  const color = t.acento;
+  const tenue = t.tenue;
   const total = d3.sum(etapas, (d) => d.valor);
   const datos = etapas.map((d) => ({...d, porcentaje: total ? d.valor / total : 0}));
   const [izq, der] = margenes(ancho, anchoTexto(datos.map((d) => d.nombre), 60, 230),
@@ -174,24 +176,31 @@ export function mapaCalor(datos, {oscuro, ancho = 900, x = "mes", y = "fila", va
   formatoX = (d) => d, etiquetaColor = "Cantidad", ariaLabel = "Mapa de calor", alElegir, titulo = (d) => ""} = {}) {
   const t = tinta(oscuro);
   const max = d3.max(datos, (d) => d[valor]) || 1;
-  const rango = oscuro ? ["#1f2a38", "#9dc8f7"] : ["#eef5fe", "#0f4a96"];
+  const rango = secuencial(oscuro);
+  const interpolar = d3.interpolateRgb(rango[0], rango[1]);
   const [izq] = margenes(ancho, anchoTexto(dominioY ?? datos.map((d) => d[y]), 60, 340), 0, {tope: 0.4});
+  // Si los rótulos de columna no caben uno al lado del otro, se inclinan 45° sobre su columna.
+  const columnas = dominioX ?? [...new Set(datos.map((d) => d[x]))];
+  const largoX = d3.max(columnas, (c) => String(formatoX(c)).length) ?? 0;
+  const girar = largoX * 6.4 > (ancho - izq - 20) / Math.max(1, columnas.length) - 6;
+  const arriba = girar ? Math.ceil(largoX * 6.4 * 0.71) + 20 : 30;
   const chart = Plot.plot({
     width: ancho,
-    height: (dominioY?.length ?? 8) * 36 + 50,
+    height: (dominioY?.length ?? 8) * 36 + 20 + arriba,
     marginLeft: izq,
-    marginTop: 30,
+    marginTop: arriba,
+    marginRight: girar ? Math.max(20, Math.ceil(largoX * 6.4 * 0.71) - 4) : 20,
     style: estilo(t),
     ariaLabel,
     padding: 0.06,
-    x: {domain: dominioX, label: null, tickFormat: formatoX, axis: "top", tickSize: 0},
+    x: {domain: dominioX, label: null, tickFormat: formatoX, axis: "top", tickSize: 0, tickRotate: girar ? -45 : 0},
     y: {domain: dominioY, label: null, tickSize: 0, tickFormat: recortar(izq)},
     color: {type: "linear", domain: [0, max], range: rango, label: etiquetaColor},
     marks: [
       Plot.cell(datos, {x, y, fill: valor, rx: 3, inset: 1}),
       Plot.text(datos, {
         x, y, text: (d) => (d[valor] ? d3.format(",")(d[valor]) : ""),
-        fill: (d) => (oscuro ? (d[valor] / max > 0.55 ? "#0b0b0b" : "#efefef") : d[valor] / max > 0.5 ? "#ffffff" : "#191919")
+        fill: (d) => textoSobre(interpolar(d[valor] / max))
       }),
       Plot.tip(datos, Plot.pointer({x, y, title: titulo, fill: t.superficie, stroke: t.rejilla}))
     ]
@@ -207,7 +216,7 @@ export function mapaCalor(datos, {oscuro, ancho = 900, x = "mes", y = "fila", va
 export function curvaConcentracion(puntos, {oscuro, ancho = 420, marca, total, unidad = "Diputados", ariaLabel = "Curva de concentración"} = {}) {
   const u = unidad.toLowerCase();
   const t = tinta(oscuro);
-  const color = oscuro ? "#338ced" : "#2370cd";
+  const color = t.acento;
   return Plot.plot({
     width: ancho,
     height: 260,
@@ -236,7 +245,7 @@ export function curvaConcentracion(puntos, {oscuro, ancho = 420, marca, total, u
 // en vez de ocupar márgenes que dejarían el gráfico sin espacio.
 export function lineaTiempo(eventos, {oscuro, ancho = 900, casos, dominioX, ariaLabel = "Línea de tiempo"} = {}) {
   const t = tinta(oscuro);
-  const color = oscuro ? "#338ced" : "#2370cd";
+  const color = t.acento;
   const ultimo = d3.rollup(eventos, (v) => d3.greatest(v, (d) => d.fecha), (d) => d.caso);
   const primero = d3.rollup(eventos, (v) => d3.least(v, (d) => d.fecha), (d) => d.caso);
   const tramos = casos.map((c) => ({caso: c, x1: primero.get(c)?.fecha, x2: ultimo.get(c)?.fecha, resultado: eventos.find((e) => e.caso === c && e.resultado)?.resultado ?? ""}));
@@ -274,8 +283,8 @@ export function lineaTiempo(eventos, {oscuro, ancho = 900, casos, dominioX, aria
 
 export function coloresVoto(oscuro) {
   return oscuro
-    ? {a_favor: "#338ced", abstencion: "#c8c8c8", en_contra: "#eb6263"}
-    : {a_favor: "#2370cd", abstencion: "#9c9c9c", en_contra: "#ec4647"};
+    ? {a_favor: "#10b981", abstencion: "#71717a", en_contra: "#e2622b"}
+    : {a_favor: "#059669", abstencion: "#a1a1aa", en_contra: "#c2410c"};
 }
 export const OPCIONES_VOTO = [
   {clave: "a_favor", etiqueta: "A favor"},
@@ -338,13 +347,13 @@ export function votosApilados(filas, {oscuro, ancho = 760, xMax, seleccion = nul
 }
 
 // Comparativo 2021-2026 vs 2026-2031 por día del periodo: dos líneas acumuladas.
-// 2026-2031 en azul continuo; 2021-2026, la referencia, en gris punteado. Ambas con
+// 2026-2031 en el acento, continua; 2021-2026, la referencia, en gris punteado. Ambas con
 // etiqueta directa al día del corte, regla vertical en ese día y tooltip con las dos fechas.
 export function lineasComparadas(filas, {oscuro, ancho = 760, campo, diaCorte, xMax, formato = (v) => v,
   escala21 = 1, escala26 = 1, compacto = false, ariaLabel = "Comparación por día del periodo"} = {}) {
   const t = tinta(oscuro);
-  const azul = oscuro ? "#338ced" : "#2370cd";
-  const gris = oscuro ? "#9c9c9c" : "#666666";
+  const actual = t.acento;
+  const gris = t.secundario;
   const v21 = (d) => (d[`${campo}_2021`] == null ? null : d[`${campo}_2021`] / escala21);
   const v26 = (d) => (d[`${campo}_2026`] == null ? null : d[`${campo}_2026`] / escala26);
   const visibles = filas.filter((d) => d.dia <= xMax);
@@ -356,8 +365,8 @@ export function lineasComparadas(filas, {oscuro, ancho = 760, campo, diaCorte, x
   return Plot.plot({
     width: ancho,
     height: compacto ? 170 : 340,
-    marginLeft: compacto ? 44 : 52,
-    marginRight: compacto ? 12 : 150,
+    marginLeft: Math.max(compacto ? 40 : 52, 16 + Math.ceil(6.4 * String(formato(yMax)).length)),
+    marginRight: compacto ? 12 : (xMax > diaCorte * 1.3 ? 24 : 150),
     marginBottom: compacto ? 28 : 40,
     marginTop: compacto ? 12 : 20,
     style: estilo(t),
@@ -370,11 +379,11 @@ export function lineasComparadas(filas, {oscuro, ancho = 760, campo, diaCorte, x
       compacto ? null : Plot.ruleX([diaCorte], {stroke: t.eje, strokeDasharray: "2,3"}),
       compacto ? null : Plot.text([diaCorte], {x: (d) => d, frameAnchor: "top", dy: -2, text: () => `Corte: día ${diaCorte}`, fill: t.secundario, textAnchor: "end", dx: -4}),
       Plot.lineY(visibles, {x: "dia", y: v21, stroke: gris, strokeWidth: 2, strokeDasharray: "6,4", curve: "step-after"}),
-      Plot.lineY(visibles.filter((d) => d.dia <= diaCorte), {x: "dia", y: v26, stroke: azul, strokeWidth: 2, curve: "step-after"}),
-      Plot.dot([hoy], {x: "dia", y: v26, r: 4, fill: azul, stroke: t.superficie, strokeWidth: 2}),
+      Plot.lineY(visibles.filter((d) => d.dia <= diaCorte), {x: "dia", y: v26, stroke: actual, strokeWidth: 2, curve: "step-after"}),
+      Plot.dot([hoy], {x: "dia", y: v26, r: 4, fill: actual, stroke: t.superficie, strokeWidth: 2}),
       Plot.dot([hoy], {x: "dia", y: v21, r: 4, fill: gris, stroke: t.superficie, strokeWidth: 2}),
-      compacto ? null : Plot.text([hoy], {x: "dia", y: v26, text: () => `2026-2031: ${formato(a)}`, textAnchor: "start", dx: 8, dy: arriba26 ? -7 : 9, fill: t.texto, fontWeight: 600}),
-      compacto ? null : Plot.text([hoy], {x: "dia", y: v21, text: () => `2021-2026: ${formato(b)}`, textAnchor: "start", dx: 8, dy: arriba26 ? 9 : -7, fill: t.texto}),
+      compacto ? null : Plot.text([hoy], {x: "dia", y: v26, text: () => `2026-2031: ${formato(a)}`, textAnchor: "start", dx: 8, dy: arriba26 ? -7 : 9, fill: t.texto, fontWeight: 600, stroke: t.superficie, strokeWidth: 5}),
+      compacto ? null : Plot.text([hoy], {x: "dia", y: v21, text: () => `2021-2026: ${formato(b)}`, textAnchor: "start", dx: 8, dy: arriba26 ? 9 : -7, fill: t.texto, stroke: t.superficie, strokeWidth: 5}),
       Plot.ruleX(visibles, Plot.pointerX({x: "dia", stroke: t.eje})),
       Plot.tip(visibles, Plot.pointerX({
         x: "dia", y: (d) => Math.max(v21(d) ?? 0, v26(d) ?? 0),
@@ -383,27 +392,6 @@ export function lineasComparadas(filas, {oscuro, ancho = 760, campo, diaCorte, x
           `2021-2026 (${fechaTxt(d.fecha_2021)}): ${formato(v21(d))}`].join("\n"),
         fill: t.superficie, stroke: t.rejilla, textPadding: 8
       }))
-    ]
-  });
-}
-
-// Gráfico mínimo (chispa) para las cifras de la portada, sobre fondo azul marino:
-// la serie en tono atenuado y el último periodo en el acento, con tooltip.
-export function chispa(serie, {ancho = 240, alto = 46, formatoX = (d) => d, unidad = "", ariaLabel = "Tendencia"} = {}) {
-  const tenue = "rgba(255, 255, 255, 0.55)";
-  const acento = "#9dc8f7";
-  const ultimo = serie.at(-1);
-  return Plot.plot({
-    width: ancho, height: alto, margin: 4, marginTop: 6, marginBottom: 4,
-    style: {color: "#ffffff", background: "transparent", fontSize: "11px", fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif'},
-    ariaLabel,
-    x: {axis: null, type: "utc"}, y: {axis: null, domain: [0, d3.max(serie, (d) => d.y) || 1]},
-    marks: [
-      Plot.areaY(serie, {x: "x", y: "y", fill: "rgba(255, 255, 255, 0.10)", curve: "monotone-x"}),
-      Plot.lineY(serie, {x: "x", y: "y", stroke: tenue, strokeWidth: 2, curve: "monotone-x"}),
-      Plot.dot([ultimo], {x: "x", y: "y", r: 4, fill: acento, stroke: "#0f2a4f", strokeWidth: 2}),
-      Plot.tip(serie, Plot.pointerX({x: "x", y: "y", title: (d) => `${formatoX(d.x)}\n${d3.format(",")(d.y)} ${unidad}`,
-        fill: "#0b1f3a", stroke: "rgba(255,255,255,0.25)", textPadding: 6}))
     ]
   });
 }
@@ -425,7 +413,7 @@ export function segmentada(partes, {unidad = "", ariaLabel = "Distribución"} = 
     const seg = document.createElement("div");
     seg.style.flex = `${p} 1 0`;
     seg.style.background = d.color;
-    seg.style.color = d.texto ?? "#ffffff";
+    seg.style.color = d.texto ?? textoSobre(d.color);
     seg.tabIndex = 0;
     seg.dataset.tip = `${d.nombre}\n${d3.format(",")(d.valor)} ${unidad} (${d3.format(".1%")(p)})`;
     if (p >= 0.07) seg.innerHTML = `<span>${fmt(p)}</span>`;
@@ -487,8 +475,8 @@ export function histograma(valores, {oscuro, ancho = 640, alto = 200, marca = nu
     return {x0, x1, n, elegido: marca != null && marca >= x0 && marca < x1,
       rango: paso === 1 ? `${x0}` : `${x0} a ${x1 - 1}`};
   });
-  const acento = oscuro ? "#338ced" : "#2370cd";
-  const gris = oscuro ? "#4a4a4a" : "#c9c9c9";
+  const acento = t.acento;
+  const gris = marca == null ? t.acento : t.tenue;
   return Plot.plot({
     width: ancho, height: alto, marginLeft: 40, marginBottom: 36,
     style: estilo(t), ariaLabel,
@@ -508,7 +496,7 @@ export function histograma(valores, {oscuro, ancho = 640, alto = 200, marca = nu
 // datos: [{categoria, valor, etiqueta?, detalle?}]
 export function columnas(datos, {oscuro, ancho = 520, alto = 200, formatoX = (d) => d, etiquetaY = null, ariaLabel = "Columnas"} = {}) {
   const t = tinta(oscuro);
-  const color = oscuro ? "#338ced" : "#2370cd";
+  const color = t.acento;
   const multilinea = datos.some((d) => String(formatoX(d.categoria)).includes("\n"));
   return Plot.plot({
     width: ancho, height: alto, marginLeft: 36, marginBottom: multilinea ? 42 : 28, marginTop: 22,
