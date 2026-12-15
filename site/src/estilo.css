@@ -3,26 +3,37 @@
 @import url("observablehq:theme-near-midnight.css") (prefers-color-scheme: dark);
 
 /* ------------------------------------------------------------------ */
-/* Interfaz en escala de grises con un solo acento (verde) para datos. */
-/* Los gráficos (paleta.js) usan estos mismos valores. La tipografía   */
-/* Geist se declara en el <head> (observablehq.config.js).             */
+/* Interfaz en grises azulados con dos acentos: azul cobalto para los */
+/* datos y las cifras principales, y coral para lo que acompaña        */
+/* (pestaña activa, filtros aplicados, segunda serie). Los gráficos    */
+/* (paleta.js) usan estos mismos valores. La tipografía Geist se       */
+/* declara en el <head> (observablehq.config.js).                      */
 /* ------------------------------------------------------------------ */
 :root {
   --superficie: #ffffff;
-  --plano: #fafafa;
-  --hundido: #f4f4f5;
+  --plano: #f7f9fc;
+  --hundido: #eef2f7;
   --tinta: #0a0a0a;
   --tinta-2: #52525b;
   --tinta-3: #71717a;
-  --rejilla: #ececee;
-  --eje: #d4d4d8;
-  --borde: #e4e4e7;
-  --acento: #047857;
-  --acento-marca: #059669;
-  --acento-suave: #ecfdf5;
-  --contraste: #0a0a0a;
-  --sobre-contraste: #fafafa;
-  --sobre-contraste-2: #a1a1aa;
+  --rejilla: #e9edf3;
+  --eje: #cfd6e1;
+  --borde: #e2e7ef;
+  --acento: #1d4ed8;
+  --acento-marca: #2563eb;
+  --acento-suave: #eff6ff;
+  --acento-2: #f2603b;
+  --acento-2-texto: #c63f1d;
+  --acento-2-suave: #fff1ec;
+  --contraste: #2563eb;
+  --sobre-contraste: #ffffff;
+  --sobre-contraste-2: #eef3ff;
+  --camara-2-fondo: #feefeb;
+  --camara-2-borde: #fbd2c8;
+  --camara-2-cifra: #ae452a;
+  --camara-3-fondo: #e7f4f3;
+  --camara-3-borde: #bbe1de;
+  --camara-3-cifra: #096b62;
   --resalte: #fef08a;
   --sombra-flotante: 0 12px 40px -12px rgba(0, 0, 0, 0.25), 0 2px 8px rgba(0, 0, 0, 0.06);
   --radio: 12px;
@@ -45,21 +56,30 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --superficie: #111113;
-    --plano: #09090b;
-    --hundido: #1c1c1f;
+    --superficie: #12141a;
+    --plano: #0a0c11;
+    --hundido: #1b1e26;
     --tinta: #fafafa;
     --tinta-2: #a1a1aa;
     --tinta-3: #8b8b94;
-    --rejilla: #232326;
+    --rejilla: #20232c;
     --eje: #3f3f46;
-    --borde: #27272a;
-    --acento: #34d399;
-    --acento-marca: #10b981;
-    --acento-suave: #0c2a20;
-    --contraste: #fafafa;
-    --sobre-contraste: #0a0a0a;
-    --sobre-contraste-2: #52525b;
+    --borde: #262a34;
+    --acento: #60a5fa;
+    --acento-marca: #3b82f6;
+    --acento-suave: #0f1f3d;
+    --acento-2: #f26a45;
+    --acento-2-texto: #fb8a6b;
+    --acento-2-suave: #2c130c;
+    --contraste: #2563eb;
+    --sobre-contraste: #ffffff;
+    --sobre-contraste-2: #eef3ff;
+    --camara-2-fondo: #312020;
+    --camara-2-borde: #67352a;
+    --camara-2-cifra: #f58f74;
+    --camara-3-fondo: #12282c;
+    --camara-3-borde: #124b4a;
+    --camara-3-cifra: #4cbcb1;
     --resalte: #854d0e;
     --sombra-flotante: 0 12px 40px -12px rgba(0, 0, 0, 0.7), 0 2px 8px rgba(0, 0, 0, 0.4);
   }
@@ -75,7 +95,7 @@ a:hover { text-decoration-color: currentColor; }
 h1, h2, h3, h4 { font-family: var(--sans-serif); color: var(--tinta); }
 code { font-size: 0.85em; background: var(--hundido); border-radius: 4px; padding: 0.05em 0.3em; }
 table { font-variant-numeric: tabular-nums; }
-::selection { background: var(--tinta); color: var(--superficie); }
+::selection { background: var(--acento-marca); color: #ffffff; }
 #observablehq-center { margin: 0 1.5rem 2rem; }
 @media (max-width: 640px) { #observablehq-center { margin: 0 1rem 2rem; } }
 
@@ -94,7 +114,7 @@ table { font-variant-numeric: tabular-nums; }
   max-width: var(--observablehq-max-width); margin: 0 auto; padding: 0 1.5rem;
 }
 .marca { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--tinta); text-decoration: none; flex-shrink: 0; font-weight: 600; font-size: 0.92rem; letter-spacing: -0.015em; }
-.marca svg { color: var(--tinta); }
+.marca svg { color: var(--acento-marca); }
 .menu { display: flex; gap: 1.35rem; overflow-x: auto; scrollbar-width: none; min-width: 0; margin-left: auto; }
 .menu::-webkit-scrollbar { display: none; }
 .menu a {
@@ -102,7 +122,7 @@ table { font-variant-numeric: tabular-nums; }
   font-size: 0.86rem; box-shadow: inset 0 -2px 0 transparent; transition: color 0.15s, box-shadow 0.15s;
 }
 .menu a:hover { color: var(--tinta); }
-.menu a[aria-current="page"] { color: var(--tinta); font-weight: 500; box-shadow: inset 0 -2px 0 var(--tinta); }
+.menu a[aria-current="page"] { color: var(--tinta); font-weight: 500; box-shadow: inset 0 -2px 0 var(--acento-2); }
 .menu a:focus-visible, .marca:focus-visible { outline: 2px solid var(--tinta); outline-offset: -2px; border-radius: 4px; }
 @media (max-width: 1100px) { .menu { margin-left: 0; mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); padding-right: 1.5rem; } }
 @media (max-width: 640px) {
@@ -129,8 +149,8 @@ table { font-variant-numeric: tabular-nums; }
 }
 .boton:hover, .filtros button:hover, .acciones button:hover { background: var(--hundido); border-color: var(--eje); }
 .boton svg, .acciones button svg { flex: none; color: var(--tinta-3); }
-.boton.primario { background: var(--tinta); border-color: var(--tinta); color: var(--superficie); }
-.boton.primario:hover { background: var(--tinta-2); border-color: var(--tinta-2); }
+.boton.primario { background: var(--contraste); border-color: var(--contraste); color: var(--sobre-contraste); }
+.boton.primario:hover { background: var(--acento); border-color: var(--acento); }
 .boton.primario svg { color: inherit; }
 .boton:focus-visible, .filtros button:focus-visible, .acciones button:focus-visible, .info:focus-visible, summary:focus-visible, .ficha:focus-visible {
   outline: 2px solid var(--tinta); outline-offset: 2px;
@@ -184,7 +204,7 @@ table { font-variant-numeric: tabular-nums; }
 .filtros input::placeholder { color: var(--tinta-3); }
 .filtros select:hover, .filtros input:hover { border-color: var(--eje); }
 .filtros select:focus-visible, .filtros input[type="text"]:focus-visible, .filtros input[type="search"]:focus-visible, .filtros input[type="date"]:focus-visible {
-  outline: none; border-color: var(--tinta); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tinta) 14%, transparent);
+  outline: none; border-color: var(--acento-marca); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento-marca) 22%, transparent);
 }
 .filtros input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }
 @media (prefers-color-scheme: dark) { .filtros input[type="date"] { color-scheme: dark; } }
@@ -206,19 +226,20 @@ table { font-variant-numeric: tabular-nums; }
   position: relative; cursor: pointer; transition: background 0.15s;
 }
 .filtros form[class*="-toggle"] input[type="checkbox"]::before { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: transform 0.15s; }
-.filtros form[class*="-toggle"] input[type="checkbox"]:checked { background: var(--tinta); }
-.filtros form[class*="-toggle"] input[type="checkbox"]:checked::before { transform: translateX(14px); background: var(--superficie); }
+.filtros form[class*="-toggle"] input[type="checkbox"]:checked { background: var(--acento-marca); }
+.filtros form[class*="-toggle"] input[type="checkbox"]:checked::before { transform: translateX(14px); background: #ffffff; }
 .filtros form[class*="-toggle"] input[type="checkbox"]:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
 /* Filtros aplicados: una ficha por filtro, que al pulsarla lo quita */
 .activos { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: -0.5rem 0 1.25rem; font-size: 0.8rem; color: var(--tinta-3); }
 .activos[hidden] { display: none; }
 .ficha {
   display: inline-flex; align-items: center; gap: 0.35rem; height: 26px; padding: 0 0.3rem 0 0.6rem; margin: 0; cursor: pointer;
-  font: 500 0.78rem var(--sans-serif); color: var(--tinta); background: var(--hundido); border: 1px solid var(--borde); border-radius: 6px;
+  font: 500 0.78rem var(--sans-serif); color: var(--acento-2-texto); background: var(--acento-2-suave);
+  border: 1px solid color-mix(in srgb, var(--acento-2) 30%, transparent); border-radius: 6px;
 }
-.ficha:hover { border-color: var(--eje); }
-.ficha svg { color: var(--tinta-3); }
-.ficha:hover svg { color: var(--tinta); }
+.ficha:hover { border-color: var(--acento-2); }
+.ficha svg { color: currentColor; opacity: 0.7; }
+.ficha:hover svg { opacity: 1; }
 .ficha span { max-width: 18rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .limpiar { background: none; border: 0; padding: 0 0.3rem; margin: 0; height: 26px; cursor: pointer; font: 0.78rem var(--sans-serif); color: var(--tinta-3); text-decoration: underline; text-decoration-color: var(--eje); text-underline-offset: 3px; }
 .limpiar:hover { color: var(--tinta); }
@@ -392,6 +413,13 @@ p.cita { max-width: none; }
 .camara:first-child .escanos, .camara:first-child p strong { color: var(--sobre-contraste); }
 .camara:first-child :is(h3, p, small) { color: var(--sobre-contraste-2); }
 .camara:first-child .registros { border-top-color: color-mix(in srgb, var(--sobre-contraste) 18%, transparent); }
+/* Senado y sesión conjunta: el color de su serie en los gráficos (COLOR_CAMARA), en tono suave */
+.camara:nth-child(2) { background: var(--camara-2-fondo); border-color: var(--camara-2-borde); }
+.camara:nth-child(2) .escanos { color: var(--camara-2-cifra); }
+.camara:nth-child(2) .registros { border-top-color: var(--camara-2-borde); }
+.camara:nth-child(3) { background: var(--camara-3-fondo); border-color: var(--camara-3-borde); }
+.camara:nth-child(3) .escanos { color: var(--camara-3-cifra); }
+.camara:nth-child(3) .registros { border-top-color: var(--camara-3-borde); }
 
 /* Sección de la guía: una tarjeta con título, una frase, la ruta y el enlace a su pestaña */
 .guia { padding: 1.3rem 1.4rem 1.1rem; gap: 0.8rem; }
@@ -407,7 +435,7 @@ p.cita { max-width: none; }
 .ruta > li { position: relative; counter-increment: paso; padding: 2.3rem 1rem 0 0; display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
 .ruta > li::before {
   content: counter(paso); position: absolute; top: 0; left: 0; z-index: 1; width: 1.55rem; height: 1.55rem; box-sizing: border-box; border-radius: 50%;
-  background: var(--superficie); border: 1px solid var(--eje); color: var(--tinta); font-size: 0.74rem; font-weight: 600; display: grid; place-items: center;
+  background: var(--acento-suave); border: 1px solid transparent; color: var(--acento); font-size: 0.74rem; font-weight: 600; display: grid; place-items: center;
 }
 .ruta > li::after { content: ""; position: absolute; top: 0.775rem; left: 1.55rem; right: 0; height: 1px; background: var(--eje); }
 .ruta > li:last-child::after { display: none; }
@@ -435,7 +463,7 @@ p.cita { max-width: none; }
 .reglas > div { padding: 0.9rem 1.2rem 0.3rem 0; min-width: 0; }
 .reglas h4 { margin: 0 0 0.5rem; font-size: 0.8rem; font-weight: 500; color: var(--tinta-3); }
 .regla { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.15rem 0; }
-.regla-n { flex: none; min-width: 2.1rem; font-size: 1.45rem; font-weight: 600; letter-spacing: -0.035em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.regla-n { flex: none; min-width: 2.1rem; color: var(--acento); font-size: 1.45rem; font-weight: 600; letter-spacing: -0.035em; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .regla span:last-child { font-size: 0.8rem; color: var(--tinta-2); line-height: 1.35; }
 .regla a { color: var(--tinta-3); font-size: 0.74rem; white-space: nowrap; }
 @media (max-width: 1100px) { .reglas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

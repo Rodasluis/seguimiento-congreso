@@ -275,3 +275,16 @@ Pedido del usuario: unificar las cifras de leyes publicadas en un solo criterio 
 **No se pudo**
 
 - Enlazar cada registro del Senado con su propuesta de origen en Diputados: el sistema no publica esa referencia.
+
+## Paleta cobalto y coral (15/12/2026)
+
+**Hecho**
+
+- Se prepararon tres paletas con más color (cobalto y coral, violeta y magenta, un color por pestaña) como vistas previas sobre el sitio real, sin publicar ninguna; el usuario eligió "cobalto y coral".
+- Azul cobalto en la tarjeta principal de cada página, la Cámara de Diputados en Inicio y las series de un solo color; coral en la pestaña activa, las fichas de filtros aplicados y la segunda serie; fondo y bordes en gris azulado. En Inicio, el Senado y la sesión conjunta llevan su color en tono suave y los pasos numerados de las rutas van en azul.
+- Las bancadas cambiaron de color (`pipeline/catalogos/bancadas.csv`). Los votos a favor, las abstenciones y los votos en contra siguen en verde, gris y rojo.
+- Verificación: la paleta categórica pasa el verificador en claro y en oscuro (banda de luminosidad, croma, separación entre vecinos también para daltonismo y contraste 3:1 con la superficie); 18 revisiones de página sin errores ni desborde; 12 pruebas de filtros sin errores; 92 pruebas aprobadas y 1 omitida (la comparación con el reporte Excel oficial de mociones).
+
+**No se pudo**
+
+- Nada pendiente.

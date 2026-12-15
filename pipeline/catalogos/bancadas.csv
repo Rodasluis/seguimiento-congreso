@@ -1,10 +1,10 @@
 bancada_id,nombre_canonico,abreviatura,grupo_parlamentario_id,es_bancada,orden,color_claro,color_oscuro,variantes
-fp,Fuerza Popular,FP,5,true,1,#059669,#10b981,Fuerza Popular
-jp,Juntos por el Perú,JP,26,true,2,#6d5ae6,#8b7cf6,Juntos por el Perú|Juntos Por El Perú
-pbg,Partido del Buen Gobierno,PBG,47,true,3,#c47f00,#cf8f17,Partido del Buen Gobierno|Partido Del Buen Gobierno
-rp,Renovación Popular,RP,28,true,4,#d6336c,#f0568c,Renovación Popular
-pco,Partido Cívico Obras,PCO,48,true,5,#0891b2,#22a6c7,Partido Cívico Obras
-an,Ahora Nación,AN,49,true,6,#7a9a01,#84a318,Ahora Nación
-gm,Grupo Mixto,GM,50,true,7,#a855f7,#b77cf9,Grupo Mixto
+fp,Fuerza Popular,FP,5,true,1,#2563eb,#3b82f6,Fuerza Popular
+jp,Juntos por el Perú,JP,26,true,2,#f2603b,#f26a45,Juntos por el Perú|Juntos Por El Perú
+pbg,Partido del Buen Gobierno,PBG,47,true,3,#0d9488,#11a697,Partido del Buen Gobierno|Partido Del Buen Gobierno
+rp,Renovación Popular,RP,28,true,4,#9333ea,#a855f7,Renovación Popular
+pco,Partido Cívico Obras,PCO,48,true,5,#c47f00,#cf8f17,Partido Cívico Obras
+an,Ahora Nación,AN,49,true,6,#d6336c,#f0568c,Ahora Nación
+gm,Grupo Mixto,GM,50,true,7,#5d9c0a,#84a318,Grupo Mixto
 multi,Multipartidario,MULTI,7,false,8,#71717a,#a1a1aa,Multipartidario
 sin,Sin bancada,SB,,false,9,#a1a1aa,#71717a,Sin bancada en el portal|Sin bancada|
