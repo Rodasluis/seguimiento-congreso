@@ -1,14 +1,14 @@
 {
-  "fecha_hora": "2026-12-15T12:20:08-05:00",
+  "fecha_hora": "2026-12-15T16:07:26-05:00",
   "filas": {
     "bancadas": 9,
     "congresistas": 190,
-    "mociones": 1775,
-    "seguimientos": 3673,
-    "adjuntos": 3641,
-    "firmantes": 2845,
-    "propuestas": 1222,
-    "autores": 6761,
+    "mociones": 1776,
+    "seguimientos": 3675,
+    "adjuntos": 3643,
+    "firmantes": 2846,
+    "propuestas": 1231,
+    "autores": 6792,
     "dictamenes": 175,
     "autografas": 26,
     "mociones_2021": 3460,
@@ -17,6 +17,6 @@
     "autografas_2021": 747,
     "leyes_2021": 172,
     "leyes": 10,
-    "cortes": 24
+    "cortes": 27
   }
 }
