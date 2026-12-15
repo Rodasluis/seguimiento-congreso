@@ -42,10 +42,16 @@ Proyecto del Observatorio de la Función Congresal (OFC). El encargo completo es
 
 ## Decisiones adoptadas (15/12/2026, tercera revisión del sitio)
 
-- Estilo minimalista: tipografía Geist (licencia OFL, alojada en `site/fuentes/` y copiada por `postbuild.mjs`), interfaz en blanco, negro y grises, y un solo color de acento (verde esmeralda) para los datos. Sin degradados, sombras decorativas, barras de acento ni recuadros de color. Las barras por bancada usan el color único de serie; la paleta categórica de `paleta.js` queda para las barras que se reparten en partes.
+- Estilo minimalista: tipografía Geist (licencia OFL, alojada en `site/fuentes/` y copiada por `postbuild.mjs`), interfaz en blanco, negro y grises, y un solo color de acento (verde esmeralda) para los datos. Sin degradados, sombras decorativas, barras de acento ni recuadros de color. Las barras por bancada llevan el color fijo de cada bancada (`bancadas.csv`; pedido del 15/12/2026), con "Multipartidario" y "Sin bancada" en gris; el resto de gráficos usa el color único de serie.
 - Poco texto: cada tarjeta lleva título, una frase con el hallazgo, el gráfico y una línea corta de fuente. La definición exacta, las notas y la fuente completa se abren con el botón ⓘ de cada tarjeta y de cada cifra (reemplaza al recuadro azul a la vista de la revisión del 14/12/2026; la regla 3 se cumple desde ese panel).
 - Filtros: etiqueta sobre el campo, selectores con flecha propia, opciones excluyentes como control segmentado, interruptores y una fila de fichas con los filtros aplicados (cada ficha quita el suyo; "Limpiar filtros" los quita todos).
 - Inicio abreviado: las tres cámaras en cifras, las dos rutas como pasos numerados con conteo y norma, las reglas de control político como números, y "Cómo se elaboró este tablero" en cinco apartados plegados.
+
+## Decisiones adoptadas (15/12/2026, criterio único de publicadas)
+
+- "Publicadas en El Peruano" es una sola cifra en todo el tablero (indicador A6): cada norma cuenta una vez, en el registro donde concluyó su trámite, sumando Diputados, Senado (también lo que recibió de Diputados) y sesión conjunta. Siempre se muestra con su reparto en leyes y resoluciones legislativas.
+- En "Congreso total", la etapa 5 del embudo (A2) es ese total; por cada norma publicada que el Senado recibió de Diputados se descuenta una propuesta de la etapa 4, donde queda su registro de origen (SPLEY no enlaza ambos registros y el detalle del expediente exige un token del navegador, que no se elude). El campo `segun_registro` conserva el conteo por registro. Lo mismo vale en el resumen del Excel de propuestas. Detalle en `docs/decisiones/0004-criterio-unico-publicadas.md`.
+- La Comparación 2021-2026 cuenta solo leyes, por su fecha de publicación en el ADLP: es el subconjunto de leyes del total anterior.
 
 ## Reglas del proyecto
 

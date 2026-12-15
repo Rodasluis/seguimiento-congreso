@@ -21,7 +21,9 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --frozen
 
-      - name: Restaurar datos desde la rama datos (si existe) y reconstruir silver
+      # Gold se regenera con el código del cambio: así las pruebas y el sitio de esta corrida
+      # usan los indicadores que produce ese código y no los del último corte publicado.
+      - name: Restaurar datos desde la rama datos (si existe) y reconstruir silver, gold y Excel
         run: |
           if git ls-remote --exit-code --heads origin datos >/dev/null; then
             git fetch --depth 1 origin datos
@@ -32,6 +34,7 @@ jobs:
             cp -a .datos/data/silver/. data/silver/
             uv run python -m pipeline restaurar
             uv run python -m pipeline silver
+            uv run python -m pipeline gold
             uv run python -m pipeline excel
           fi
 

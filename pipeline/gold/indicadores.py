@@ -120,13 +120,26 @@ def _grupos_camara(p: pd.DataFrame) -> list[tuple[str, str, pd.DataFrame]]:
 
 def a2(p: pd.DataFrame, fc: str) -> int:
     filas = []
+    # Criterio único de publicadas (igual que A6): cada norma cuenta una vez, en el registro donde
+    # terminó su trámite. Las que el Senado recibió de Diputados se publican en el registro del
+    # Senado, mientras su registro de origen queda en la etapa 4. En "Congreso total" esas normas
+    # pasan a la etapa 5 y se descuenta una propuesta de la etapa 4 por cada una.
+    recibidas_publicadas = int((p["es_remitida"] & (p["etapa"] == 5)).sum())
     for clave, nombre, g in _grupos_camara(p):
         total = len(g)
         for e, en in nz.ETAPAS_PROPUESTA.items():
-            n = int((g["etapa"] == e).sum())
+            registro = int((g["etapa"] == e).sum())
+            n = registro
+            if clave == "T" and e == 5:
+                n = registro + recibidas_publicadas
+            elif clave == "T" and e == 4:
+                n = registro - recibidas_publicadas
+                if n < 0:
+                    raise ValueError("A2: hay más normas publicadas recibidas por el Senado que propuestas en la etapa 4 del Congreso total")
             filas.append({"grupo": clave, "grupo_nombre": nombre, "etapa": e, "etapa_nombre": en, "propuestas": n,
-                          "porcentaje": n / total if total else None, "total": total})
-    return _escribir("A2_embudo_propuestas", _meta("A2", fc, datos=filas))
+                          "segun_registro": registro, "porcentaje": n / total if total else None, "total": total})
+    return _escribir("A2_embudo_propuestas", _meta("A2", fc, datos=filas,
+                                                    publicadas_recibidas_por_el_senado=recibidas_publicadas))
 
 
 def a3(p: pd.DataFrame, fc: str) -> int:
@@ -442,13 +455,16 @@ def resumen_inicio(p: pd.DataFrame, m: pd.DataFrame, fc_p: str, fc_m: str) -> in
         pp = p[p.camara == camara] if camara != "T" else p[~p.es_remitida]
         mm = m[m.camara == camara] if camara != "T" else m
         atend = mm[~mm.es_saludo]["dias_hasta_primera_accion"].dropna()
+        pub = p if camara == "T" else p[p.camara == camara]
         return {
             "propuestas_presentadas": len(pp),
             "propuestas_superaron_comision": int(pp["supero_comision"].sum()),
             "tasa_superaron_comision": pp["supero_comision"].mean() if len(pp) else None,
             # Publicadas: en Congreso total se suman los tres listados, remitidas incluidas
-            # (el registro de origen en Diputados no pasa a "Publicada"; ver A6).
-            "propuestas_publicadas": int(((p if camara == "T" else p[p.camara == camara])["etapa"] == 5).sum()),
+            # (el registro de origen en Diputados no pasa a "Publicada"; ver A6). Es la etapa 5 de A2.
+            "propuestas_publicadas": int((pub["etapa"] == 5).sum()),
+            "publicadas_leyes": int(((pub["etapa"] == 5) & (pub["tipo"] != "Resolución legislativa")).sum()),
+            "publicadas_resoluciones_legislativas": int(((pub["etapa"] == 5) & (pub["tipo"] == "Resolución legislativa")).sum()),
             "reingresos": int(pp["es_reingreso"].sum()),
             "mociones_presentadas": len(mm) if camara != "C" else None,
             "proporcion_saludos": mm["es_saludo"].mean() if len(mm) else None,

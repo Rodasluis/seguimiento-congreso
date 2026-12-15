@@ -237,11 +237,23 @@ def libro_propuestas(destino: Path) -> Libro:
         ws.write(fila, 3, "Reingreso (ANTES PL) = Sí", lb.f["texto"])
         fila += 1
         primera_etapa, suma = fila, 0
+        # Criterio único de publicadas: en el Congreso total cada norma publicada cuenta una vez en la
+        # etapa 5, también la que el Senado recibió de Diputados; su registro de origen se descuenta de la 4.
+        etapa5 = next((x for x in etapas if x.startswith("5")), None)
         for e in etapas:
-            n = lb.conteo(ws, fila, 1, tp, base + [("Etapa", e)])
+            if clave == "T" and etapa5 and e.startswith("4"):
+                n = lb.conteo_menos(ws, fila, 1, tp, base + [("Etapa", e)], [("Remitida por Diputados", "Sí"), ("Etapa", etapa5)])
+                como = (f"Etapa = {e} entre las que cuentan en el Congreso total, menos las normas publicadas que el Senado recibió "
+                        f"de Diputados (Remitida por Diputados = Sí y Etapa = {etapa5}), que se cuentan en la etapa 5.")
+            elif clave == "T" and e == etapa5:
+                n = lb.conteo(ws, fila, 1, tp, [("Etapa", e)])
+                como = f"Etapa = {e} en toda la hoja (los tres registros): cada norma publicada cuenta una sola vez."
+            else:
+                n = lb.conteo(ws, fila, 1, tp, base + [("Etapa", e)])
+                como = f"Etapa = {e}"
             lb.razon(ws, fila, 2, (fila, 1, n), (total_fila, 1, total))
             ws.write(fila, 0, f"Etapa {e}", lb.f["celda"])
-            ws.write(fila, 3, f"Etapa = {e}", lb.f["texto"])
+            ws.write(fila, 3, como, lb.f["texto"])
             suma += n
             fila += 1
         lb.suma(ws, fila, 1, (primera_etapa, 1), (fila - 1, 1), suma, fmt="total")
@@ -255,15 +267,15 @@ def libro_propuestas(destino: Path) -> Libro:
             ws.write(fila, 3, f"{col} = Sí. {nota}".strip(), lb.f["texto"])
             fila += 1
         fila += 1
-    fila = _seccion(lb, ws, fila, ["PUBLICADAS EN EL PERUANO SEGÚN EL ESTADO EN SPLEY (las tres series)", "Cantidad", "", "Cómo se calcula"])
+    fila = _seccion(lb, ws, fila, ["NORMAS PUBLICADAS EN EL PERUANO (los tres registros; cada norma una vez)", "Cantidad", "", "Cómo se calcula"])
     for t in sorted(p["tipo"].dropna().unique()):
         lb.conteo(ws, fila, 1, tp, [("Etapa", "5. Publicada en El Peruano"), ("Tipo", t)])
         ws.write(fila, 0, f"   {t}", lb.f["celda"])
-        ws.write(fila, 3, f"Etapa = 5. Publicada en El Peruano y Tipo = {t}. Una propuesta de Diputados que pasó al Senado puede figurar en ambos listados.", lb.f["texto"])
+        ws.write(fila, 3, f"Etapa = 5. Publicada en El Peruano y Tipo = {t}, en toda la hoja. La norma que el Senado recibió de Diputados figura como publicada solo en el registro del Senado.", lb.f["texto"])
         fila += 1
     ws.write(fila, 0, "   Leyes publicadas según el ADLP", lb.f["celda"])
     ws.write_number(fila, 1, int((leyes["tipo_norma"] == "Ley").sum()), lb.f["entero"])
-    ws.write(fila, 3, "Filas de la hoja Leyes con Tipo de norma = Ley (indicador A6 del tablero).", lb.f["texto"])
+    ws.write(fila, 3, "Filas de la hoja Leyes con Tipo de norma = Ley (las leyes del comparativo D1; sin resoluciones legislativas).", lb.f["texto"])
 
     # Por bancada
     ws = ws_banc
@@ -343,6 +355,8 @@ def libro_propuestas(destino: Path) -> Libro:
                ("Diccionario", "Definición de cada columna.")],
         advertencias=["Una propuesta aprobada por Diputados que pasa al Senado aparece en los dos listados con números distintos (-CD y -S). "
                       "Para el Congreso total se excluyen las \"Remitidas por Diputados\" (columna Cuenta en el Congreso total).",
+                      "Publicadas: cada norma cuenta una vez, en el registro donde concluyó su trámite. En el resumen del Congreso total, la etapa 5 "
+                      "incluye las que el Senado recibió de Diputados y por cada una se descuenta una propuesta de la etapa 4 (su registro de origen).",
                       "El estado es el del corte; puede cambiar al día siguiente.",
                       "Para citar una ley concreta, verifica su número en El Peruano o en el ADLP (hoja Leyes)."]))
     return lb

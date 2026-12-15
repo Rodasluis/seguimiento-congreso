@@ -119,17 +119,28 @@ const q = normalizar(consulta?.trim());
 const idsTexto = new Set(enTexto.resultados.flatMap((r) => PROPUESTAS_DE_LEY.get(r.id) ?? []));
 const coincide = (d) => !q || d._texto.includes(q) || idsTexto.has(d.propuesta_id);
 // Filas que cumplen los filtros, sin el de fechas (para el gráfico semanal) y con él.
-const filtradasSinFecha = filas.filter(enGrupo(grupo))
-  .filter((d) => bancadaSel == null || (bancadaSel === "__sin" ? !d.bancada_id : d.bancada_id === bancadaSel))
-  .filter((d) => tipoSel === "Todos" || d.tipo === tipoSel)
-  .filter((d) => proponenteSel === "Todos" || d.tipo_proponente === proponenteSel)
-  .filter(coincide);
+const otrosFiltros = (d) => (bancadaSel == null || (bancadaSel === "__sin" ? !d.bancada_id : d.bancada_id === bancadaSel))
+  && (tipoSel === "Todos" || d.tipo === tipoSel)
+  && (proponenteSel === "Todos" || d.tipo_proponente === proponenteSel)
+  && coincide(d);
+const filtradasSinFecha = filas.filter(enGrupo(grupo)).filter(otrosFiltros);
 const hastaFin = hasta ? new Date(+hasta + 864e5 - 1) : null;
-const sel = filtradasSinFecha.filter((d) => (!desde || d.fecha >= desde) && (!hastaFin || d.fecha <= hastaFin));
+const enFechas = (d) => (!desde || d.fecha >= desde) && (!hastaFin || d.fecha <= hastaFin);
+const sel = filtradasSinFecha.filter(enFechas);
 const fuente = I.A1.fuente;
 const supera = (d) => d.etapa >= 3 && d.etapa <= 5;
 const nSupera = sel.filter(supera).length;
-const nPublicadas = sel.filter((d) => d.etapa === 5).length;
+// Publicadas, un solo criterio: cada norma cuenta una vez, en el registro donde terminó su trámite.
+// En Congreso total entran también las que el Senado recibió de Diputados, cuyo registro de origen
+// sigue en la etapa 4.
+const recibidasPublicadas = grupo === "T" ? filas.filter((d) => d.es_remitida && d.etapa === 5).filter(otrosFiltros).filter(enFechas) : [];
+const publicadas = [...sel.filter((d) => d.etapa === 5), ...recibidasPublicadas];
+const nPublicadas = publicadas.length;
+const nLeyesPub = publicadas.filter((d) => d.tipo !== "Resolución legislativa").length;
+const plural = (n, uno, varios) => `${entero(n)} ${n === 1 ? uno : varios}`;
+const desglosePub = [nLeyesPub && plural(nLeyesPub, "ley", "leyes"),
+  (nPublicadas - nLeyesPub) && plural(nPublicadas - nLeyesPub, "resolución legislativa", "resoluciones legislativas")]
+  .filter(Boolean).join(" y ") || "Ninguna en la selección";
 const nReingresos = sel.filter((d) => d.es_reingreso).length;
 const fechasCambiadas = !desde || !hasta || fmtDia(desde) !== fmtDia(INICIO) || fmtDia(hasta) !== fmtDia(FIN);
 display(filtrosActivos([
@@ -153,8 +164,10 @@ display(html`<div class="cifras">
     definicion: I.A1.definicion, fuente, url: I.A1.url, corte})}
   ${cifra({etiqueta: "Superaron la comisión", valor: pct(sel.length ? nSupera / sel.length : 0), detalle: `${entero(nSupera)} de ${entero(sel.length)}`,
     definicion: I.A3.definicion, fuente, url: I.A3.url, corte})}
-  ${cifra({etiqueta: "Publicadas en El Peruano", valor: entero(nPublicadas), detalle: `${pct(sel.length ? nPublicadas / sel.length : 0)} de la selección`,
-    definicion: "Propuestas de la selección que están en la etapa 5 al corte: su estado en el sistema de proposiciones legislativas es «Publicada en el Diario Oficial El Peruano».", fuente, url: I.A6.url, corte})}
+  ${cifra({etiqueta: "Publicadas en El Peruano", valor: entero(nPublicadas), detalle: desglosePub,
+    definicion: I.A6.definicion,
+    nota: grupo === "T" ? "En Congreso total se suman los tres registros. Una norma que el Senado recibió de Diputados figura como publicada en el registro del Senado; el de origen queda como aprobado por la cámara." : "Cuenta las normas cuyo trámite concluyó en este registro. Las leyes iniciadas en Diputados y aprobadas por el Senado figuran como publicadas en el registro del Senado.",
+    fuente, url: I.A6.url, corte})}
   ${cifra({etiqueta: "Reingresos de 2021-2026", valor: entero(nReingresos), detalle: `${pct(sel.length ? nReingresos / sel.length : 0)} de la selección`,
     definicion: I.A4.definicion, fuente, url: I.A4.url, corte})}
 </div>`);
@@ -208,8 +221,15 @@ const etapaSel = Generators.input(etapaInput);
 ```js
 // En Congreso total, lo aprobado por Diputados queda en la etapa 4; su avance sigue en el Senado.
 const remitidas = filas.filter((d) => d.camara === "S" && d.es_remitida);
-const notaTotal = `Las propuestas que la Cámara de Diputados aprobó y remitió al Senado permanecen en la etapa 4 según su registro de origen, porque el sistema no enlaza ese registro con el que abre el Senado. El Senado registra ${remitidas.length} expedientes llegados de Diputados: ${[...ETAPAS].map(([k, v]) => [v, remitidas.filter((d) => d.etapa === k).length]).filter(([, n]) => n).map(([v, n]) => `${n} en «${v.replace(/^\d\. /, "")}»`).join(", ")}; se consultan con la opción «Senado: llegadas de Diputados».`;
-const conteoEtapas = [...ETAPAS].map(([clave, nombre]) => ({clave, nombre, valor: sel.filter((d) => d.etapa === clave).length}));
+const notaTotal = `Las propuestas que la Cámara de Diputados aprobó y remitió al Senado permanecen en la etapa 4 según su registro de origen, porque el sistema no enlaza ese registro con el que abre el Senado. Cuando el Senado publica una de ellas, la norma se cuenta en la etapa 5 y se descuenta una propuesta de la etapa 4${recibidasPublicadas.length ? ` (${recibidasPublicadas.length} en esta selección)` : ""}; si una norma reunió varias propuestas, las demás siguen en la etapa 4. El Senado registra ${remitidas.length} expedientes llegados de Diputados: ${[...ETAPAS].map(([k, v]) => [v, remitidas.filter((d) => d.etapa === k).length]).filter(([, n]) => n).map(([v, n]) => `${n} en «${v.replace(/^\d\. /, "")}»`).join(", ")}; se consultan con la opción «Senado: llegadas de Diputados».`;
+const kPub = recibidasPublicadas.length;
+const conteoEtapas = [...ETAPAS].map(([clave, nombre]) => {
+  const registro = sel.filter((d) => d.etapa === clave).length;
+  if (!kPub || (clave !== 4 && clave !== 5)) return {clave, nombre, valor: registro};
+  return clave === 5
+    ? {clave, nombre, valor: registro + kPub, detalle: `${registro} en su registro de origen y ${kPub} en el registro del Senado`}
+    : {clave, nombre, valor: Math.max(0, registro - kPub), detalle: `${registro} según su registro, menos ${kPub} ya publicadas por el Senado`};
+});
 const enComision = conteoEtapas.find((d) => d.clave === 2)?.valor ?? 0;
 const tipos = [...new Set(sel.map((d) => d.tipo_proponente))].sort();
 const re = tipos.map((t) => {
@@ -245,14 +265,15 @@ display(html`<div class="rejilla rejilla-2">
 ```
 
 ```js
-const registros = sel
-  .filter((d) => etapaSel == null || d.etapa === etapaSel)
+const registros = (etapaSel === 5 ? publicadas : sel.filter((d) => etapaSel == null || d.etapa === etapaSel))
   .sort((a, b) => d3.descending(a.fecha_presentacion, b.fecha_presentacion));
+const avisoRegistro = !kPub ? "" : etapaSel === 4 ? ` Incluye las propuestas de origen de ${plural(kPub, "norma que el Senado ya publicó", "normas que el Senado ya publicó")}, contadas en la etapa 5.`
+  : etapaSel === 5 ? ` Incluye ${plural(kPub, "norma publicada", "normas publicadas")} con el registro que abrió el Senado al recibirlas de Diputados.` : "";
 const COLUMNAS = ["propuesta_id", "fecha_presentacion", "titulo", "tipo", "tipo_proponente", "bancada", "autor_principal", "etapa_nombre", "estado_spley", "url_expediente"];
 display(html`<section class="tarjeta" id="registros">
   ${encabezadoTarjeta(`Registro de propuestas${etapaSel == null ? "" : `: ${ETAPAS.get(etapaSel).replace(/^\d\. /, "").toLowerCase()}`}`,
     {definicion: "Propuestas de la selección, de la más reciente a la más antigua, con su estado en el sistema de proposiciones legislativas y el enlace a su expediente oficial.", fuente, corte, url: I.A1.url})}
-  <p class="mensaje"><strong>${entero(registros.length)}</strong> propuestas, de la más reciente a la más antigua.</p>
+  <p class="mensaje"><strong>${entero(registros.length)}</strong> propuestas, de la más reciente a la más antigua.${avisoRegistro}</p>
   <div class="filtros">${etapaInput}</div>
   ${tablaDatos(registros.map((d) => ({...d, tipo_proponente: nombreProponente(d.tipo_proponente)})), {columnas: COLUMNAS, filasVisibles: 12, formatos: {titulo: (t) => html`<span title=${t}>${t.length > 110 ? t.slice(0, 110) + "…" : t}</span>`}})}
   <div class="pie">${pieFuente({fuente, corte, url: I.A1.url})}<div class="acciones">${botonExportar(registros.map((d) => ({...d, tipo_proponente: nombreProponente(d.tipo_proponente)})), `propuestas_${corte.slice(0, 10)}`, COLUMNAS)}</div></div>
@@ -267,7 +288,8 @@ function porBancada(filasBase, condicion) {
     const de = filasBase.filter((d) => d.bancada_id === b.id);
     const si = de.filter(condicion).length;
     return {categoria: b.nombre, clave: b.id, presentadas: de.length, cumplen: si, valor: de.length ? si / de.length : 0,
-      etiqueta: de.length ? `${pct(si / de.length)} (${si} de ${de.length})` : "sin propuestas"};
+      etiqueta: de.length ? `${pct(si / de.length)} (${si} de ${de.length})` : "sin propuestas",
+      color: oscuro ? b.color_oscuro : b.color_claro};
   }).filter((d) => d.presentadas > 0);
 }
 const tasaBancada = porBancada(sel, supera);
@@ -332,12 +354,15 @@ const tiempos = a7.datos.filter((d) => d.con_dictamen > 0).map((d) => ({
 }));
 const COLS_LEYES = ["propuesta_id", "camara", "titulo", "tipo", "origen", "fecha_aprobacion_autografa", "numero_ley", "fecha_publicacion", "url_ley", "url_expediente"];
 const leyes = a6.datos.map((d) => ({...d, camara: d.camara === "D" ? "Diputados" : d.camara === "S" ? "Senado" : "Congreso"}));
+const nLeyesA6 = a6.datos.filter((d) => d.tipo !== "Resolución legislativa").length;
+const nResolA6 = a6.datos.length - nLeyesA6;
+const conFecha = a6.datos.filter((d) => d.fecha_publicacion).length;
 display(html`<div class="rejilla rejilla-2">
   ${tarjeta({
-    id: "A6", nombre: "publicadas_por_mes", titulo: "Publicadas en El Peruano, por mes",
-    subtitulo: html`<strong>${a6.datos.length}</strong> propuestas publicadas desde el inicio del periodo.`,
-    grafico: resize((width) => columnas(pubMes, {oscuro, ancho: width, formatoX: nombreMes, ariaLabel: "Propuestas publicadas por mes"})),
-    definicion: a6.definicion, nota: a6.notas.join(" "),
+    id: "A6", nombre: "publicadas_por_mes", titulo: "Leyes publicadas en El Peruano, por mes",
+    subtitulo: html`<strong>${conFecha}</strong> de las ${a6.datos.length} normas publicadas tienen fecha de publicación: las leyes.`,
+    grafico: resize((width) => columnas(pubMes, {oscuro, ancho: width, formatoX: nombreMes, ariaLabel: "Leyes publicadas por mes"})),
+    definicion: a6.definicion, nota: `El gráfico incluye las normas con fecha de publicación en el Archivo Digital de la Legislación, que son las leyes; las resoluciones legislativas no tienen fecha en ese archivo. ${a6.notas.join(" ")}`,
     filas: pubMes.map((d) => ({mes: d.categoria, propuestas: d.valor})),
     fuente: a6.fuente, url: a6.url, corte: a6.fecha_corte
   })}
@@ -352,6 +377,7 @@ display(html`<div class="rejilla rejilla-2">
 </div>`);
 display(tarjeta({
   id: "A6-lista", nombre: "leyes_publicadas", titulo: "Leyes y resoluciones legislativas publicadas",
+  subtitulo: html`<strong>${a6.datos.length}</strong> normas: ${plural(nLeyesA6, "ley", "leyes")} y ${plural(nResolA6, "resolución legislativa", "resoluciones legislativas")}.`,
   definicion: a6.definicion, nota: a6.notas.join(" "),
   grafico: tablaDatos(leyes, {columnas: COLS_LEYES, filasVisibles: 12, formatos: {titulo: (t) => html`<span title=${t}>${t && t.length > 90 ? t.slice(0, 90) + "…" : t}</span>`}}),
   filas: leyes, columnas: COLS_LEYES,

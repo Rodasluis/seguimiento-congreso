@@ -69,6 +69,9 @@ display(html`<header class="portada">
 
 ```js
 const tot = a1.T;
+// Publicadas: un solo criterio en todo el tablero (indicador A6), con su reparto por tipo de norma.
+const nLeyes = I.A6.datos.filter((d) => d.tipo !== "Resolución legislativa").length;
+const nResol = I.A6.datos.length - nLeyes;
 display(html`<section class="tarjeta guia" id="propuestas">
   <div class="tarjeta-cab"><h2>Ruta de una propuesta legislativa</h2><a class="ir" href="./propuestas">Ver propuestas</a></div>
   <p>Proyecto de ley o de resolución legislativa. Se presentaron <strong>${entero(tot.presentadas)}</strong>: ${pct(tot.de_parlamentarios / tot.presentadas)} de diputados y senadores, ${pct(tot.de_ejecutivo / tot.presentadas)} del Poder Ejecutivo y ${pct(tot.de_otras / tot.presentadas)} de otras instituciones. Cada paso indica cuántas están hoy en esa etapa.</p>
@@ -78,7 +81,7 @@ display(html`<section class="tarjeta guia" id="propuestas">
     ${paso(etapaP.get(3), "Dictamen y Pleno", "El dictamen se debate y se vota.", html`${regl("Reglamento, art. 104", 72)}; ${cons("Constitución, art. 105", 9)}`, "./propuestas")}
     ${paso(etapaP.get(4), "Aprobación", "Lo aprobado por Diputados pasa a revisión del Senado.", cons("Constitución, arts. 105 y 102-A", 9), "./propuestas")}
     ${paso(null, "Promulgación", "El presidente de la República tiene 15 días.", cons("Constitución, art. 108", 10))}
-    ${paso(R.T.propuestas_publicadas, "Publicación", "La ley se publica en El Peruano.", cons("Constitución, art. 108", 10), "./propuestas")}
+    ${paso(etapaP.get(5), "Publicación", `En El Peruano: ${nLeyes === 1 ? "1 ley" : `${entero(nLeyes)} leyes`} y ${nResol === 1 ? "1 resolución legislativa" : `${entero(nResol)} resoluciones legislativas`}.`, cons("Constitución, art. 108", 10), "./propuestas")}
   </ol>
   <p class="fuera">Fuera de la ruta: <strong>${entero(etapaP.get(6))}</strong> archivadas o retiradas · <strong>${entero(R.T.reingresos)}</strong> retoman proyectos de 2021-2026.</p>
   <div class="pie">${pieFuente({fuente: I.A1.fuente, corte, url: I.A1.url})}</div>

@@ -184,7 +184,7 @@ const saludoBancada = ORDEN_BANCADAS.map((b) => {
   const de = sel.filter((d) => d.bancada_id === b.id);
   const s = de.filter((d) => d.es_saludo).length;
   return {categoria: b.nombre, clave: b.id, mociones: de.length, saludos: s, valor: de.length ? s / de.length : 0,
-    etiqueta: `${pct(de.length ? s / de.length : 0)} (${s} de ${de.length})`};
+    etiqueta: `${pct(de.length ? s / de.length : 0)} (${s} de ${de.length})`, color: oscuro ? b.color_oscuro : b.color_claro};
 }).filter((d) => d.mociones > 0);
 const cuentaBancada = saludoBancada.map((d) => ({...d, valor: d.mociones - d.saludos, etiqueta: `${entero(d.mociones - d.saludos)} de ${entero(d.mociones)}`}));
 const sinDatos = html`<p class="definicion">Ninguna moción cumple los filtros.</p>`;

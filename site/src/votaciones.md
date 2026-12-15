@@ -134,7 +134,7 @@ if (hayDatos) display(html`<div class="aviso" role="note">${C2.notas[2].replace(
 
 ```js
 const banc2 = hayDatos ? [...C2.por_bancada].sort((a, b) => B.ids.indexOf(a.bancada_id) - B.ids.indexOf(b.bancada_id)) : [];
-const barrasTasa = (campo) => banc2.map((d) => ({categoria: d.bancada, clave: d.bancada_id, valor: d[campo],
+const barrasTasa = (campo) => banc2.map((d) => ({categoria: d.bancada, clave: d.bancada_id, valor: d[campo], color: B.color[d.bancada_id],
   etiqueta: pct(d[campo]), detalle: `${d.congresistas} diputados; ${d.ausencias} ausencias y ${d.licencias} licencias en pasadas de lista`}));
 if (hayDatos) display(html`<div class="rejilla rejilla-2">
   ${tarjeta({id: "C2", nombre: "C2_bancadas", titulo: "Asistencia a las pasadas de lista, por bancada", subtitulo: html`Presencias en <strong>${r.pasadas_de_lista}</strong> pasadas de lista con acta.`,
@@ -188,7 +188,7 @@ if (hayDatos) display(html`<div class="rejilla rejilla-2">
     id: "C3", nombre: "C3_cohesion", titulo: "Cohesión de cada bancada (índice de Rice)",
     subtitulo: html`Promedio sobre <strong>${r.votaciones}</strong> votaciones: 1 es voto unánime y 0, bancada dividida por mitades.`,
     definicion: C3.definicion,
-    grafico: resize((width) => barrasH(coh.map((d) => ({categoria: d.bancada, clave: d.bancada_id, valor: d.rice_promedio,
+    grafico: resize((width) => barrasH(coh.map((d) => ({categoria: d.bancada, clave: d.bancada_id, valor: d.rice_promedio, color: B.color[d.bancada_id],
       etiqueta: `${d.rice_promedio.toFixed(2)} · ${d.votaciones} votaciones`, detalle: `Sin división en ${d.votaciones_unanimes} de ${d.votaciones}; mínimo ${d.rice_minimo.toFixed(2)}`})),
       {oscuro, ancho: width, xMax: 1, ariaLabel: "Índice de Rice promedio por bancada"})),
     nota: C3.notas.slice(1).join(" "),

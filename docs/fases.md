@@ -259,3 +259,19 @@ Pedido del usuario: un estilo propio (la tipografía y los colores anteriores se
 **Cambia respecto de la segunda revisión**
 
 - La definición ya no está a la vista en un recuadro: se abre con ⓘ. Las barras por bancada ya no llevan un color por bancada.
+
+## Criterio único de publicadas y colores por bancada (15/12/2026)
+
+Pedido del usuario: unificar las cifras de leyes publicadas en un solo criterio y que las barras por bancada tengan un color por bancada.
+
+**Hecho**
+
+- Publicadas: una sola cifra en Inicio, Propuestas, el embudo de "Congreso total" y el Excel (22 en el corte del 15/12/2026: 10 leyes y 12 resoluciones legislativas). Antes Inicio mostraba 22 y Propuestas 17. Decisión y límites en `docs/decisiones/0004-criterio-unico-publicadas.md`; A2 y A6 pasan a la versión 2.
+- En "Congreso total", la etapa 4 baja de 69 a 64 y la 5 sube de 17 a 22: las cinco leyes que el Senado recibió de Diputados se cuentan como publicadas y se descuentan de las aprobadas por la cámara.
+- El gráfico mensual de publicadas pasó a llamarse "Leyes publicadas en El Peruano, por mes": solo las leyes tienen fecha de publicación en el ADLP.
+- Barras por bancada con el color de cada bancada en Propuestas, Mociones y Votaciones; "Multipartidario" y "Sin bancada" en gris. Los siete colores pasan la separación entre vecinos del validador, también para daltonismo.
+- Verificación: 18 revisiones de página sin errores ni desborde; la cifra de publicadas comprobada con ocho combinaciones de filtros; 92 pruebas aprobadas y 1 omitida (la comparación con el reporte Excel oficial de mociones, que solo corre en el primer corte del mes).
+
+**No se pudo**
+
+- Enlazar cada registro del Senado con su propuesta de origen en Diputados: el sistema no publica esa referencia.

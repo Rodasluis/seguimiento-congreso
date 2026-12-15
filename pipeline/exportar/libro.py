@@ -209,6 +209,23 @@ class Libro:
                               "criterios": [(t, v) for t, v in criterios]})
         return valor
 
+    def conteo_menos(self, ws, fila: int, col: int, tabla: Tabla, criterios: list[tuple[str, Any]],
+                     resta: list[tuple[str, Any]], fmt: str = "entero") -> int:
+        """COUNTIFS(criterios) - COUNTIFS(resta) sobre `tabla`; guarda la fórmula y su valor."""
+        def parte(crits):
+            partes, mascara = [], pd.Series(True, index=tabla.visibles.index)
+            for titulo, valor in crits:
+                partes.append(f"{tabla.rango(titulo)},{_criterio(valor)}")
+                mascara &= tabla.visibles[titulo] == valor
+            return f"COUNTIFS({','.join(partes)})", int(mascara.sum())
+        (fa, va), (fb, vb) = parte(criterios), parte(resta)
+        formula, valor = f"={fa}-{fb}", va - vb
+        ws.write_formula(fila, col, formula, self.f[fmt], valor)
+        self.formulas.append({"hoja": ws.get_name(), "celda": xl_rowcol_to_cell(fila, col), "tipo": "conteo_menos",
+                              "formula": formula, "valor": valor, "tabla": tabla.hoja,
+                              "criterios": [(t, v) for t, v in criterios], "resta": [(t, v) for t, v in resta]})
+        return valor
+
     def razon(self, ws, fila: int, col: int, num: tuple[int, int, float], den: tuple[int, int, float], fmt: str = "pct") -> float | None:
         """=SI(denominador=0;"";numerador/denominador), con su valor."""
         celda_n, celda_d = xl_rowcol_to_cell(*num[:2]), xl_rowcol_to_cell(*den[:2])

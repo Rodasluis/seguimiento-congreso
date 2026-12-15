@@ -155,9 +155,9 @@ export function tarjeta({
 
 // Cifra principal: etiqueta, valor, detalle y, si hay, comparación. La definición exacta y la
 // fuente con su corte se abren con el botón de información.
-export function cifra({etiqueta, valor, detalle, comparacion, definicion, fuente, url, corte}) {
+export function cifra({etiqueta, valor, detalle, comparacion, definicion, nota, fuente, url, corte}) {
   return html`<section class="cifra" aria-label=${etiqueta}>
-    <div class="cifra-cab"><p class="cifra-etiqueta">${etiqueta}</p>${info({definicion, fuente, corte, url})}</div>
+    <div class="cifra-cab"><p class="cifra-etiqueta">${etiqueta}</p>${info({definicion, nota, fuente, corte, url})}</div>
     <p class="cifra-valor">${valor}</p>
     ${detalle ? html`<p class="cifra-detalle">${detalle}</p>` : ""}
     ${comparacion ? html`<p class="cifra-comparacion">${comparacion}</p>` : ""}

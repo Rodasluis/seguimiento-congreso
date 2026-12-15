@@ -9,11 +9,11 @@ Cada indicador del tablero tiene una definición exacta, una fuente y un enlace 
 | Id | Indicador | Unidad | Versión |
 |---|---|---|---|
 | [A1](#a1) | Propuestas legislativas presentadas | propuestas | 1 |
-| [A2](#a2) | Embudo de propuestas por etapa | propuestas | 1 |
+| [A2](#a2) | Embudo de propuestas por etapa | propuestas | 2 |
 | [A3](#a3) | Tasa de propuestas que superaron la comisión | porcentaje | 1 |
 | [A4](#a4) | Proporción de reingresos del Congreso anterior | porcentaje | 1 |
 | [A5](#a5) | Concentración de la autoría | diputados o senadores | 1 |
-| [A6](#a6) | Propuestas publicadas en El Peruano | propuestas | 1 |
+| [A6](#a6) | Normas publicadas en El Peruano | propuestas | 2 |
 | [A7](#a7) | Tiempo mediano de trámite de las propuestas | días | 1 |
 | [B1](#b1) | Proporción de mociones de saludo | porcentaje | 1 |
 | [B2](#b2) | Embudo de mociones por etapa | mociones | 1 |
@@ -43,15 +43,16 @@ Cada indicador del tablero tiene una definición exacta, una fuente y un enlace 
 
 **Embudo de propuestas por etapa**
 
-- **Definición:** Distribución de las propuestas según la etapa en que está hoy su estado en SPLEY: 1 Presentado; 2 En comisión; 3 Con dictamen o en Pleno (con dictamen, en agenda del Pleno, en debate, en reconsideración); 4 Aprobado por la cámara (aprobado o remitido a la otra cámara); 5 Publicada en El Peruano; 6 Archivado o retirado.
+- **Definición:** Distribución de las propuestas según la etapa en que está hoy su estado en SPLEY: 1 Presentado; 2 En comisión; 3 Con dictamen o en Pleno (con dictamen, en agenda del Pleno, en debate, en reconsideración); 4 Aprobado por la cámara (aprobado o remitido a la otra cámara); 5 Publicada en El Peruano; 6 Archivado o retirado. En "Congreso total", cada norma publicada cuenta una sola vez en la etapa 5, también cuando su publicación figura en el registro que el Senado abrió al recibirla de Diputados.
 - **Unidad:** propuestas
 - **Fuente:** Sistema de Proposiciones Legislativas (SPLEY), Congreso de la República: "Listado de proposiciones legislativas" consultado mediante el servicio público del portal (https://wb2server.congreso.gob.pe/spley-portal/)
 - **Desagregaciones:** cámara; bancada; tipo; origen en el Senado (propias o remitidas)
 - **Notas:**
   - Es una fotografía del estado al corte, no un historial: una propuesta archivada después de tener dictamen figura solo como archivada.
-  - En "Congreso total", las propuestas que Diputados aprobó y remitió al Senado quedan en la etapa 4 según su registro de origen: SPLEY no enlaza ese registro con el que abre el Senado. Su avance posterior se ve en "Senado: remitidas por Diputados". Por eso la etapa 5 del embudo total puede ser menor que el total de publicadas (A6).
+  - En "Congreso total", las propuestas que Diputados aprobó y remitió al Senado quedan en la etapa 4 según su registro de origen: SPLEY no enlaza ese registro con el que abre el Senado. Su avance posterior se ve en "Senado: remitidas por Diputados".
+  - Cuando el Senado publica una norma que recibió de Diputados, en "Congreso total" esa norma se cuenta en la etapa 5 y se descuenta una propuesta de la etapa 4, donde figura su registro de origen. Así la distribución suma el total de propuestas y la etapa 5 es igual al total de normas publicadas (A6). Si una norma reunió varias propuestas de Diputados, las demás siguen en la etapa 4. El campo segun_registro conserva el conteo por registro de origen.
   - La equivalencia completa entre estados y etapas está en pipeline/catalogos/estados_propuesta.csv.
-- **Versión:** 1
+- **Versión:** 2
 
 ## A3
 
@@ -98,16 +99,17 @@ Cada indicador del tablero tiene una definición exacta, una fuente y un enlace 
 
 ## A6
 
-**Propuestas publicadas en El Peruano**
+**Normas publicadas en El Peruano**
 
-- **Definición:** Propuestas cuyo estado en SPLEY es "Publicada en el Diario Oficial El Peruano" (etapa 5), con su tipo, su origen y la fecha de aprobación de la autógrafa cuando SPLEY la registra.
+- **Definición:** Propuestas cuyo estado en SPLEY es "Publicada en el Diario Oficial El Peruano" (etapa 5) en cualquiera de los tres registros: Diputados, Senado (incluidas las que recibió de Diputados) y sesión conjunta. Cada norma se cuenta una sola vez, en el registro donde concluyó su trámite. Se distinguen las leyes (con la Cuenta General de la República) de las resoluciones legislativas.
 - **Unidad:** propuestas
 - **Fuente:** Sistema de Proposiciones Legislativas (SPLEY), Congreso de la República: "Listado de proposiciones legislativas" consultado mediante el servicio público del portal (https://wb2server.congreso.gob.pe/spley-portal/)
 - **Desagregaciones:** tipo (ley, resolución legislativa, Cuenta General); origen; cámara
 - **Notas:**
   - El número de ley y la fecha de publicación vienen del Archivo Digital de la Legislación del Perú (ADLP), cuyo expediente enlaza cada ley con su propuesta en SPLEY. Las resoluciones legislativas del periodo no figuran en el ADLP y quedan sin número.
   - Una propuesta aprobada por Diputados y remitida al Senado figura en ambos listados con números distintos (-CD y -S). El registro de Diputados se queda en "remitida" aunque el Senado publique la ley, así que en "Congreso total" se suman las publicadas de los tres listados (Diputados, Senado con las remitidas, y sesión conjunta) sin contar dos veces.
-- **Versión:** 1
+  - Es el único criterio de publicadas del tablero: lo usan la etapa 5 de "Congreso total" (A2), la cifra de Propuestas y el resumen de Inicio. El comparativo con 2021-2026 (D1) cuenta solo las leyes, por su fecha de publicación en el ADLP.
+- **Versión:** 2
 
 ## A7
 
@@ -254,7 +256,7 @@ Cada indicador del tablero tiene una definición exacta, una fuente y un enlace 
 - **Medidas:**
   - **propuestas_presentadas:** Propuestas legislativas con fecha de presentación hasta el día. Fuente: Sistema de Proposiciones Legislativas (SPLEY), Congreso de la República: "Listado de proposiciones legislativas" consultado mediante el servicio público del portal (periodos 2021-2026 y 2026-2031) (https://wb2server.congreso.gob.pe/spley-portal/).
   - **tasa_superaron_comision:** Entre las propuestas presentadas hasta el día, proporción que hasta ese mismo día tenía un dictamen registrado en SPLEY, una autógrafa aprobada por el Pleno o una ley publicada. Se calcula con las fechas de esos hitos, igual en ambos periodos, y por eso puede diferir de A3, que usa el estado actual. Fuente: Sistema de Proposiciones Legislativas (SPLEY), Congreso de la República: "Listado de proposiciones legislativas" consultado mediante el servicio público del portal: listados de propuestas, dictámenes y autógrafas (periodos 2021-2026 y 2026-2031) (https://wb2server.congreso.gob.pe/spley-portal/).
-  - **leyes_publicadas:** Leyes publicadas en El Peruano hasta el día cuyo expediente en el ADLP enlaza una propuesta del propio periodo. No incluye resoluciones legislativas: el ADLP aún no registra las del periodo 2026-2031. Fuente: Archivo Digital de la Legislación del Perú (ADLP), Congreso de la República: fecha de publicación y expediente de cada ley (https://wb2server.congreso.gob.pe/adlp-visor/#/).
+  - **leyes_publicadas:** Leyes publicadas en El Peruano hasta el día cuyo expediente en el ADLP enlaza una propuesta del propio periodo. No incluye resoluciones legislativas: el ADLP aún no registra las del periodo 2026-2031. Son las leyes del total de normas publicadas (A6); el ADLP puede incorporar una ley unos días después que SPLEY. Fuente: Archivo Digital de la Legislación del Perú (ADLP), Congreso de la República: fecha de publicación y expediente de cada ley (https://wb2server.congreso.gob.pe/adlp-visor/#/).
   - **mociones_presentadas:** Mociones con fecha de presentación hasta el día (Diputados y Senado en 2026-2031). Fuente: Portal de mociones (SMOCIONES), Congreso de la República: listado y detalle de cada moción (periodos 2021-2026 y 2026-2031) (https://wb2server.congreso.gob.pe/smociones-portal/).
   - **proporcion_saludos:** Mociones de saludo entre las presentadas hasta el día. En 2021-2026 incluye el tipo "Pesar", que en 2026-2031 se registra como saludo. Fuente: Portal de mociones (SMOCIONES), Congreso de la República: listado y detalle de cada moción (periodos 2021-2026 y 2026-2031) (https://wb2server.congreso.gob.pe/smociones-portal/).
   - **interpelaciones_censuras:** Mociones de interpelación o de censura a ministros presentadas hasta el día. Fuente: Portal de mociones (SMOCIONES), Congreso de la República: listado y detalle de cada moción (periodos 2021-2026 y 2026-2031) (https://wb2server.congreso.gob.pe/smociones-portal/).

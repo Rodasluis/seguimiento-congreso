@@ -105,6 +105,9 @@ def _valor(ws_valores, ref):
 
 def _evaluar(wb_valores, hoja, formula):
     ws = wb_valores[hoja]
+    if formula.startswith("=COUNTIFS(") and ")-COUNTIFS(" in formula:
+        a, b = formula.split(")-COUNTIFS(")
+        return _countifs(wb_valores, a + ")") - _countifs(wb_valores, "=COUNTIFS(" + b)
     if formula.startswith("=COUNTIFS("):
         return _countifs(wb_valores, formula)
     m = re.fullmatch(r'=IF\(([A-Z]+\d+)=0,"",([A-Z]+\d+)/([A-Z]+\d+)\)', formula)

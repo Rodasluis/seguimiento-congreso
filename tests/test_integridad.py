@@ -137,3 +137,24 @@ def test_publicadas_total_suma_tres_listados():
     assert r["D"]["propuestas_publicadas"] + r["S"]["propuestas_publicadas"] <= len(a6)
     ids = [d["propuesta_id"] for d in a6]
     assert len(ids) == len(set(ids))
+
+
+def test_publicadas_un_solo_criterio():
+    """Las publicadas son una sola cifra: A6, la etapa 5 del Congreso total (A2) y el resumen de
+    Inicio coinciden; la etapa 5 total es la suma de los tres registros y el embudo total sigue
+    sumando el total de propuestas."""
+    a2 = _gold("A2_embudo_propuestas.json")
+    a6 = _gold("A6_publicadas.json")["datos"]
+    r = _gold("resumen.json")["camaras"]
+    etapa = {(d["grupo"], d["etapa"]): d for d in a2["datos"]}
+    assert etapa[("T", 5)]["propuestas"] == len(a6) == r["T"]["propuestas_publicadas"]
+    assert etapa[("T", 5)]["propuestas"] == sum(etapa[(g, 5)]["propuestas"] for g in ("D", "S", "C"))
+    k = a2["publicadas_recibidas_por_el_senado"]
+    assert k == etapa[("S-remitidas", 5)]["propuestas"]
+    assert etapa[("T", 5)]["propuestas"] == etapa[("T", 5)]["segun_registro"] + k
+    assert etapa[("T", 4)]["propuestas"] == etapa[("T", 4)]["segun_registro"] - k >= 0
+    for g in ("T", "D", "S", "C"):
+        filas = [d for d in a2["datos"] if d["grupo"] == g]
+        assert sum(d["propuestas"] for d in filas) == filas[0]["total"]
+    leyes = sum(1 for d in a6 if d["tipo"] != "Resolución legislativa")
+    assert (r["T"]["publicadas_leyes"], r["T"]["publicadas_resoluciones_legislativas"]) == (leyes, len(a6) - leyes)

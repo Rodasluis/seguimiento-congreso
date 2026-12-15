@@ -1,7 +1,8 @@
 // Gráficos reutilizables (Observable Plot) con las reglas de la guía de visualización:
 // barras de máximo 24 px con extremo de dato redondeado (4 px), líneas de 2 px,
 // rejilla fina y recesiva, etiquetas en tinta de texto y tooltip en cada marca.
-// Un solo color de serie (el acento de paleta.js); la tipografía es la del sitio.
+// Un solo color de serie (el acento de paleta.js), salvo las barras por bancada, que llevan el color
+// fijo de cada bancada (catálogo bancadas.csv); la tipografía es la del sitio.
 import * as Plot from "npm:@observablehq/plot";
 import * as d3 from "npm:d3";
 import {tinta, secuencial, textoSobre} from "./paleta.js";
@@ -161,7 +162,7 @@ export function embudo(etapas, {oscuro, ancho = 640, seleccion = null, alElegir,
       }),
       Plot.tip(datos, Plot.pointerY({
         x: "valor", y: "nombre",
-        title: (d) => `${d.nombre}\n${d3.format(",")(d.valor)} ${unidad} (${d3.format(".1%")(d.porcentaje)})\nClic para ver los registros`,
+        title: (d) => [d.nombre, `${d3.format(",")(d.valor)} ${unidad} (${d3.format(".1%")(d.porcentaje)})`, d.detalle, "Clic para ver los registros"].filter(Boolean).join("\n"),
         fill: t.superficie, stroke: t.rejilla
       }))
     ]
